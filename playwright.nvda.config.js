@@ -1,8 +1,9 @@
+require('./screen-reader-tests/support/guidepup-runtime');
 const { withGuidepup } = require('@guidepup/playwright');
 
 module.exports = withGuidepup({
   testDir: './screen-reader-tests',
-  timeout: 90000,
+  timeout: 240000,
   expect: { timeout: 15000 },
   retries: 0,
   reporter: [['list'], ['json', { outputFile: 'test-results/nvda-run.json' }]],

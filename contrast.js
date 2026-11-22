@@ -16,7 +16,8 @@ globalThis.accessLensContrast = {
     const right = Math.floor((rect.x + rect.width) * scaleX + epsilon), bottom = Math.floor((rect.y + rect.height) * scaleY + epsilon);
     return right > x && bottom > y ? { x, y, width: right - x, height: bottom - y } : null;
   },
-  async automatic(results) {
+  async automatic(results, options = {}) {
+    options.signal?.throwIfAborted();
     const rule = results.incomplete?.find(rule => rule.id === 'color-contrast');
     if (!rule) return;
     const initialNodes = [...rule.nodes];
@@ -42,7 +43,7 @@ globalThis.accessLensContrast = {
       groups.push({ parent, runs, limited });
       rule.nodes.splice(rule.nodes.indexOf(parent), 1, ...runs);
     }
-    try { await this.scanRegions(results); }
+    try { await this.scanRegions(results, options); }
     finally {
       for (const { parent, runs, limited } of groups) {
         const items = runs.map(run => ({ run, bucket: ['violations','passes','incomplete'].find(bucket => results[bucket].some(rule => rule.id === 'color-contrast' && rule.nodes.includes(run))) || 'incomplete' }));
@@ -64,7 +65,8 @@ globalThis.accessLensContrast = {
       if (results.accessLensContrastAnalysis) { results.accessLensContrastAnalysis.candidates = initialNodes.filter(node => node.secondPass?.attempted).length; results.accessLensContrastAnalysis.resolved = initialNodes.filter(node => ['passes','violations'].some(bucket => results[bucket].some(rule => rule.id === 'color-contrast' && rule.nodes.includes(node)))).length; }
     }
   },
-  async scanRegions(results) {
+  async scanRegions(results, { signal } = {}) {
+    signal?.throwIfAborted();
     const originalRule = results.incomplete?.find(rule => rule.id === 'color-contrast');
     if (!originalRule) return;
     const originalNodes = [...originalRule.nodes];
@@ -75,7 +77,8 @@ globalThis.accessLensContrast = {
     const interrupt = event => { if (event.isTrusted) interrupted = true; };
     for (const event of ['wheel','touchstart','keydown','pointerdown']) addEventListener(event, interrupt, true);
     try {
-      await this.measureViewport(results); viewports++;
+      await this.measureViewport(results, { signal }); viewports++;
+      signal?.throwIfAborted();
       // Browsing mode never scrolls pages unexpectedly. An explicit inspector scan
       // visits unresolved off-screen text while all extension overlays are absent.
       while (!browsing && !interrupted && location.href === address && document.visibilityState === 'visible' && viewports < 12 && performance.now() - started < 15000 && ['completed','no-supported-candidates'].includes(results.accessLensContrastAnalysis?.status)) {
@@ -96,8 +99,10 @@ globalThis.accessLensContrast = {
         const textBox = range.getBoundingClientRect();
         if (textBox.width < innerWidth && textBox.height < innerHeight) scrollTo({ left: scrollX + textBox.x + textBox.width / 2 - innerWidth / 2, top: scrollY + textBox.y + textBox.height / 2 - innerHeight / 2, behavior: 'instant' });
         await new Promise(resolve => setTimeout(resolve, 600));
+        signal?.throwIfAborted();
         if (interrupted || location.href !== address || document.visibilityState !== 'visible') break;
-        await this.measureViewport(results); viewports++;
+        await this.measureViewport(results, { signal }); viewports++;
+        signal?.throwIfAborted();
       }
     } finally {
       for (const event of ['wheel','touchstart','keydown','pointerdown']) removeEventListener(event, interrupt, true);
@@ -111,7 +116,8 @@ globalThis.accessLensContrast = {
         pageSweep: browsing ? 'not-run-in-browsing-mode' : interrupted ? 'interrupted' : viewports >= 12 || performance.now() - started >= 15000 ? 'limited' : 'completed' };
     }
   },
-  async measureViewport(results, { retry = false } = {}) {
+  async measureViewport(results, { retry = false, signal } = {}) {
+    signal?.throwIfAborted();
     const rule = results.incomplete?.find(rule => rule.id === 'color-contrast');
     if (!rule) return;
     const review = (node, reason, attempted = false) => { if (!attempted && node.secondPass?.attempted) return; if (node.secondPass) Object.assign(node.secondPass, { reason, attempted }); };
@@ -180,14 +186,17 @@ globalThis.accessLensContrast = {
         candidate.applied = candidate.el.getAttribute('style'); changed.push(candidate); changedElements.set(candidate.el, candidate);
       }
       await new Promise(resolve => setTimeout(resolve, 100));
+      signal?.throwIfAborted();
       let timeout;
       let response;
       try { response = await Promise.race([accessLensFeatures.sendRuntime({ type: 'access-lens-contrast-capture', automatic: true, viewport, rect: { x: 0, y: 0, width: innerWidth, height: innerHeight } }), new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Capture timed out')), 3000); })]); } finally { clearTimeout(timeout); }
+      signal?.throwIfAborted();
       if (response?.error || !response?.image) return;
       image = response.image;
       if (location.href !== address || innerWidth !== viewport.width || innerHeight !== viewport.height) return;
       const bitmap = await createImageBitmap(await (await fetch(image.dataUrl)).blob());
       try {
+        signal?.throwIfAborted();
         const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
         const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.drawImage(bitmap, 0, 0);
         const sx = bitmap.width / viewport.width, sy = bitmap.height / viewport.height;
@@ -266,7 +275,7 @@ globalThis.accessLensContrast = {
         analysis.status = 'completed';
         if (!rule.nodes.length) results.incomplete = results.incomplete.filter(item => item !== rule);
       } finally { bitmap.close(); }
-    } catch { /* Capture denial, decoding failures, or changed pages retain reviews. */ }
+    } catch (error) { if (signal?.aborted) throw error; /* Other capture failures retain reviews. */ }
     finally {
       for (const { el, original, applied, foreground } of changed) {
         if (el.getAttribute('style') === applied) { el.style.setProperty('-webkit-text-fill-color', foreground.fgColor, 'important'); getComputedStyle(el).webkitTextFillColor; if (original === null) el.removeAttribute('style'); else el.setAttribute('style', original); }
@@ -281,7 +290,8 @@ globalThis.accessLensContrast = {
     }
     if (!retry && results.incomplete.some(rule => rule.id === 'color-contrast' && rule.nodes.some(node => ['changed-during-scan','inline-style-changed','computed-style-changed','text-layout-changed'].includes(node.secondPass?.reason)))) {
       await new Promise(resolve => setTimeout(resolve, 600));
-      await this.measureViewport(results, { retry: true });
+      signal?.throwIfAborted();
+      await this.measureViewport(results, { retry: true, signal });
       if (results.accessLensContrastAnalysis !== analysis) {
         results.accessLensContrastAnalysis.resolved += analysis.resolved;
         results.accessLensContrastAnalysis.candidates = Math.max(analysis.candidates, results.accessLensContrastAnalysis.candidates);

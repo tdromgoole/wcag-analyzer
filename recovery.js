@@ -2,6 +2,62 @@
 (() => {
   const locks = new Map();
   Object.assign(accessLensSettings, {
+    async archivedFindingReports(filename, settings) {
+      const sources = { folderSelected: Boolean(settings.directory), archiveFound: false, scannedFiles: 0, matchingSnapshots: 0, bytesRead: 0, invalid: 0, unreadable: 0, limited: false };
+      const reports = [];
+      if (!settings.directory) return { reports, sources };
+      if (await settings.directory.queryPermission({mode:'readwrite'}) !== 'granted') throw this.failure('FOLDER_PERMISSION');
+      let directory;
+      try { directory = await settings.directory.getDirectoryHandle('access-lens-history'); }
+      catch (error) { if (error.name === 'NotFoundError') return {reports,sources}; throw error; }
+      sources.archiveFound = true;
+      for await (const [name,handle] of directory.entries()) {
+        if (handle.kind !== 'file' || !/^(?:snapshot|bundle)-[a-f0-9]{64}\.json$/.test(name)) continue;
+        if (sources.scannedFiles >= 1000) { sources.limited = true; break; }
+        sources.scannedFiles++;
+        let raw;
+        try {
+          const file = await handle.getFile();
+          if (file.size > 25 * 1024 * 1024) { sources.invalid++; continue; }
+          if (sources.bytesRead + file.size > 100 * 1024 * 1024) { sources.limited = true; break; }
+          sources.bytesRead += file.size; raw = JSON.parse(await file.text());
+        } catch { sources.unreadable++; continue; }
+        if (raw?.reportType === 'compact-preserved-evidence') {
+          try {
+            if (name !== `bundle-${raw.bundleId}.json` || !this.expandCompactBundle) throw new Error();
+            const entries = await this.expandCompactBundle(raw);
+            for (const entry of entries) if (entry.filename === filename) { reports.push(entry.report); sources.matchingSnapshots++; }
+          } catch { sources.invalid++; }
+          continue;
+        }
+        if (raw?.filename !== filename) continue;
+        try {
+          if (raw.schemaVersion !== '1.0' || raw.reportType !== 'preserved-snapshot' || name !== `snapshot-${raw.id}.json`) throw new Error();
+          const identity = await this.snapshotIdentity(raw.report, raw.filename);
+          if (identity.id !== raw.id) throw new Error();
+          reports.push(identity.snapshot); sources.matchingSnapshots++;
+        } catch { sources.invalid++; }
+      }
+      return {reports,sources};
+    },
+    async findingCandidates(reports, limit = 100) {
+      const findings = [], seen = new Set();
+      let limited = false, unsupportedSources = false;
+      const ordered = [...reports].sort((a,b) => Date.parse(b.scannedAt) - Date.parse(a.scannedAt));
+      scan: for (const report of ordered) for (const rule of report.results?.violations || []) for (const node of rule.nodes || []) {
+        const key = JSON.stringify([report.scanId, rule.id, node.target]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        try {
+          accessLensElementReviews([{ reviewId: report.scanId, scanId: report.scanId, target: node.target, status: 'fail', checkedAt: report.scannedAt, attribution: null }]);
+          if (!/^[a-z][a-z0-9-]{0,100}$/.test(rule.id || '')) throw new Error();
+        } catch { unsupportedSources = true; continue; }
+        if (findings.length >= limit) { limited = true; break scan; }
+        findings.push({ findingId: await accessLensWorkflow.findingId(report.scanId, rule.id, node.target),
+          sourceScanId: report.scanId, sourceScannedAt: report.scannedAt, rule: rule.id, target: structuredClone(node.target) });
+      }
+      return { findings, limited, unsupportedSources, scope: 'local-preserved-snapshots' };
+    },
     async mutate(key, transform) {
       const db = await this.database();
       try {
@@ -36,6 +92,7 @@
       // pretending that an arbitrary input's privacy label is trustworthy.
       const roots = new Set(['schemaVersion','pagePath','scanId','privacy','tool','scannedAt','scope','summary','completeness','contrastAnalysis','scanPasses','supplementalChecks','pageIdentity','inventory','results','wcagCoverage','pageState','manualChecks','keyboardTest','comparison','textSpacingTest']);
       roots.add('attribution');
+      roots.add('findingVerifications');
       if (!report || Object.keys(report).some(key => !roots.has(key))) throw this.failure('UNSAFE_EVIDENCE');
       const copy = JSON.parse(JSON.stringify(report));
       const forbidden = new Set(['html','text','attributes','value','failureSummary','message','relatedNodes','rawHTML','dataUrl','screenshot','credentials','sourceMetadata','applicationBuild','commitHash']);
@@ -43,6 +100,21 @@
       const visit = value => {
         if (!value || typeof value !== 'object') return;
         for (const key of Object.keys(value)) {
+          if (key === 'findingVerifications') {
+            try { value[key] = accessLensFindingVerifications(value[key]); }
+            catch { throw this.failure('UNSAFE_EVIDENCE'); }
+            continue;
+          }
+          if (key === 'elementReviews') {
+            try { value[key] = accessLensElementReviews(value[key]); }
+            catch { throw this.failure('UNSAFE_EVIDENCE'); }
+            continue;
+          }
+          if (key === 'applicabilityDecision') {
+            try { if (value.status !== 'not-applicable') throw new Error(); value[key] = accessLensApplicabilityDecision(value[key]); }
+            catch { throw this.failure('UNSAFE_EVIDENCE'); }
+            continue;
+          }
           if (key === 'attribution') {
             try { value[key] = value[key] == null ? null : accessLensAttribution(value[key]); }
             catch { throw this.failure('UNSAFE_EVIDENCE'); }
@@ -109,11 +181,20 @@
       const outcomes = Object.fromEntries(['violations', 'incomplete', 'passes', 'inapplicable'].map(bucket => [bucket,
         (report.results?.[bucket] || []).reduce((total, rule) => total + (rule.nodes?.length || 0), 0)]));
       const events = [{ ...base, eventId: `${entry.id}:snapshot`, eventType: 'scan-evidence-preserved', occurredAt: timestamp(report.scannedAt), outcomes }];
+      for (const verification of report.findingVerifications || []) events.push({ ...base,
+        eventId: `${entry.id}:verification:${verification.verificationId}`, eventType: 'finding-verification-evidence-preserved',
+        occurredAt: timestamp(verification.checkedAt), ...verification });
       for (const [checkId, review] of Object.entries(report.manualChecks || {})) {
+        for (const element of review.elementReviews || []) events.push({ ...base,
+          eventId: `${entry.id}:element-review:${element.reviewId}`, eventType: 'element-review-evidence-preserved',
+          occurredAt: timestamp(element.checkedAt), checkId, reviewId: element.reviewId, scanId: element.scanId,
+          target: element.target, status: element.status, attribution: element.attribution,
+          ...(element.notApplicableReason ? { notApplicableReason: element.notApplicableReason } : {}) });
         if (!/^(?:[1-4]\.\d{1,2}\.\d{1,2}|keyboard|focus|dialogs|zoom|reader|content|scope-(?:pages|processes|support|interference|set))$/.test(checkId) ||
           !['pass', 'fail', 'not-applicable', 'not-tested'].includes(review?.status) || !timestamp(review.checkedAt)) continue;
         events.push({ ...base, eventId: `${entry.id}:review:${checkId}`, eventType: 'manual-review-evidence-preserved',
-          occurredAt: timestamp(review.checkedAt), checkId, status: review.status, attribution: review.attribution || null });
+          occurredAt: timestamp(review.checkedAt), checkId, status: review.status, attribution: review.attribution || null,
+          ...(review.applicabilityDecision ? { applicabilityDecision: review.applicabilityDecision } : {}) });
       }
       const review = report.keyboardTest?.assessment;
       if (['pass', 'fail', 'not-reviewed'].includes(review?.status) && timestamp(review.checkedAt)) events.push({ ...base,
@@ -229,7 +310,7 @@
         try {
           const lastSaved = await this.read('saved-at:' + filename);
           if (Date.parse(lastSaved) > Date.parse(entry.report.scannedAt)) {
-            const hasNewDecisions = Object.values(entry.report.manualChecks || {}).some(check => Date.parse(check.checkedAt) >= Date.parse(lastSaved)) || Date.parse(entry.report.keyboardTest?.assessment?.checkedAt) >= Date.parse(lastSaved);
+            const hasNewDecisions = Object.values(entry.report.manualChecks || {}).some(check => Date.parse(check.checkedAt) >= Date.parse(lastSaved) || check.elementReviews?.some(review => Date.parse(review.checkedAt) >= Date.parse(lastSaved))) || entry.report.findingVerifications?.some(record => Date.parse(record.checkedAt) >= Date.parse(lastSaved)) || Date.parse(entry.report.keyboardTest?.assessment?.checkedAt) >= Date.parse(lastSaved);
             if (hasNewDecisions) return { ...this.saveError(this.failure('NEWER_REPORT')), queued: true };
             await this.mutate('pending-saves', queue => {
               const entries = queue?.entries || {};
@@ -238,14 +319,14 @@
             });
             return { saved: true, superseded: true };
           }
-          const previousReview = JSON.stringify([entry.report.manualChecks, entry.report.keyboardTest]);
+          const previousReview = JSON.stringify([entry.report.manualChecks, entry.report.keyboardTest, entry.report.findingVerifications]);
           const result = await this.save(entry.report, false, filename);
           if (!result.saved) throw this.failure('NO_FOLDER');
-          const mergedReview = previousReview !== JSON.stringify([entry.report.manualChecks, entry.report.keyboardTest]);
+          const mergedReview = previousReview !== JSON.stringify([entry.report.manualChecks, entry.report.keyboardTest, entry.report.findingVerifications]);
           if (entry.metadata?.site) {
             if (globalThis.accessLensWorkflow?.coverage && entry.report.results) {
               Object.assign(entry.metadata, await accessLensFeatures.scanMetadata(entry.report, policy.staleDays), {
-                manualFailures: Object.values(entry.report.manualChecks || {}).filter(check => check.status === 'fail').length + (entry.report.keyboardTest?.assessment?.status === 'fail' ? 1 : 0)
+                manualFailures: Object.values(entry.report.manualChecks || {}).filter(check => check.status === 'fail' || check.elementReviews?.some(review => review.scanId === entry.report.scanId && review.status === 'fail')).length + (entry.report.keyboardTest?.assessment?.status === 'fail' ? 1 : 0)
               });
             }
             await this.sitemap(entry.metadata.site, { ...entry.metadata, status: 'saved' });
@@ -257,7 +338,8 @@
             if (entries[filename]?.token === entry.token) delete entries[filename];
             return { entries };
           });
-          return { saved: true, ...(mergedReview ? { review: { checklist: entry.report.manualChecks || {}, keyboardTest: entry.report.keyboardTest } } : {}) };
+          return { saved: true, ...(mergedReview ? { review: { checklist: entry.report.manualChecks || {}, keyboardTest: entry.report.keyboardTest,
+            ...(entry.report.findingVerifications ? { findingVerifications: entry.report.findingVerifications } : {}) } } : {}) };
         } catch (error) { return { ...this.saveError(error), queued: true }; }
       });
       locks.set(filename, operation);

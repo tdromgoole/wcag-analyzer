@@ -1,4 +1,4 @@
-importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'keyboard-background.js');
+importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js');
 async function autoBadge(tabId, text, title, color) {
   if (!tabId) return;
   await Promise.allSettled([
@@ -39,7 +39,7 @@ async function handleAuto(message, sender) {
       state: message.report.pageState.key,
       violations: baseline.issues.length,
       review: message.report.results.incomplete.reduce((sum, rule) => sum + rule.nodes.length, 0),
-      manualFailures: Object.values(message.report.manualChecks).filter(check => check.status === 'fail').length + (message.report.keyboardTest?.assessment?.status === 'fail' ? 1 : 0)
+      manualFailures: Object.values(message.report.manualChecks).filter(check => check.status === 'fail' || check.elementReviews?.some(review => review.scanId === message.report.scanId && review.status === 'fail')).length + (message.report.keyboardTest?.assessment?.status === 'fail' ? 1 : 0)
     };
     // Record completed scans separately from file-save success.
     await accessLensSettings.history(message.filename, { baseline, checklist: message.report.manualChecks });
@@ -87,7 +87,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   } else if (message.type === 'access-lens-sitemap') {
     accessLensSettings.sitemap(message.site, message.update, message.clear === true).then(respond, () => respond({ error: true }));
   } else if (message.type === 'access-lens-history') {
-    accessLensSettings.history(message.filename, message.next).then(respond, () => respond({ error: true }));
+    accessLensSettings.history(message.filename, message.next, message.includeArchive === true).then(respond, () => respond({ error: true }));
   } else if (message.type === 'access-lens-settings') {
     chrome.runtime.openOptionsPage().then(() => respond({ ok: true }), () => respond({ error: 'Could not open Settings.' }));
   } else if (message.type === 'access-lens-save') {

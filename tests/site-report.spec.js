@@ -199,3 +199,18 @@ test('site report panel reads the folder, refreshes external edits, and exports 
   await exported.screenshot({ path: 'test-results/site-report-html.png', fullPage: true });
   await exported.close();
 });
+
+test('site reporting retains scan-scoped element failures and spacing limits after reducing disk evidence',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const scannedAt=new Date(Date.now()-10000).toISOString(),checkedAt=new Date().toISOString();
+  const report={schemaVersion:'2.1',privacy:{mode:'content-free'},pagePath:location.origin+'/elements',scanId:crypto.randomUUID(),scannedAt,completeness:{status:'completed-for-scope'},results:{violations:[],incomplete:[],passes:[],inapplicable:[]},manualChecks:{}};
+  report.manualChecks['2.1.1']={status:'pass',checkedAt,elementReviews:[{reviewId:crypto.randomUUID(),scanId:report.scanId,target:['html:nth-child(1) > body:nth-child(2) > button:nth-child(1)'],status:'fail',checkedAt,attribution:null}]};
+  report.manualChecks['1.4.12']={status:'pass',checkedAt};
+  report.textSpacingTest={finishedAt:scannedAt,status:'interrupted',truncated:false,observations:[],overrideProblems:[]};
+  const evidence=accessLensFeatures.reportEvidence(report,`access-lens-${'f'.repeat(64)}.json`);
+  return accessLensFeatures.savedSiteReport([evidence],location.origin);
+ });
+ expect(result.summary.pagesWithManualFailures).toBe(1);
+ expect(result.criteria.find(item=>item.id==='2.1.1').counts.fail).toBe(1);
+ expect(result.criteria.find(item=>item.id==='1.4.12').counts['scope-limited']).toBe(1);
+});

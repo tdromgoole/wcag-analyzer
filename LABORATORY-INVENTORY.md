@@ -3,13 +3,13 @@
 **Date:** November 19, 2026  
 **State:** Source inventory retained; laboratory implementation and coverage now tracked alongside it.
 
-**Implementation update:** The [local laboratory](laboratory/README.md) now includes 48 isolated scenarios, expected-results manifest version 10 fixtures, all-55-criterion disposition index, dashboard and Playwright run reporter. Its 26 automated comparisons matched expectations; 22 dedicated manual evaluations remain outstanding, plus eight matched review candidates requiring human interpretation. Thirty-four criteria still need dedicated fixtures. The [criterion automation assessment](AUTOMATION-ASSESSMENT.md) maps selected rules and supplementary evidence without claiming whole-criterion automation.
+**Implementation update:** The [local laboratory](laboratory/README.md) now includes 59 isolated scenarios, expected-results manifest version 12 fixtures, all-55-criterion disposition index, dashboard and Playwright run reporter. Its 31 automated comparisons matched expectations; 28 dedicated manual evaluations remain outstanding, plus nine matched review candidates requiring human interpretation. Thirty-two criteria still need dedicated fixtures. The [criterion automation assessment](AUTOMATION-ASSESSMENT.md) maps selected rules and supplementary evidence without claiming whole-criterion automation.
 
 ## Measured scanner scope
 
 Loading `workflow.js` and `features.js` with installed axe-core 4.14.0 and calling `accessLensFeatures.scanOptions()` selects **70 automated axe rules** against the **55-criterion** catalog. These counts describe configured rules and catalog entries, not full automation of 55 criteria or proof that every rule executes on every page. The earlier estimate of roughly nine rules does not describe the current configuration.
 
-The extension also has seven supplementary review-candidate checks, an on-demand text-spacing stress test, contrast fallback/continuation measurements, and recorded keyboard traversal. Keep these methods distinct from axe rules and human decisions in the laboratory manifest.
+The extension also has twelve supplementary review-candidate checks, an on-demand text-spacing stress test, contrast fallback/continuation measurements, and recorded keyboard traversal. Keep these methods distinct from axe rules and human decisions in the laboratory manifest.
 
 ## Reusable test assets
 

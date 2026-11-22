@@ -100,3 +100,64 @@ test('coverage view records individual criteria and exports their mapped evidenc
   expect(report.wcagCoverage.criteria.find(c => c.id === '3.3.8').manual.status).toBe('pass');
   expect(report.wcagCoverage.reviewComplete).toBe(false);
 });
+
+test('text-spacing sampling limits and override problems remain visible in criterion coverage', async ({ page }) => {
+  await page.addScriptTag({ path: path.resolve('checks.js') });
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<main><h1>Spacing scope</h1><p>One</p><p>Two</p><p>Three</p><p>Four</p></main>';
+    const elements = accessLensChecks.elements.bind(accessLensChecks);
+    accessLensChecks.elements = () => elements(4);
+    const spacing = await accessLensChecks.textSpacing({ settle: async () => {} });
+    const report = { scannedAt: spacing.startedAt, results: {}, textSpacingTest: spacing,
+      supplementalChecks: { truncated: true, checks: [{ id: 'input-purpose', criteria: ['1.3.5'], observations: [], truncated: false }] } };
+    const coverage = () => accessLensWorkflow.coverage(report).criteria;
+    const limited = coverage();
+    report.textSpacingTest = { ...spacing, truncated: false, status: 'interrupted' };
+    const interrupted = coverage().find(item => item.id === '1.4.12');
+    report.textSpacingTest = { ...spacing, truncated: false, status: 'limited', observations: [], overrideProblems: [{ target: ['html:nth-child(1) > body:nth-child(2) > main:nth-child(1)'] }] };
+    const override = coverage().find(item => item.id === '1.4.12');
+    report.textSpacingTest = { ...spacing, truncated: false, status: 'completed-for-scope', observations: [], overrideProblems: [] };
+    return { spacing, limited: limited.find(item => item.id === '1.4.12'), unrelated: limited.find(item => item.id === '3.3.8'),
+      mapped: limited.find(item => item.id === '1.3.5'), interrupted, override, completed: coverage().find(item => item.id === '1.4.12') };
+  });
+  expect(result.spacing.truncated).toBe(true);
+  expect(result.limited.elementCoverage.candidateEnumerationLimited).toBe(true);
+  expect(result.interrupted.elementCoverage.candidateEnumerationLimited).toBe(true);
+  expect(result.override.elementCoverage.additionalCandidateChecks).toBe(1);
+  expect(result.override.status).toBe('needs-review');
+  expect(result.override.elementCoverage.candidateEnumerationLimited).toBe(true);
+  expect(result.unrelated.elementCoverage.candidateEnumerationLimited).toBe(false);
+  expect(result.mapped.elementCoverage.candidateEnumerationLimited).toBe(true);
+  expect(result.completed.elementCoverage.candidateEnumerationLimited).toBe(false);
+  expect(result.completed.status).toBe('not-tested');
+});
+
+test('limited element evidence requires scope review after that evidence before a criterion can pass', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const time = Date.now() - 10000;
+    const at = offset => new Date(time + offset).toISOString();
+    const report = { scannedAt: at(0), completeness: { status: 'completed-for-scope' }, results: {},
+      manualChecks: { '1.4.12': { status: 'pass', checkedAt: at(4000) }, 'scope-pages': { status: 'pass', checkedAt: at(1000) } },
+      textSpacingTest: { criteria: ['1.4.12'], finishedAt: at(3000), status: 'interrupted', truncated: false, observations: [], overrideProblems: [] } };
+    const get = () => accessLensWorkflow.coverage(report).criteria.find(item => item.id === '1.4.12');
+    const priorScope = get();
+    report.manualChecks['scope-pages'].checkedAt = at(5000);
+    const reviewed = get();
+    report.textSpacingTest.finishedAt = at(6000);
+    const stale = get();
+    report.manualChecks['1.4.12'].checkedAt = at(7000);
+    const renewedCriterionOnly = get();
+    report.manualChecks['1.4.12'].status = 'not-tested';
+    const unreviewed = get();
+    report.manualChecks['1.4.12'].status = 'fail';
+    const failed = get();
+    return { priorScope, reviewed, stale, renewedCriterionOnly, unreviewed, failed };
+  });
+  expect(result.priorScope.status).toBe('scope-limited');
+  expect(result.reviewed.status).toBe('pass');
+  expect(result.reviewed.elementCoverage.candidateEnumerationLimited).toBe(true);
+  expect(result.stale.status).toBe('needs-revalidation');
+  expect(result.renewedCriterionOnly.status).toBe('scope-limited');
+  expect(result.unreviewed.status).toBe('needs-review');
+  expect(result.failed.status).toBe('fail');
+});

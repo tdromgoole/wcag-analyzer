@@ -116,9 +116,13 @@
       "title": "Identify Input Purpose",
       "level": "AA",
       "reference": "https://www.w3.org/TR/WCAG22/#identify-input-purpose",
-      "disposition": "not-yet-covered",
-      "caseIds": [],
-      "reason": "No dedicated laboratory case yet; existing scanner tests may cover individual behaviors."
+      "disposition": "partial",
+      "caseIds": [
+        "purpose-own-missing",
+        "purpose-own-declared",
+        "purpose-other-person-review"
+      ],
+      "reason": "Examples cover only the stated fixture conditions, not all criterion requirements."
     },
     {
       "id": "1.4.1",
@@ -425,18 +429,28 @@
       "title": "Language of Page",
       "level": "A",
       "reference": "https://www.w3.org/TR/WCAG22/#language-of-page",
-      "disposition": "not-yet-covered",
-      "caseIds": [],
-      "reason": "No dedicated laboratory case yet; existing scanner tests may cover individual behaviors."
+      "disposition": "partial",
+      "caseIds": [
+        "language-missing",
+        "language-declared",
+        "language-mismatch-review"
+      ],
+      "reason": "Examples cover only the stated fixture conditions, not all criterion requirements."
     },
     {
       "id": "3.1.2",
       "title": "Language of Parts",
       "level": "AA",
       "reference": "https://www.w3.org/TR/WCAG22/#language-of-parts",
-      "disposition": "not-yet-covered",
-      "caseIds": [],
-      "reason": "No dedicated laboratory case yet; existing scanner tests may cover individual behaviors."
+      "disposition": "partial",
+      "caseIds": [
+        "parts-spanish-declared",
+        "parts-spanish-missing",
+        "parts-spanish-wrong",
+        "parts-name-exception",
+        "parts-spanish-invalid"
+      ],
+      "reason": "Examples cover only the stated fixture conditions, not all criterion requirements."
     },
     {
       "id": "3.2.1",

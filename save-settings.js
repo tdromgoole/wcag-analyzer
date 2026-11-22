@@ -1,5 +1,11 @@
 // Persist preferences, the folder handle, and opt-in compact content-free history; never raw reports.
 globalThis.accessLensSettings = {
+  mergeReview(first, second) {
+    if (globalThis.accessLensWorkflow?.mergeReview) return accessLensWorkflow.mergeReview(first, second);
+    // Storage-only legacy callers do not load the workflow catalog.
+    if (first?.elementReviews || second?.elementReviews) throw this.failure('INVALID_REPORT');
+    return !first || Date.parse(second.checkedAt) >= Date.parse(first.checkedAt) ? second : first;
+  },
   async auditor() {
     const profile = await this.read('auditor-profile');
     return profile.attribution == null ? null : accessLensAttribution(profile.attribution);
@@ -24,6 +30,7 @@ globalThis.accessLensSettings = {
       QUEUE_FULL: 'The recovery queue is full (100 reports or 20 MB). Retry or delete queued reports in Settings. This report was not queued.',
       HISTORY_FULL: 'Local evidence preservation is full (100 snapshots or 20 MB). This report was not queued. Open Settings and archive preserved evidence to the selected folder, then retry the save.',
       HISTORY_CONFLICT: 'An evidence archive could not be verified or conflicts with its snapshot identifier. Local evidence was retained. Check the archive before retrying; conflicting files were not replaced.',
+      BUNDLE_TOO_LARGE: 'This compact bundle exceeds 25 MB. Local evidence was retained. Use individual snapshot archival or export the existing full evidence JSON.',
       HISTORY_UNAVAILABLE: 'Evidence preservation is unavailable. Reload the extension and webpage before saving; the existing report was not replaced.',
       UNSAFE_EVIDENCE: 'This report contains unsupported or content-bearing fields. Its original was retained and the operation stopped. Use a supported sanitized export or review the legacy report before retrying.',
       PENDING_SAVES: 'Some reports remain queued. Restore folder access and check the recovery queue in Settings.',
@@ -71,7 +78,7 @@ globalThis.accessLensSettings = {
       });
     } finally { db.close(); }
   },
-  async history(filename, next) {
+  async history(filename, next, includeArchive = false) {
     if (!/^access-lens-[a-f0-9]{64}\.json$/.test(filename || '')) throw new Error('Invalid history key.');
     const settings = await this.read();
     const key = 'history:' + filename;
@@ -83,15 +90,23 @@ globalThis.accessLensSettings = {
     const saved = await this.savedReview(filename, settings);
     const pending = this.pending ? (await this.pending())[filename]?.report : null;
     const queued = pending ? this.reviewChoices(pending) : {};
-    const preserved = this.retainedSnapshots ? Object.values(await this.retainedSnapshots())
-      .filter(entry => entry.filename === filename).map(entry => this.reviewChoices(entry.report)) : [];
+    const retained = this.retainedSnapshots ? Object.values(await this.retainedSnapshots()).filter(entry => entry.filename === filename) : [];
+    const preserved = retained.map(entry => this.reviewChoices(entry.report));
+    const archive = includeArchive && this.archivedFindingReports ? await this.archivedFindingReports(filename, settings) : null;
+    if (archive) preserved.push(...archive.reports.map(report => this.reviewChoices(report)));
     const checklist = { ...saved.checklist };
     for (const [id, check] of [...Object.entries(previous.checklist || {}), ...preserved.flatMap(review => Object.entries(review.checklist || {})), ...Object.entries(queued.checklist || {})]) {
-      if (!checklist[id] || Date.parse(check.checkedAt) > Date.parse(checklist[id].checkedAt)) checklist[id] = check;
+      checklist[id] = this.mergeReview(checklist[id], check);
     }
     const keyboardTest = [queued.keyboardTest, saved.keyboardTest, ...preserved.map(review => review.keyboardTest)].filter(Boolean)
       .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt) || Date.parse(b.assessment.checkedAt) - Date.parse(a.assessment.checkedAt))[0];
-    return { enabled: Boolean(settings.rememberHistory || settings.directory || preserved.length), baseline: previous.baseline, checklist: Object.keys(checklist).length ? checklist : undefined, keyboardTest };
+    const verificationLists = [previous, saved, queued, ...preserved].map(review => review.findingVerifications).filter(Boolean);
+    const historicalFindings = this.findingCandidates && globalThis.accessLensWorkflow && globalThis.accessLensElementReviews
+      ? await this.findingCandidates([...retained.map(entry => entry.report), ...(archive?.reports || [])]) : null;
+    if (historicalFindings && archive) { historicalFindings.scope = 'local-and-selected-folder-archive'; historicalFindings.archiveSources = archive.sources; }
+    return { enabled: Boolean(settings.rememberHistory || settings.directory || preserved.length), baseline: previous.baseline, checklist: Object.keys(checklist).length ? checklist : undefined, keyboardTest,
+      ...(historicalFindings && (archive || historicalFindings.findings.length || historicalFindings.limited || historicalFindings.unsupportedSources) ? { historicalFindings } : {}),
+      ...(verificationLists.length ? { findingVerifications: accessLensWorkflow.mergeVerifications(...verificationLists) } : {}) };
   },
   async savedReview(filename, settings) {
     if (!/^access-lens-[a-f0-9]{64}\.json$/.test(filename || '')) throw this.failure('INVALID_FILENAME');
@@ -176,8 +191,9 @@ globalThis.accessLensSettings = {
         disk = validate(previous); incoming = validate(report);
       } catch { throw this.failure('INVALID_SAVED_REPORT'); }
       const checklist = { ...incoming.checklist };
-      for (const [id, check] of Object.entries(disk.checklist)) if (!checklist[id] || Date.parse(check.checkedAt) >= Date.parse(checklist[id].checkedAt)) checklist[id] = check;
+      for (const [id, check] of Object.entries(disk.checklist)) checklist[id] = this.mergeReview(checklist[id], check);
       report.manualChecks = checklist;
+      if (incoming.findingVerifications || disk.findingVerifications) report.findingVerifications = accessLensWorkflow.mergeVerifications(incoming.findingVerifications, disk.findingVerifications);
       if (disk.keyboardTest) {
         const current = report.keyboardTest;
         if (!current || Date.parse(disk.keyboardTest.startedAt) > Date.parse(current.startedAt) ||
@@ -194,7 +210,9 @@ globalThis.accessLensSettings = {
       if (!check || !['not-tested', 'pass', 'fail', 'not-applicable'].includes(check.status) || !Number.isFinite(Date.parse(check.checkedAt))) continue;
       if (id.startsWith('scope-') && check.status === 'not-applicable') continue;
       checklist[id] = { status: check.status, checkedAt: new Date(check.checkedAt).toISOString(),
-        ...(check.attribution !== undefined ? { attribution: accessLensAttribution(check.attribution) } : {}) };
+        ...(check.elementReviews && /^[1-4]\.\d+\.\d+$/.test(id) ? { elementReviews: accessLensElementReviews(check.elementReviews) } : {}),
+        ...(check.attribution !== undefined ? { attribution: accessLensAttribution(check.attribution) } : {}),
+        ...(check.applicabilityDecision && check.status === 'not-applicable' && /^1\.2\.[1-5]$/.test(id) ? { applicabilityDecision: accessLensApplicabilityDecision(check.applicabilityDecision) } : {}) };
     }
     const run = report.keyboardTest;
     const keyboardTest = run && typeof run.id === 'string' && run.id.length <= 100 &&
@@ -223,7 +241,7 @@ globalThis.accessLensSettings = {
             rectangle: entry.rectangle ? Object.fromEntries(['x','y','width','height'].map(key => [key, Number.isFinite(entry.rectangle[key]) ? entry.rectangle[key] : 0])) : null,
             indicator: entry.indicator ? { outlineStyle: ['none','solid','dotted','dashed','double','groove','ridge','inset','outset','auto'].includes(entry.indicator.outlineStyle) ? entry.indicator.outlineStyle : 'none', outlineWidth: Number.isFinite(entry.indicator.outlineWidth) ? entry.indicator.outlineWidth : 0, boxShadowPresent: entry.indicator.boxShadowPresent === true } : null
           })) } : undefined;
-    return { checklist, keyboardTest };
+    return { checklist, keyboardTest, ...(report.findingVerifications ? { findingVerifications: accessLensFindingVerifications(report.findingVerifications) } : {}) };
   },
   async sitemap(site, update, clear = false) {
     const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);

@@ -397,3 +397,37 @@ test('graphical control pairs preserve accessible naming while exposing opposite
     await page.keyboard.press('Space'); await expect(page.locator('#details')).toBeHidden();
   }
 });
+
+test('input-purpose context examples share conservative evidence without automatic applicability claims',async({page})=>{
+ const observations=[];
+ for(const fixture of ['missing','other-person']){
+  await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/purpose/${fixture}.html`);
+  for(const file of [require.resolve('axe-core/axe.min.js'),...['workflow.js','features.js','inspection.js','checks.js','export.js'].map(name=>path.resolve(name))])await page.addScriptTag({path:file});
+  observations.push(await page.evaluate(async()=>{
+   const results=await accessLensFeatures.runAxe(document),report=accessLensExport({results,inventory:accessLensInventory(),scannedAt:results.timestamp});
+   const candidates=report.supplementalChecks.checks.find(check=>check.id==='input-purpose').observations;
+   return {measurements:candidates.map(item=>item.measurements),status:report.wcagCoverage.criteria.find(item=>item.id==='1.3.5').status,containsLabel:/Emergency contact|Your email address/.test(JSON.stringify(report))};
+  }));
+ }
+ expect(observations[0].measurements).toEqual(observations[1].measurements);expect(observations[0].measurements).toHaveLength(1);
+ expect(observations.every(item=>item.status==='needs-review'&&!item.containsLabel)).toBe(true);
+});
+
+test('language mismatch fixture cannot be approved from a valid language token alone',async({page})=>{
+ await page.goto('http://127.0.0.1:4178/laboratory/fixtures/language/mismatch.html');await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+ expect(await page.locator('html').getAttribute('lang')).toBe('es');await expect(page.locator('main')).toContainText('written in English');
+ const result=await page.evaluate(async()=>axe.run(document,{runOnly:{type:'rule',values:['html-has-lang','html-lang-valid']}}));
+ expect(result.violations).toHaveLength(0);expect(result.passes.map(rule=>rule.id)).toEqual(expect.arrayContaining(['html-has-lang','html-lang-valid']));
+ const item=manifest.cases.find(item=>item.id==='language-mismatch-review');expect(item.expected.method).toBe('manual');expect(item.knownCondition).toBe('fail');
+});
+
+test('Spanish language-part fixtures preserve intended markup while valid tokens remain insufficient for approval',async({page})=>{
+ for(const [fixture,own,effective]of [['parts-declared','es','es'],['parts-missing',null,'en'],['parts-wrong','en','en'],['parts-name',null,'en']]){
+  await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/language/${fixture}.html`);
+  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+  const observed=await page.evaluate(async()=>{const target=document.querySelector('#case-target');return {own:target.getAttribute('lang'),effective:target.closest('[lang]').getAttribute('lang'),violations:(await axe.run(document,{runOnly:{type:'rule',values:['valid-lang']}})).violations.map(rule=>rule.id)};});
+  expect(observed).toEqual({own,effective,violations:[]});
+ }
+ const cases=manifest.cases.filter(item=>['parts-spanish-declared','parts-spanish-missing','parts-spanish-wrong','parts-name-exception'].includes(item.id));
+ expect(cases).toHaveLength(4);expect(cases.every(item=>item.expected.method==='manual')).toBe(true);
+});

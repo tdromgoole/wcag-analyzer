@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "reportType": "laboratory-manual-review",
-  "fixtureVersion": "10",
+  "fixtureVersion": "12",
   "environment": {
     "windowsVersion": null,
     "browserName": null,
@@ -16,6 +16,20 @@
     "authenticated": false
   },
   "reviews": [
+    {
+      "caseId": "images-context-review",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "contrast-gradient-review",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
     {
       "caseId": "dynamic-unannounced-status",
       "status": "not-tested",
@@ -81,20 +95,6 @@
     },
     {
       "caseId": "forms-error-associated",
-      "status": "not-tested",
-      "checkedAt": null,
-      "observations": [],
-      "uncertainty": null
-    },
-    {
-      "caseId": "images-context-review",
-      "status": "not-tested",
-      "checkedAt": null,
-      "observations": [],
-      "uncertainty": null
-    },
-    {
-      "caseId": "contrast-gradient-review",
       "status": "not-tested",
       "checkedAt": null,
       "observations": [],
@@ -221,6 +221,55 @@
     },
     {
       "caseId": "controls-graphic-pass",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "language-mismatch-review",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "purpose-own-missing",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "purpose-other-person-review",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "parts-spanish-declared",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "parts-spanish-missing",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "parts-spanish-wrong",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "parts-name-exception",
       "status": "not-tested",
       "checkedAt": null,
       "observations": [],

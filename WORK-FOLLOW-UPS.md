@@ -60,6 +60,7 @@
 - Missing auditor names do not block scans. Unknown scan/review attribution remains unknown after a later profile is entered. Names are an explicitly disclosed personal-information exception in evidence.
 - Auditors use separate browser profiles or computers. One local auditor profile is sufficient; no shared-auditor picker is planned. IDs identify local profiles, not authenticated people across computers.
 - Auditor IDs remain installation-specific when moving computers/profiles. Any later mapping of those IDs to the same person belongs to the secured work application; no profile export/import is required.
+- Applicability suggestions require auditor confirmation. An observed absence of native media is only a bounded hint; script-driven content, hidden states and complete-process requirements still require review.
 
 ## Representative Application Performance — When Available
 
@@ -107,9 +108,9 @@
 - [ ] Run the future opt-in NVDA pilot and retain actual speech-output evidence and setup/runtime failures.
 - [ ] Reclassify individual outstanding checks only after the real screen-reader assertions succeed. Keep contextual human assessments separate.
 
-**Status:** Planned. Guidepup can automate real NVDA; the current browser-only test results do not include it. No workplace setup or package installation was performed in this planning update.
+**Status:** Workplace pilot remains planned. The local development computer now passes three real-NVDA Chrome tests; the default browser-only results still do not include NVDA. Workplace setup and human observations remain unperformed.
 
-**Local-computer update:** Portable NVDA and pinned Guidepup packages are now installed on the development computer. Its real-NVDA smoke checks did not pass, and further verification is explicitly deferred. See [NVDA-SETUP.md](NVDA-SETUP.md). This does not complete the workplace setup or human review checklist.
+**Local-computer update — November 20:** User resumed testing. Three real-NVDA tests passed twice: heading navigation, live-status announcement and managed-dialog speech/focus/native closing. The relay was verified loopback-only and stopped after testing. NVDA 2026.3 and Chrome 157 are verified locally; Edge and negative announcement cases remain open. See [NVDA-SETUP.md](NVDA-SETUP.md). This does not complete workplace setup or human review.
 
 ## Resolution Log
 
@@ -118,3 +119,22 @@ When an item is resolved, record the date, decision, approved reference, and aff
 | Date | Item | Decision / approved reference | Plan update needed |
 |---|---|---|---|
 | November 19, 2026 | Initial handoff | Work-app workflow is external; retention policy is unknown. | Keep these dependencies open; continue independent extension work. |
+
+## Audit Evidence Git Repository
+
+**November 21 decision:** Developers use separate local Git checkouts and merge through Git.
+
+- [ ] Each user chooses the repository/directory where their audit JSON and `access-lens-history` archives will be tracked; no fixed location is required by the extension.
+- [ ] Use Settings → Git collaboration setup → Download Git merge rules, then apply the rules in the chosen evidence directory before concurrent evidence changes, preserving existing .gitattributes rules.
+- [ ] Confirm the work application's merge review/ownership policy and follow the archival/conflict-resolution steps in `EVIDENCE-COLLABORATION.md`.
+
+The extension repository currently ignores `scans/`; that policy has not been changed. Synthetic Git merge tests preserve both developers' immutable evidence and require explicit resolution of current-report conflicts.
+
+## Reporting Database Platform
+
+- [ ] Confirm the database engine/version used by the secured PHP application before drafting engine-specific migrations/import SQL.
+- [ ] Review REPORTING-DATA-MODEL.md against the application schema and existing authorization/module entry points.
+
+The extension's compact bundle inspection is read-only. Database imports and SQL execution are not performed by that feature. Proposed scripts remain subject to developer review; no work database has been changed.
+
+**Scope clarification — November 21:** Database engine/version, SQL implementation, application authorization and integration details are work-side tasks only. The extension must remain database-independent; these questions must not block extension development or require end-user database configuration.

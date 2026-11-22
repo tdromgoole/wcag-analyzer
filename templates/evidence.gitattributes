@@ -1,0 +1,7 @@
+# Copy these rules into .gitattributes in the directory containing audit JSON.
+# Current reports require an explicit decision when both branches change them.
+access-lens-*.json -merge
+
+# A hash-named archive must never be text-merged into different evidence.
+access-lens-history/snapshot-*.json -merge
+access-lens-history/bundle-*.json -merge

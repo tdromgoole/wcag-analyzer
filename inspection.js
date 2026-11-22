@@ -1,22 +1,42 @@
 // Informational inventories, separate from axe pass/fail results.
 globalThis.accessLensInventory = () => {
   const groups = { features: [], alerts: [], structure: [], aria: [], order: [] };
+  // Reuse DOM reads only within this synchronous inventory snapshot.
+  const siblingSegments = new WeakMap(), targets = new WeakMap(), metadata = new WeakMap();
+  function segment(el) {
+    const parent = el.parentNode;
+    if (!parent?.children) return el.localName;
+    if (!siblingSegments.has(parent)) {
+      const types = new Map(), segments = new Map();
+      for (const child of parent.children) {
+        if (!types.has(child.localName)) types.set(child.localName, []);
+        types.get(child.localName).push(child);
+      }
+      for (const [tag, children] of types) children.forEach((child, index) => segments.set(child, tag + (children.length > 1 ? `:nth-of-type(${index + 1})` : '')));
+      siblingSegments.set(parent, segments);
+    }
+    return siblingSegments.get(parent).get(el);
+  }
   function selector(el) {
+    if (targets.has(el)) return targets.get(el);
+    const original = el;
     const parts=[];
     while(el?.nodeType===1) {
-      const tag=el.localName;
-      const siblings=el.parentElement ? [...el.parentElement.children].filter(s=>s.localName===tag) : [];
-      parts.unshift(tag+(siblings.length>1 ? `:nth-of-type(${siblings.indexOf(el)+1})` : ''));
+      parts.unshift(segment(el));
       if(el.parentElement) el=el.parentElement;
-      else if(el.getRootNode().host) return [...selector(el.getRootNode().host), parts.join(' > ')];
+      else if(el.getRootNode().host) {
+        const target = [...selector(el.getRootNode().host), parts.join(' > ')]; targets.set(original, target); return target;
+      }
       else break;
     }
-    return [parts.join(' > ')];
+    const target = [parts.join(' > ')]; targets.set(original, target); return target;
   }
   function add(category,id,help,icon,el) {
     let group=groups[category].find(g=>g.id===id);
     if(!group) {group={id,help,icon,description:'Informational page inventory. Presence alone does not indicate accessibility conformance.',tags:category === 'alerts' ? ['wcag2a', 'wcag111'] : [],nodes:[]};groups[category].push(group);}
-    group.nodes.push({target:selector(el),html:el.outerHTML.slice(0,1500),text:(el.getAttribute('aria-label') || el.textContent || el.getAttribute('alt') || '').trim().slice(0,200),attributes:Object.fromEntries([...el.attributes].filter(a=>a.name.startsWith('aria-') || ['role','alt','lang','tabindex'].includes(a.name)).map(a=>[a.name,a.value]))});
+    if (!metadata.has(el)) metadata.set(el, { target: selector(el), html: el.outerHTML.slice(0,1500), text: (el.getAttribute('aria-label') || el.textContent || el.getAttribute('alt') || '').trim().slice(0,200), attributes: Object.fromEntries([...el.attributes].filter(a => a.name.startsWith('aria-') || ['role','alt','lang','tabindex'].includes(a.name)).map(a => [a.name,a.value])) });
+    const evidence = metadata.get(el);
+    group.nodes.push({ ...evidence, target: [...evidence.target], attributes: { ...evidence.attributes } });
   }
   function walk(scope) { for(const el of scope.querySelectorAll('*')) {
     if(el.id==='access-lens-extension') continue;

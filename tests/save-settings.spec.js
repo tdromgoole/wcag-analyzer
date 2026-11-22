@@ -135,3 +135,21 @@ test('inspector sends content-free reports for auto and manual saves and reports
 
 
 
+
+test('Settings downloads portable Git rules without choosing or modifying an audit repository',async({page})=>{
+ await page.goto('http://127.0.0.1:4178');
+ await page.setContent(fs.readFileSync(path.resolve('options.html'),'utf8').replace(/<script[^>]*><\/script>/g,''));
+ const template=fs.readFileSync(path.resolve('templates/evidence.gitattributes'),'utf8');
+ await page.evaluate(()=>{
+  window.folderCalls=0;window.writes=0;
+  window.showDirectoryPicker=()=>{folderCalls++;throw new Error('No folder selection expected');};
+  window.accessLensSettings={read:async()=>({}),write:async()=>{writes++;}};
+ });
+ await page.addScriptTag({path:path.resolve('options.js')});
+ await page.getByText('Git collaboration setup',{exact:true}).click();
+ const pending=page.waitForEvent('download');await page.getByRole('link',{name:'Download Git merge rules'}).click();
+ const download=await pending;let text='';for await(const chunk of await download.createReadStream())text+=chunk;
+ expect(download.suggestedFilename()).toBe('evidence.gitattributes');expect(text).toBe(template);
+ expect(await page.evaluate(()=>({folderCalls,writes}))).toEqual({folderCalls:0,writes:0});
+ await expect(page.locator('body')).toContainText('You choose the audit folder and repository');
+});

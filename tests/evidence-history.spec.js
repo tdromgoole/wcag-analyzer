@@ -361,3 +361,97 @@ for (const field of ['html', 'text', 'sourceMetadata']) {
     expect(JSON.stringify(result.error)).not.toContain('PRIVATE_RAW');
   });
 }
+
+test('download preservation retains limited element coverage and later scope approval as separate evidence', async ({ page }) => {
+  await load(page);
+  for (const file of ['export.js', 'workflow.js']) await page.addScriptTag({ path: path.resolve(file) });
+  const created = await page.evaluate(async () => {
+    const base = Date.now() - 10000, at = offset => new Date(base + offset).toISOString();
+    const filename = `access-lens-${'e'.repeat(64)}.json`;
+    const report = { schemaVersion: '2.1', scanId: crypto.randomUUID(), privacy: { mode: 'content-free' },
+      pagePath: 'https://example.test/review', scannedAt: at(0), completeness: { status: 'completed-for-scope' }, results: {},
+      textSpacingTest: { id: 'text-spacing', criteria: ['1.4.12'], finishedAt: at(3000), status: 'limited', truncated: true,
+        observations: [], overrideProblems: [{ target: ['html:nth-child(1) > body:nth-child(2) > main:nth-child(1)'] }] },
+      manualChecks: { '1.4.12': { status: 'pass', checkedAt: at(4000), attribution: null },
+        'scope-pages': { status: 'pass', checkedAt: at(1000), attribution: null } } };
+    const blocked = await accessLensSettings.saveRecoverable(report, false, filename);
+    const original = structuredClone(report);
+    report.manualChecks['scope-pages'].checkedAt = at(5000);
+    const approved = await accessLensSettings.saveRecoverable(report, false, filename);
+    return { blocked, approved, original, reviewed: report };
+  });
+  expect(created.blocked).toEqual({ download: true });
+  expect(created.approved).toEqual({ download: true });
+  const criterion = report => report.wcagCoverage.criteria.find(item => item.id === '1.4.12');
+  expect(criterion(created.original).status).toBe('scope-limited');
+  expect(criterion(created.reviewed).status).toBe('pass');
+  await page.reload();
+  for (const file of ['save-settings.js', 'recovery.js', 'export.js', 'workflow.js']) await page.addScriptTag({ path: path.resolve(file) });
+  const restored = await page.evaluate(async () => {
+    const bundle = await accessLensSettings.preservedEvidence();
+    return { bundle, recalculated: bundle.snapshots.map(entry => accessLensWorkflow.coverage(entry.report)) };
+  });
+  expect(restored.bundle.snapshots).toHaveLength(2);
+  const reports = restored.bundle.snapshots.map(entry => entry.report);
+  expect(reports).toContainEqual(created.original);
+  expect(reports).toContainEqual(created.reviewed);
+  for (let index = 0; index < reports.length; index++) {
+    const saved = criterion(reports[index]);
+    expect(restored.recalculated[index].criteria.find(item => item.id === '1.4.12')).toEqual(saved);
+    expect(saved.elementCoverage.candidateEnumerationLimited).toBe(true);
+    expect(saved.elementCoverage.additionalCandidateChecks).toBe(1);
+    expect(saved.elementCoverage.completeAutomatedCoverage).toBe(false);
+  }
+  expect(restored.bundle.events.filter(event => event.eventType === 'manual-review-evidence-preserved' && event.checkId === 'scope-pages')).toHaveLength(2);
+});
+
+test('obsolete finding locators and original dates survive later scan replacement and browser reload',async({page})=>{
+ await load(page);
+ const initial=await page.evaluate(async()=>{
+  const filename=`access-lens-${'9'.repeat(64)}.json`;
+  const before={schemaVersion:'2.1',scanId:crypto.randomUUID(),privacy:{mode:'content-free'},pagePath:location.origin+'/history',scannedAt:'2026-11-19T12:00:00Z',results:{violations:[{id:'image-alt',tags:['wcag111'],nodes:[{target:['html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > img:nth-child(3)']}]}],incomplete:[],passes:[],inapplicable:[]}};
+  await accessLensSettings.enqueue(before,filename);
+  const after={...before,scanId:crypto.randomUUID(),scannedAt:'2026-11-21T12:00:00Z',results:{violations:[],incomplete:[],passes:[{id:'image-alt',tags:['wcag111'],nodes:[{target:['html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > img:nth-child(1)']}]}],inapplicable:[]}};
+  await accessLensSettings.enqueue(after,filename);
+  return {before,after};
+ });
+ await page.reload();for(const name of ['save-settings.js','recovery.js'])await page.addScriptTag({path:path.resolve(name)});
+ const restored=await page.evaluate(async()=>({snapshots:Object.values(await accessLensSettings.retainedSnapshots()).map(entry=>entry.report),pending:Object.values(await accessLensSettings.pending()).map(entry=>entry.report)}));
+ expect(restored.snapshots).toHaveLength(2);expect(restored.snapshots).toContainEqual(initial.before);expect(restored.snapshots).toContainEqual(initial.after);
+ expect(restored.pending).toEqual([initial.after]);
+});
+
+test('on-demand archive history verifies hashes, isolates page/state and never rewrites archived evidence',async({page})=>{
+ await archiveHarness(page);for(const file of ['export.js','workflow.js'])await page.addScriptTag({path:path.resolve(file)});
+ const result=await page.evaluate(async()=>{
+  const filename=`access-lens-${'a'.repeat(64)}.json`,other=`access-lens-${'b'.repeat(64)}.json`;
+  const report={schemaVersion:'2.1',privacy:{mode:'content-free'},scanId:crypto.randomUUID(),scannedAt:new Date().toISOString(),results:{violations:[{id:'image-alt',nodes:[{target:['img:nth-child(1)']}]}]}};
+  await accessLensSettings.retainSnapshot(report,filename);await accessLensSettings.retainSnapshot({...report,scanId:crypto.randomUUID()},other);
+  await accessLensSettings.archiveSnapshots();const writes=archiveWrites;
+  const corrupt=JSON.parse(Object.values(archiveFiles)[0]);corrupt.filename=filename;corrupt.report.scannedAt='2000-01-01T00:00:00Z';archiveFiles[`snapshot-${'0'.repeat(64)}.json`]=JSON.stringify(corrupt);
+  const before=JSON.stringify(archiveFiles),read=accessLensSettings.read.bind(accessLensSettings);
+  const directory={entries:async function*(){for(const [name,text]of Object.entries(archiveFiles))yield[name,{kind:'file',getFile:async()=>new File([text],name)}];}};
+  const folder={queryPermission:async()=> 'granted',getDirectoryHandle:async()=>directory,getFileHandle:async()=>{throw new DOMException('Missing','NotFoundError');}};
+  accessLensSettings.read=key=>key?read(key):Promise.resolve({directory:folder});
+  const history=await accessLensSettings.history(filename,undefined,true);
+  return {history,unchanged:before===JSON.stringify(archiveFiles),writesUnchanged:writes===archiveWrites,remaining:Object.keys(await accessLensSettings.retainedSnapshots()).length};
+ });
+ expect(result.history.historicalFindings.findings).toHaveLength(1);
+ expect(result.history.historicalFindings.archiveSources).toMatchObject({scannedFiles:3,matchingSnapshots:1,invalid:1});
+ expect(result.unchanged).toBe(true);expect(result.writesUnchanged).toBe(true);expect(result.remaining).toBe(0);
+});
+
+test('archive search discloses enumeration limits and rejects denied folder access',async({page})=>{
+ await load(page);
+ const result=await page.evaluate(async()=>{
+  const filename=`access-lens-${'a'.repeat(64)}.json`;
+  const other=`access-lens-${'b'.repeat(64)}.json`;
+  const directory={entries:async function*(){for(let index=0;index<1001;index++)yield[`snapshot-${index.toString(16).padStart(64,'0')}.json`,{kind:'file',getFile:async()=>new File([JSON.stringify({filename:other})],'snapshot.json')}];}};
+  const folder={queryPermission:async()=> 'granted',getDirectoryHandle:async()=>directory};
+  const limited=await accessLensSettings.archivedFindingReports(filename,{directory:folder});
+  let denied;try{await accessLensSettings.archivedFindingReports(filename,{directory:{queryPermission:async()=> 'denied'}});}catch(error){denied=accessLensSettings.saveError(error).code;}
+  return {limited,denied,withoutFolder:await accessLensSettings.archivedFindingReports(filename,{})};
+ });
+ expect(result.limited.sources).toMatchObject({scannedFiles:1000,limited:true,matchingSnapshots:0});
+ expect(result.denied).toBe('FOLDER_PERMISSION');expect(result.withoutFolder.sources.folderSelected).toBe(false);
+});

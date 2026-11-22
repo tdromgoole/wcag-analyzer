@@ -36,6 +36,47 @@
       $('#evidenceStatus').textContent = `Download requested for ${snapshots.length} preserved snapshot(s). Local evidence was retained. Confirm the download before relying on it.`;
     } catch { $('#evidenceStatus').textContent = 'Could not export preserved evidence. Existing snapshots were retained.'; }
   };
+  $('#exportCompactEvidence').onclick = async () => {
+    const button = $('#exportCompactEvidence'); button.disabled = true;
+    try {
+      const bundle = await accessLensSettings.compactEvidence();
+      if (!bundle.snapshots.length) { $('#evidenceStatus').textContent = 'No preserved snapshots are available.'; return; }
+      const url = URL.createObjectURL(new Blob([JSON.stringify(bundle)],{type:'application/json'}));
+      const link = document.createElement('a'); link.href=url; link.download=`access-lens-bundle-${bundle.bundleId}.json`;
+      document.body.append(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+      $('#evidenceStatus').textContent = `Compact bundle download requested for ${bundle.snapshots.length} snapshots and ${bundle.payloads.length} technical payloads. Local evidence was retained; confirm the download before relying on it.`;
+    } catch(error) { $('#evidenceStatus').textContent = accessLensSettings.saveError(error).error; }
+    finally { button.disabled=false; }
+  };
+  $('#archiveCompactEvidence').onclick = async () => {
+    const button=$('#archiveCompactEvidence'); button.disabled=true;
+    try {
+      const result=await accessLensSettings.archiveCompactEvidence();
+      $('#evidenceStatus').textContent=`${result.archived} snapshot(s) archived in a verified self-contained compact bundle. ${result.remaining} remain locally staged. Existing archives were retained.`;
+    } catch(error) { $('#evidenceStatus').textContent=accessLensSettings.saveError(error).error; }
+    finally { button.disabled=false; }
+  };
+  let bundleInspectionToken = 0;
+  $('#inspectBundleFile').onchange = async () => {
+    const token = ++bundleInspectionToken, file = $('#inspectBundleFile').files[0];
+    const output = $('#bundleInspectionResults'); output.replaceChildren();
+    if (!file) { $('#bundleInspectionStatus').textContent = ''; return; }
+    $('#bundleInspectionStatus').textContent = 'Checking bundle integrity…';
+    try {
+      if (file.size > 25*1024*1024) throw accessLensSettings.failure('BUNDLE_TOO_LARGE');
+      const summary = await accessLensSettings.inspectCompactBundle(JSON.parse(await file.text()));
+      if (token !== bundleInspectionToken) return;
+      $('#bundleInspectionStatus').textContent = `Validated ${summary.snapshots} historical snapshot(s), ${summary.technicalPayloads} technical payload(s), ${summary.pageStates} page/state file(s), and ${summary.events} preserved event(s). Read-only inspection; current verification is unchanged.`;
+      const id = document.createElement('p'); id.textContent = `Bundle ${summary.bundleId}`; output.append(id);
+      const list = document.createElement('ul');
+      for (const row of summary.rows) {
+        const item = document.createElement('li'); item.textContent = `${row.pagePath || row.filename} · scanned ${row.scannedAt || 'unknown'} · ${row.findings} violation occurrence(s) · ${row.manualDecisions} recorded checklist item(s) · snapshot ${row.snapshotId}`; list.append(item);
+      }
+      output.append(list);
+    } catch {
+      if (token === bundleInspectionToken) $('#bundleInspectionStatus').textContent = 'This file could not be validated as a supported compact bundle. Check its format, integrity and 25 MiB limit. No evidence was restored or changed.';
+    }
+  };
   async function keyboardPermission() {
     const allowed = await globalThis.chrome?.permissions?.contains({ permissions: ['debugger'] });
     const enabled = (await accessLensSettings.read()).keyboardTestingEnabled;

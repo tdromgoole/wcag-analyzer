@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "fixtureVersion": "10",
+  "fixtureVersion": "12",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -1084,6 +1084,226 @@
       },
       "steps": [],
       "manualInstructions": "Inspect the arrow against its white background as visual information identifying this control action. The fixture has dark solid fill. Verify relevant states and exceptions, including the functional expanded/collapsed state. A passing accessible-name rule or text/background ratio does not establish non-text contrast conformance."
+    },
+    {
+      "id": "language-missing",
+      "title": "Default page language omitted",
+      "category": "Language",
+      "criterionIds": [
+        "3.1.1"
+      ],
+      "fixture": "fixtures/language/missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "html-has-lang",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Confirm this English-language page has no default language declaration. The expected automatic finding covers the missing HTML language only.",
+      "steps": []
+    },
+    {
+      "id": "language-declared",
+      "title": "English default language declared",
+      "category": "Language",
+      "criterionIds": [
+        "3.1.1"
+      ],
+      "fixture": "fixtures/language/declared.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "html-has-lang",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Confirm the English content matches the default language. The automatic pass checks declaration presence only; it is not a full criterion decision.",
+      "steps": []
+    },
+    {
+      "id": "language-mismatch-review",
+      "title": "Valid language token mismatches English content",
+      "category": "Language",
+      "criterionIds": [
+        "3.1.1"
+      ],
+      "fixture": "fixtures/language/mismatch.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Inspect the HTML default language and read the English content. Spanish is declared intentionally. Confirm the mismatch manually; with NVDA in Chrome or Edge, record actual pronunciation/language behavior without assuming automatic language switching is enabled.",
+      "steps": []
+    },
+    {
+      "id": "purpose-own-missing",
+      "title": "Current user email lacks purpose metadata",
+      "category": "Forms",
+      "criterionIds": [
+        "1.3.5"
+      ],
+      "fixture": "fixtures/purpose/missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "supplemental",
+        "ruleId": "input-purpose",
+        "bucket": "observations",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "manualInstructions": "The fixture explicitly collects the current user’s own email. Confirm the purpose requires programmatic identification. Expect one review candidate; an email type or browser autofill guess alone does not establish the required purpose.",
+      "steps": []
+    },
+    {
+      "id": "purpose-own-declared",
+      "title": "Current user email has explicit purpose metadata",
+      "category": "Forms",
+      "criterionIds": [
+        "1.3.5"
+      ],
+      "fixture": "fixtures/purpose/declared.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "autocomplete-valid",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Verify the email purpose token fits the current user email field. Actual browser autofill is not required; correct metadata and context need human review.",
+      "steps": []
+    },
+    {
+      "id": "purpose-other-person-review",
+      "title": "Other person email requires applicability judgment",
+      "category": "Forms",
+      "criterionIds": [
+        "1.3.5"
+      ],
+      "fixture": "fixtures/purpose/other-person.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Confirm this field collects an emergency contact’s information rather than the current user’s. In this isolated fixture, the user-information condition for 1.3.5 is not met. The scanner must retain human review and must not automatically declare Not Applicable or fail from missing metadata alone.",
+      "steps": []
+    },
+    {
+      "id": "parts-spanish-declared",
+      "title": "Spanish passage declares its language",
+      "category": "Language",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-declared.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Verify the English page contains a genuine Spanish instruction passage explicitly marked es. Read across the English/Spanish/English boundaries in NVDA with Chrome or Edge. Record actual voice settings and pronunciation, but inspect language markup independently; speech behavior alone is not the criterion verdict."
+    },
+    {
+      "id": "parts-spanish-missing",
+      "title": "Spanish passage inherits English without a language change",
+      "category": "Language",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "The complete Spanish instruction passage has no language declaration and inherits English. It is not a proper-name, technical-term or adopted-word exception. Inspect the markup and observe NVDA pronunciation without assuming the synthesizer will switch languages."
+    },
+    {
+      "id": "parts-spanish-wrong",
+      "title": "Spanish passage is explicitly marked English",
+      "category": "Language",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-wrong.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "The language token en is valid but wrong for this Spanish passage. Automatic language-token validity must not approve contextual correctness. Compare with the es positive example and record actual NVDA settings/observations."
+    },
+    {
+      "id": "parts-name-exception",
+      "title": "A proper name in English needs exception judgment",
+      "category": "Language",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-name.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "This isolated case contains a fictional Spanish proper name inside an English sentence, not a Spanish instruction passage. Evaluate the proper-name exception manually. Pronunciation preferences alone do not establish a missing language-change failure; do not automatically declare the entire criterion Not Applicable."
+    },
+    {
+      "id": "parts-spanish-invalid",
+      "title": "Spanish passage has invalid language metadata",
+      "category": "Language",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-invalid.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "valid-lang",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Expect one scoped invalid-language-token finding. Correcting syntax alone does not verify that a declared language matches its text or establish whole-criterion conformance."
     }
   ],
   "manualEnvironment": {

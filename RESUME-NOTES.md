@@ -1,25 +1,35 @@
 # Access Lens — Resume Notes
 
-**Paused:** November 19, 2026 (America/Chicago), at the user's request.
+**Last updated:** November 21, 2026 (America/Chicago). The original pause was November 19; the user has resumed development.
 **Workspace:** `C:\Development\wcag-analyzer`
+
+**November 20 update:** Local NVDA integration passed three real-NVDA tests in two consecutive complete runs. The user then selected eSpeak rate 30; that slower rate has not yet been tested. See `NVDA-SETUP.md`. The user subsequently resumed the main plan, and cooperative Cancel scan is implemented. Browser verification is recorded in the main development log.
+
+## November 21 continuation
+
+Implemented bounded keyboard-interaction discovery as an eighth supplemental check. It retains structural targets and boolean discovery/state flags for five keyboard/focus criteria, including pointer-cursor custom controls and open shadow roots. It does not evaluate operation or establish a pass. Twenty-two targeted tests and the build passed. The user selected optional individual-element decisions with criterion approval still required. Implemented scan-scoped element Pass/Fail/Not Tested controls, attribution, timestamps, stable IDs, independent merges, preserved history events, and saved-report/sitemap failure propagation. Element Pass does not approve a criterion; current-scan Fail blocks it; explicitly resetting a recorded review to Not Tested reopens review. Legacy storage-only history reloads remain supported. All 221 browser tests and the extension build passed. Plan, contract and README document the new decisions. Subsequently added native-media discovery as the ninth supplemental check, including captioned, silent, hidden and open-shadow audio/video with content-free flags. Seventy-seven laboratory/check/applicability tests passed. Twenty-seven history/browsing tests and the build also passed. Five Phase 3.2 history preservation items are now reconciled with implementation; an obsolete-locator reload regression was added. The user required explicit confirmation of each specific historical finding. Implemented Changes confirmation/withdrawal controls, stable source-scoped finding IDs, source/current scan references, independent attribution, immutable verification events, merge/restore support and saved JSON/readable reporting. Criterion approvals remain independent; recurrence is not cleared. Legacy comparisons without source scan IDs cannot be confirmed. All 229 browser tests and the extension build passed; no question is pending. Historical selection is now implemented beyond the latest comparison, using bounded local snapshots and on-demand hash-verified selected-folder archives. All 233 browser tests and the extension build passed. The user confirmed separate local Git checkouts. Added and passed an isolated two-clone Git merge regression; the tested templates/evidence.gitattributes prevents automatic JSON merges. Twenty-four Git/history tests and the build passed. The user clarified that the end user chooses the evidence location. Settings now offers a portable Git merge-rules download and setup instructions without modifying a repository. Seven Settings/Git tests and the build passed. No location question remains pending. See EVIDENCE-COLLABORATION.md. Work-app integration and retention remain external follow-ups. The previous full browser run (before this new check) passed all 213 tests. NVDA was not started.
+
+## Latest continuation
+
+Criterion cards now include lazy, expandable recorded-element lists with locator actions and explicit unresolved/manual-candidate labels. Exported evidence is unchanged. Unresolved nodes now show trusted reason codes and measurement-attempt status; legacy missing reasons are explicit. Coverage now propagates spacing sampling/evaluation limits and override candidates; unrelated criteria no longer inherit supplemental caps. Known mapped limits now keep reviewed criteria Scope Limited until full-page scope review is current relative to the latest mapped evidence; zero-candidate interrupted runs need review. Scope-limited cards now focus the full-page review/revalidation control, and saving decisions refreshes all criterion evidence/actions immediately. Historical coverage round-trip regression now proves separate blocked/approved snapshots survive reload without losing limits, structural targets or review events. All 213 browser tests and the build passed. Complete relevant-element enumeration remains open; continue Phase 2.4 from that gap. NVDA was not started.
 
 ## Exact stopping point
 
-The next task is **Cancel scan / long-scan responsiveness**. Investigation started; cancellation code has **not** been implemented.
+The resumed task was **Cancel scan / long-scan responsiveness**. It is implemented with seven focused regressions. No partial scan is saved. Inventory-local reuse is also implemented, with fresh-snapshot and distinct-shadow-sibling regression coverage. Initial media-only applicability suggestions require human confirmation and preserve structured provenance. The manual view now hides fresh confirmed Not Applicable criteria in Needs Attention, while retaining stale/failing/scope-limited decisions and all exported evidence. Broader applicability/element enumeration and remaining laboratory fixtures stay open.
 
 The user selected this behavior:
 
 > Keep the last completed scan; record an interrupted attempt only. Do not preserve partial findings as a separate report.
 
-An important implementation constraint was discovered immediately before stopping: `accessLensFeatures.runAxe()` hides the entire inspector host during measurement, including the first axe pass, to avoid overlays contaminating contrast results. A Cancel button placed only inside that hidden inspector would be unavailable while the real scan runs. Resolve how cancellation remains reachable without introducing an overlay that changes the measured page. Do not assume a button visible in a mocked test will be reachable during actual scanning. No cancellation UI approach has been selected or approved yet.
+Resolved constraint: `runAxe()` hides the inspector to avoid contrast contamination. A second browser-toolbar click now requests cancellation while a scan is active; when idle it still closes the inspector. Cancel scan is also available whenever the panel is visible. Tests reproduce the full production toolbar script reinjection, including axe, while the inspector is genuinely hidden. No extra page overlay is introduced.
 
-## Where to resume investigation
+## Cancellation implementation and verification scope
 
-- `content.js`: `scan()` clears the current report at startup. Cancellation must retain/restore the previous completed report, export filename, manual decisions, baseline/comparison and page-state selection. Never save a partial result or mark it freshly verified.
-- `features.js`: `runAxe()` hides the inspector and detaches overlays, then runs axe and the second pass inside cleanup logic. There is currently no cooperative abort signal. Preserve cleanup, warning interception restoration and scan-lock behavior.
-- `contrast.js`: `automatic()`, `scanRegions()` and `measureViewport()` perform background capture, scrolling and temporary text/style changes. Any interruption must preserve their restoration paths and stop at safe boundaries.
-- Record the cancelled attempt as `interrupted` through the existing sitemap/attempt mechanism while retaining the completed scan's evidence and timestamps. Check cancellation before persistence and around asynchronous boundaries.
-- Cover cancellation during an initial scan, a rescan, a state change, lock waiting and contrast measurement. Verify that no partial save/download/history replacement occurs, the last completed export stays available, and page styles/scroll/overlays are restored.
+- `content.js` retains/restores completed report/export/state/decisions/baseline/identity on cancellation. It labels the old report with its original path/time. Cancellation stops being offered before completed-evidence persistence begins.
+- `features.js` strips AbortSignal from axe options and checks cancellation before/after the first pass and second-pass handlers. Cleanup restores overlays and warning interception. It does not pretend axe itself can be preempted.
+- `contrast.js` propagates cancellation through capture/viewport boundaries while retaining text/style/bitmap/scroll cleanup.
+- The existing sitemap mechanism records `interrupted`; prior completed states/timestamps remain unchanged. A failed attempt write is visible without discarding completed evidence.
+- Seven tests cover initial/rescan/state-switch cancellation, lock ownership, pending history restoration, interruption-write failure and offscreen contrast cleanup. Existing exports remain byte-for-byte equivalent as JSON data after cancellation.
 
 ## Latest completed and verified work
 
@@ -33,13 +43,15 @@ An important implementation constraint was discovered immediately before stoppin
 
 ## Last verification
 
-- `npm test`: **192 passed**.
+**Latest focused verification:** Ten contrast tests passed after adding exact image/charcoal overlay cases at DPR 1/2 and static-gradient pass/fail/mixed/unsupported boundaries. No production contrast algorithm changed. Phase 2.3 verification scope is documented in `CONTRAST-VERIFICATION.md`; broader criterion/element coverage remains open.
+
+- `npm test`: **204 passed** after confirmed Not Applicable filtering; all exported evidence and unresolved-review visibility checks passed.
 - `npm run test:lab:stress`: **2 passed**.
 - `npm run build`: succeeded.
 - `git diff --check`: no whitespace errors; Git printed line-ending notices.
 - Original/current contrast comparison: identical complete contrast diagnostics and outcome buckets, **156,981 sampled pixels** and **3,479 below-threshold pixels** in every sample. Two original end-to-end observations: **192.5–248.0 ms**; optimized: **177.1–182.0 ms**. These are synthetic measurements, not production guarantees.
 
-The development progress log records the 191-test coverage milestone; the final 192-test contrast-cache milestone is recorded alongside this handoff. Generated test output is disposable and can be replaced by later test runs.
+The development progress log retains earlier milestones and the latest 202-test verification. Generated test output is disposable and can be replaced by later test runs.
 
 ## Confirmed decisions to preserve
 
@@ -51,14 +63,38 @@ The development progress log records the 191-test coverage milestone; the final 
 - Retention policy remains unresolved. Automatic cleanup stays disabled; workplace dependencies are in `WORK-FOLLOW-UPS.md`.
 - GitLab/AI remediation and future PHP/database reporting belong to the work application, not this extension repository.
 
-## NVDA remains deferred
+## NVDA integration resumed and verified locally
 
-Do **not** run `npm run test:nvda`, `pretest:nvda`, `scripts/prepare-nvda.js`, or start/configure NVDA unless the user resumes that work explicitly. Portable NVDA and pinned Guidepup dependencies are installed, but the smoke tests did not pass. Loopback-relay/profile changes and the separate automation lane remain unverified drafts. See `NVDA-SETUP.md`. Browser-only test results do not constitute NVDA verification. Manual target remains NVDA with Chrome or Edge, with workplace checks tracked separately.
+The user resumed this work on November 20. `npm run test:nvda` now passes real heading, announced-status and managed-dialog tests with NVDA 2026.3 / Chrome 157. The dedicated profile's loopback relay, exact native foreground checks, bounded navigation and cleanup are verified. The running binary version and matching synthetic speech snippets are retained in separate Playwright evidence. See `NVDA-SETUP.md` for the pinned startup-timeout shim and operating instructions. Edge, negative announcement regressions and workplace human reviews remain open. Default browser-only results and blank human templates have not been relabelled as NVDA verification.
 
 ## Workspace and tracking
 
-Many laboratory, auditor, filtering and performance changes are modified/untracked and **not committed**. Do not reset, clean or overwrite them. The extension build is under ignored `dist/access-lens` and must be reloaded in the browser for manual checks. Tests do not prove native permission prompts, independent filesystem writers or application integration.
+The earlier laboratory, auditor, filtering and performance work was committed before the November 20 NVDA task (the workspace was clean at its start). The newer NVDA, cancellation, inventory and applicability changes remain uncommitted. Do not reset, clean or overwrite them. The extension build is under ignored `dist/access-lens`; browser tests do not prove native permission prompts, independent filesystem writers or application integration.
 
 Primary tracker: `DEVELOPMENT-PLAN.md`. Evidence details: `EVIDENCE-CONTRACT.md`. Workplace dependencies: `WORK-FOLLOW-UPS.md`. Laboratory guide: `laboratory/README.md`.
 
-The user previously asked for autonomous progress until a question arises, but this explicit pause takes precedence. Resume only when requested.
+The user has resumed the broader plan. Preserve the separate NVDA lane and remaining workplace dependencies while continuing the next open tracker items.
+
+## Visual-content continuation
+
+Added visual-content as a tenth supplemental check, with structural/boolean discovery of rendered images, image inputs, graphics, declared image roles and CSS backgrounds for 1.1.1/1.4.5/1.4.11. Decorative and named examples stay manual. Seventy-six laboratory/check tests and twenty-six focused supplemental/element-navigation tests passed; build passed. The user approved explicit element-level Not Applicable; implemented a separate confirmation button, constrained reason, validation and preserved reason events, without changing criterion applicability or clearing automatic failures. Added passive form-review discovery as the eleventh supplemental check. All 243 browser tests and the extension build passed. User approved self-contained compact bundles. Implemented compact-evidence.js with versioned creation/expansion, exact reconstruction, hashes and event checks; Settings download/verified archival, legacy-aware historical search and Git bundle rules are integrated. Thirty-seven compact/history/Settings tests and eleven compact/Git checks passed. The actual compact format measured 2,146,358 bytes versus 16,874,200 bytes for ten full synthetic report states, with exact reconstruction. All 253 browser tests and the extension build passed; no question is pending. Compact bundles are additional user-triggered export/archive options; existing normal scan exports and legacy archives remain supported. Local staging limits and retention policy are unchanged. See COMPACT-EVIDENCE-CONTRACT.md.
+
+## Read-only inspection and reporting continuation
+
+User confirmed compact bundle opening must be read-only. Added Settings file inspection with integrity validation and snapshot preview; no restoration or current-state changes. Seventeen compact/Settings tests and the build passed. Drafted REPORTING-DATA-MODEL.md for PHP/SQL import: stable IDs, payload reuse, immutable review evidence, scan variants, duplicate ingestion and separate source/preservation/import times. User clarified that the extension does not need work-side details. Database engine/version, application authorization and SQL implementation belong exclusively to work follow-ups and do not block extension development. No SQL has been executed. No database question is pending; continue the extension-only plan.
+
+## Extension-only table/grid continuation
+
+Added table-relationships as the twelfth supplemental check for 1.3.1/1.3.2, using rendered native/declared tables and grids, structural targets and boolean presence flags only. Header/caption/reference presence never implies correct associations. Open-shadow, hidden, content-free and paired laboratory tests passed. Twenty-seven focused tests and the build passed; all six browsing-scan tests also passed. No work-side information is needed or pending for extension development.
+
+## Element freshness continuation
+
+Implemented derived element review freshness: Pass/Not Applicable can need revalidation after newer mapped evidence or age; earlier scans remain historical and failures remain failures. Stale decisions have explicit revalidation/reconfirmation controls that retain review IDs and criterion approval metadata. Thirty-two focused checks and nine final review/navigation tests passed, followed by twenty-one filter/coverage/bundle checks; build passed. User approved hiding fresh confirmed element Not Applicable rows. Implemented with stale/earlier and matching-failure exceptions, a hidden-row disclosure, unchanged exports and focus recovery to the Results filter. Show All restores all rows. Thirteen focused tests passed and ten final filter/review checks passed after batched indexed rendering was added; build passed. No question is pending.
+
+## Laboratory version 11 continuation
+
+Added six language/input-purpose fixtures and two contextual boundary tests. Updated manifest, reciprocal coverage and blank manual template to fixture version 11: 54 scenarios, 30 automated comparisons, 24 dedicated manual cases, nine additional automated review candidates, 33 unperformed manual records, and 33 criteria without fixtures. All 268 browser tests and the extension build passed. Older recorded fixture runs are not relabelled. The user selected Spanish; that question is resolved. No work-side configuration is required.
+
+## Spanish language-of-parts continuation
+
+Added five fixture-version-12 cases: es-marked Spanish passage, missing change, wrong en value, invalid token, and contextual proper-name exception. Default page mismatch now uses es. NVDA protocol covers English/Spanish reading with actual settings/observations and independent markup inspection; no speech results were invented. Updated manifest, reciprocal coverage and blank template: 59 scenarios, 31 automated comparisons, 28 dedicated manual cases, 37 unperformed human records, 23 linked criteria, 32 criteria without fixtures. All 75 laboratory tests and the extension build passed. No question is pending and no work-side details are needed.

@@ -66,3 +66,7 @@ Do not implement a diagnostic dictionary, compact all current exports, or remove
 - Benchmark representative scan, serialization, and disk operations before adopting storage optimizations.
 
 See [WORK-FOLLOW-UPS.md](WORK-FOLLOW-UPS.md) for retention approval and work-application dependencies. This design does not authorize deletion or claim that existing overwritten history can be recovered.
+
+## November 21 compact bundle implementation
+
+Self-contained compact bundles are available as additional Settings download/verified archive actions. Technical payloads are deduplicated within each bundle; review states, original snapshot identities/provenance and derived events reconstruct exactly. Legacy individual archives and full exports remain supported, and historical selection reads both archive formats. Folder writes are read back and verified before unchanged included staging entries are released; failures/conflicts retain evidence and new arrivals remain staged. This does not change local staging limits, define retention or rewrite old archives. All 253 browser tests and the build passed. See COMPACT-EVIDENCE-CONTRACT.md for format and PHP/SQL import boundaries.

@@ -52,3 +52,63 @@ test('attention filtering applies across findings, ARIA and inventory views with
   await ui.locator('#viewSelect').selectOption('Details');
   await page.screenshot({ path: testInfo.outputPath('attention-filter.png') });
 });
+
+for (const scopeReviewed of [false, true]) {
+  test(`manual filtering retains stale/failing reviews and ${scopeReviewed ? 'hides confirmed' : 'retains scope-limited'} Not Applicable criteria`, async ({ page }) => {
+    await page.goto('http://127.0.0.1:4178');
+    await page.evaluate(reviewed => {
+      const frame = document.createElement('iframe'); frame.hidden = true; frame.src = 'about:blank'; document.body.append(frame);
+      window.chrome = { runtime: { id: 'synthetic-extension', sendMessage: async message => {
+        if (message.type === 'access-lens-history') {
+          const checkedAt = new Date(Date.now() + 60000).toISOString();
+          return { checklist: { '1.2.2': { status: 'not-applicable', checkedAt },
+            '1.2.3': { status: 'not-applicable', checkedAt: '2026-01-01T00:00:00Z' },
+            '1.1.1': { status: 'not-applicable', checkedAt },
+            ...(reviewed ? { 'scope-pages': { status: 'pass', checkedAt } } : {}) } };
+        }
+        if (message.type === 'access-lens-save') return message.automatic ? { skipped: true } : { download: true };
+        if (message.type === 'access-lens-sitemap') return { nodes: {} };
+        return {};
+      } } };
+    }, scopeReviewed);
+    for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js', 'export.js', 'workflow.js', 'features.js', 'content.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
+    const ui = page.locator('#access-lens-extension'); await expect(ui.locator('#export')).toBeEnabled();
+    const before = await downloadReport(page, ui);
+    await ui.locator('#viewSelect').selectOption('Manual');
+    await expect(ui.locator('[data-check="1.2.2"]')).toHaveCount(scopeReviewed ? 0 : 1);
+    await expect(ui.locator('[data-check="1.2.3"]')).toHaveCount(1);
+    await expect(ui.locator('[data-check="1.1.1"]')).toHaveCount(1);
+    await expect(ui.locator('[data-check="scope-pages"]')).toHaveCount(1);
+    await expect(ui.locator('#manualFilterNote')).toHaveCount(scopeReviewed ? 1 : 0);
+    await ui.locator('#findingFilter').selectOption('all');
+    await expect(ui.locator('.manual-item')).toHaveCount(66);
+    await expect(ui.locator('[data-check="1.2.2"]')).toHaveValue('not-applicable');
+    expect(await downloadReport(page, ui)).toEqual(before);
+    await ui.locator('#findingFilter').selectOption('attention');
+    expect(await downloadReport(page, ui)).toEqual(before);
+  });
+}
+
+test('element filtering hides only fresh confirmed Not Applicable rows and preserves exports and failures',async({page})=>{
+ await page.goto('http://127.0.0.1:4178');
+ for(const file of [require.resolve('axe-core/axe.min.js'),...['inspection.js','export.js','workflow.js','features.js','checks.js'].map(name=>path.resolve(name))])await page.addScriptTag({path:file});
+ await page.evaluate(()=>{
+  const original=accessLensExport;window.accessLensExport=(...args)=>{const report=original(...args);window.currentScanId=report.scanId;return report;};
+  window.chrome={runtime:{id:'element-filter-test',sendMessage:async message=>{
+   if(message.type==='access-lens-history'){
+    const target=accessLensChecks.target(document.querySelector('img')),fresh=new Date(Date.now()+1000).toISOString(),stale=new Date(Date.now()-8*86400000).toISOString();
+    return {checklist:Object.fromEntries([['1.1.1',fresh],['1.4.5',fresh],['1.4.11',stale]].map(([id,checkedAt])=>[id,{status:'not-tested',checkedAt,elementReviews:[{reviewId:crypto.randomUUID(),scanId:currentScanId,target,status:'not-applicable',notApplicableReason:'auditor-confirmed-element-not-applicable',checkedAt,attribution:null}]}]))};
+   }
+   if(message.type==='access-lens-save')return message.automatic?{skipped:true}:{download:true};if(message.type==='access-lens-sitemap')return{nodes:{}};return{};
+  }}};
+ });
+ await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();const before=await downloadReport(page,ui);
+ await ui.locator('#viewSelect').selectOption('Manual');
+ const open=async id=>{const details=ui.locator(`[data-element-criterion="${id}"]`);await details.locator('summary').click();return details;};
+ const fresh=await open('1.4.5'),failed=await open('1.1.1'),stale=await open('1.4.11');
+ await expect(fresh.locator('[data-element-review]').first()).toBeHidden();await expect(fresh.locator('.element-filter-note')).toContainText('Show All');
+ await expect(failed.locator('[data-element-review]').first()).toBeVisible();await expect(stale.locator('[data-element-review]').first()).toBeVisible();
+ await expect(stale).toContainText('Needs revalidation');expect(await downloadReport(page,ui)).toEqual(before);
+ await ui.locator('#findingFilter').selectOption('all');const all=await open('1.4.5');await expect(all.locator('[data-element-review]').first()).toBeVisible();expect(await downloadReport(page,ui)).toEqual(before);
+ await ui.locator('#findingFilter').selectOption('attention');const again=await open('1.4.5');await expect(again.locator('[data-element-review]').first()).toBeHidden();expect(await downloadReport(page,ui)).toEqual(before);
+});

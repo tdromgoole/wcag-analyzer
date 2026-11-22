@@ -21,9 +21,9 @@ The dashboard labels unrun scenarios as expectations, recomputes comparisons aga
 
 ## Current scope
 
-- 48 isolated scenarios, including image buttons, graphical controls, keyboard focus, timing, a two-page process and local multimedia; fixture version 10.
-- 26 automated expectation comparisons, including review candidates and rule-level non-applicability; twenty-two dedicated human evaluations remain outstanding. Eight additional automated review-candidate cases also have blank human review entries; matching their scanner expectations does not complete that review.
-- All 55 criteria have explicit dispositions. Twenty-one currently have partial/manual fixture links; 34 still need dedicated cases. Existing scanner regression tests provide additional behavior coverage but are not silently counted as complete laboratory coverage.
+- 59 isolated scenarios, including image buttons, graphical controls, keyboard focus, timing, a two-page process and local multimedia; fixture version 12.
+- 31 automated expectation comparisons, including review candidates and rule-level non-applicability; twenty-eight dedicated human evaluations remain outstanding. Nine additional automated review-candidate cases also have blank human review entries; matching their scanner expectations does not complete that review.
+- All 55 criteria have explicit dispositions. Twenty-three currently have partial/manual fixture links; 32 still need dedicated cases. Existing scanner regression tests provide additional behavior coverage but are not silently counted as complete laboratory coverage.
 - Passing a rule's element check does not pass a complete WCAG criterion. Inapplicable rule output does not establish page-wide non-applicability.
 - The gradient scenario deliberately uses the no-capture profile and expects an incomplete measurement; screenshot-enabled contrast remains covered by the existing separate contrast tests.
 - The unannounced dynamic status fixture is a known failing example. The automated test confirms the criterion stays incomplete; it never claims that a screen-reader review ran.
@@ -86,10 +86,14 @@ For scanner accuracy/performance changes, run the relevant existing regressions 
 
 The selected manual environment is NVDA with Chrome or Edge. Follow [the manual protocol](manual-nvda.html), which references the official NV Access guide for keyboard modes. Copy [the blank evidence template](manual-record-template.json) and record the installed versions and actual observations. Test each browser separately if both are in scope. The user will perform these checks at work; [the workplace checklist](../WORK-FOLLOW-UPS.md) tracks them.
 
-Playwright checks the status-region DOM and retained trigger focus, managed dialog entry/close/return focus, deliberate missing-focus condition, and native/pointer-only action behavior. It does not listen to NVDA, verify announcements, or change human evaluation results to Pass. All template entries begin not-tested; the automated run continues to report manual-outstanding.
+The default browser-only suite checks the status-region DOM and retained trigger focus, managed dialog entry/close/return focus, deliberate missing-focus condition, and native/pointer-only action behavior. It does not listen to NVDA or change human evaluation results to Pass. All template entries remain not-tested; browser-only runs continue to report manual-outstanding for dedicated human cases.
 
-### Planned real-NVDA automation
+### Verified local real-NVDA lane
 
-[Guidepup](https://www.guidepup.dev/docs/screen-reader-testing/testing-nvda) can control real NVDA and inspect speech output through its Playwright integration. A separate opt-in Windows/headed-browser lane is drafted. The browser-only limitations above describe the current verified implementation, not a limitation of Playwright combined with Guidepup. Selected checks may move from outstanding to automated NVDA evidence after successful real runs; human judgment and untested environments remain explicit.
+[Guidepup](https://www.guidepup.dev/docs/screen-reader-testing/testing-nvda) controls real NVDA in a separate opt-in Windows/headed-browser lane. Run `npm run test:nvda` on an unlocked interactive desktop. Three local Chrome tests verify heading speech, an actual live-status announcement, and managed-dialog naming/focus/closing. Their evidence is separate from the browser-only manifest comparisons and does not complete the blank human reviews.
 
-**Current setup:** Dependencies and portable NVDA are installed locally; opt-in lane source is drafted. Initial smoke attempts failed to verify the intended heading, and further testing is deferred. [NVDA setup notes](../NVDA-SETUP.md) record the exact state. Browser-only commands do not run that lane.
+**Current setup:** User resumed testing on November 20. All three tests passed in two consecutive complete runs with NVDA 2026.3 and Chrome 157. Exact foreground matching, bounded navigation and verified loopback relay bindings replace the earlier failed setup. Edge, negative announcement regressions and workplace human checks remain open. [NVDA setup notes](../NVDA-SETUP.md) document versions, timeout compatibility shim, evidence and cleanup. Browser-only commands do not invoke NVDA.
+
+Fixture version 11 adds default-page-language and user input-purpose examples. A valid language token does not establish that it matches the content; a field for someone else’s email is not automatically a current-user input-purpose failure. These contextual cases remain manual. Normative context and interpretation: [W3C Language of Page](https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html) and [W3C Identify Input Purpose](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html). New blank manual template entries are not completed reviews.
+
+Fixture version 12 uses Spanish alongside English for language-of-parts cases: marked, missing, explicitly wrong, syntactically invalid and proper-name exception examples. Pronunciation checks remain unperformed human reviews; validate markup independently of speech. The page-language mismatch example now declares Spanish consistently with this choice. [W3C Language of Parts](https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html) documents the relevant exceptions and speech-evaluation limitations.

@@ -63,3 +63,17 @@ Run `node scripts/benchmark-contrast.js` for the current synthetic image-backed 
 | Numeric color-key loop | 177.1–182.0 ms |
 
 This uses real headless screenshots through the production crop/measurement path with mocked extension tab messaging. These small measurements do not isolate loop time or establish production percentiles; screenshot overhead and first-run effects remain included. A new regression retains a single failing interior pixel among repeated dark pixels, including exact histogram counts and zero edge-band misclassification.
+
+## Phase 1 — Inventory-local DOM reuse
+
+The informational inventory now computes sibling positions, element locators and display metadata once per synchronous snapshot. Elements appearing in several categories reuse those DOM reads, while returned node records remain independent. Each later inventory starts with fresh caches.
+
+| Inventory stage | Before | After |
+|---|---:|---:|
+| Small, 95 elements | 4.3–4.4 ms | 4.1–4.6 ms |
+| Medium, 615 elements | 8.6–9.5 ms | 5.0–5.4 ms |
+| Large, 2,415 elements | 66.0–67.8 ms | 8.9–9.8 ms |
+
+The same two-observation synthetic profile retained identical formatted report sizes within each before/after pair. Controlled ordinary-DOM inventories also serialized identically before and after attribute/sibling changes. These are preliminary measurements, not production guarantees.
+
+Source inspection additionally found a locator bug: direct same-tag siblings under an open shadow root previously shared a selector because sibling counting used parentElement. Counting parentNode children now gives them distinct nth-of-type paths. A regression verifies raw and sanitized locators resolve to the correct elements and that later snapshots refresh their metadata without modifying earlier evidence. This correctness change intentionally differs from the old ambiguous shadow locators; historical reports are not rewritten.

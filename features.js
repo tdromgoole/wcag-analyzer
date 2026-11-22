@@ -13,6 +13,8 @@ globalThis.accessLensFeatures = {
     return { runOnly: { type: 'rule', values: rules.map(rule => rule.ruleId) }, iframes: false };
   },
   async runAxe(context, options = {}) {
+    const { signal, ...engineOptions } = options;
+    signal?.throwIfAborted();
     // Excluding our DOM from axe does not exclude it from browser hit testing.
     // Remove the fixed inspector and all shadow overlays from rendering while
     // axe measures the page, including when markers are enabled during a rescan.
@@ -39,8 +41,10 @@ globalThis.accessLensFeatures = {
     };
     console.warn = capture;
     try {
-      const results = await axe.run(context, { ...options, ...this.scanOptions() });
-      await this.secondPass(results);
+      const results = await axe.run(context, { ...engineOptions, ...this.scanOptions() });
+      signal?.throwIfAborted();
+      await this.secondPass(results, { signal });
+      signal?.throwIfAborted();
       results.accessLensEngineDiagnostics = diagnostics;
       return results;
     } finally {
@@ -174,7 +178,8 @@ globalThis.accessLensFeatures = {
     'resolved': 'Access Lens resolved the original axe review using additional automatic measurement.'
   },
   reviewReason(code) { return this.secondPassReasons[code] || this.secondPassReasons['unsupported-check']; },
-  async secondPass(results) {
+  async secondPass(results, { signal } = {}) {
+    signal?.throwIfAborted();
     const buckets = ['violations','incomplete','passes','inapplicable'];
     if (!buckets.every(bucket => Array.isArray(results[bucket]))) return;
     const count = bucket => results[bucket].reduce((sum, rule) => sum + rule.nodes.length, 0);
@@ -193,11 +198,13 @@ globalThis.accessLensFeatures = {
     // confirmed axe failures, passes, and inapplicable results stay intact.
     const handlers = [{ rule: 'color-contrast', run: globalThis.accessLensContrast?.automatic?.bind(globalThis.accessLensContrast) }, { rule:'link-in-text-block', run:this.resolveLinks.bind(this) }];
     for (const handler of handlers) {
+      signal?.throwIfAborted();
       const group = originals.filter(item => item.rule.id === handler.rule);
       if (!group.length || !handler.run) continue;
       const working = Object.fromEntries(buckets.map(bucket => [bucket, structuredClone(results[bucket])]));
       try {
-        await handler.run(working);
+        await handler.run(working, { signal });
+        signal?.throwIfAborted();
         const found = new Map();
         for (const bucket of buckets) for (const rule of working[bucket]) if (rule.id === handler.rule) for (const node of rule.nodes) {
           if (!node.secondPass?.id) continue;
@@ -219,7 +226,8 @@ globalThis.accessLensFeatures = {
           }
         }
         if (working.accessLensContrastAnalysis) results.accessLensContrastAnalysis = working.accessLensContrastAnalysis;
-      } catch {
+      } catch (error) {
+        if (signal?.aborted) throw error;
         summary.second.handlerFailures++;
         for (const { node } of group) { node.secondPass.reason = 'handler-failed'; node.secondPass.attempted = true; }
       }
@@ -359,10 +367,12 @@ globalThis.accessLensFeatures = {
       const check = report.manualChecks?.[id];
       if (!check) continue;
       if (!['not-tested','pass','fail','not-applicable'].includes(check.status) || !Number.isFinite(Date.parse(check.checkedAt)) || (id.startsWith('scope-') && check.status === 'not-applicable')) throw new Error('Invalid manual decision');
-      manualChecks[id] = { status: check.status, checkedAt: new Date(check.checkedAt).toISOString() };
+      manualChecks[id] = { status: check.status, checkedAt: new Date(check.checkedAt).toISOString(),
+        ...(check.elementReviews ? { elementReviews: accessLensElementReviews(check.elementReviews) } : {}) };
     }
     const checks = (Array.isArray(report.supplementalChecks?.checks) ? report.supplementalChecks.checks : []).slice(0, 50).map(check => ({
       id: typeof check.id === 'string' ? check.id.slice(0, 100) : 'additional-check',
+      truncated: check.truncated === true,
       criteria: (Array.isArray(check.criteria) ? check.criteria : []).filter(id => accessLensWorkflow.criteria.some(criterion => criterion.id === id)),
       observations: Array.isArray(check.observations) ? check.observations.slice(0, 100).map(() => ({})) : []
     }));
@@ -375,12 +385,17 @@ globalThis.accessLensFeatures = {
         ? { status: keyboard.assessment.status, checkedAt: keyboard.assessment.checkedAt, runId: keyboard.id } : { status: 'not-reviewed' } };
     const pageKey = /^[a-f0-9]{64}$/.test(report.pageIdentity?.pageKey || '') ? report.pageIdentity.pageKey : null;
     const evidence = { schemaVersion: '2.0', pagePath: address.href, scannedAt: new Date(report.scannedAt).toISOString(), results, manualChecks,
+      ...(report.findingVerifications ? { findingVerifications: accessLensFindingVerifications(report.findingVerifications) } : {}),
+      ...(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(report.scanId || '') ? { scanId: report.scanId } : {}),
       completeness: { status: report.completeness?.status === 'completed-for-scope' ? 'completed-for-scope' : 'limited' },
-      supplementalChecks: { recordedAt: report.supplementalChecks?.recordedAt, checks },
+      supplementalChecks: { recordedAt: report.supplementalChecks?.recordedAt, truncated: report.supplementalChecks?.truncated === true, checks },
       ...(keyboardTest ? { keyboardTest } : {}),
       comparison: report.comparison ? Object.fromEntries(['new','remaining','noLongerDetected'].map(key => [key, Array.isArray(report.comparison[key]) ? report.comparison[key].length : 0])) : null
     };
     if (report.textSpacingTest) evidence.textSpacingTest = { criteria: ['1.4.12'], finishedAt: report.textSpacingTest.finishedAt,
+      status: ['completed-for-scope','limited','interrupted'].includes(report.textSpacingTest.status) ? report.textSpacingTest.status : undefined,
+      truncated: report.textSpacingTest.truncated === true,
+      overrideProblems: Array.isArray(report.textSpacingTest.overrideProblems) ? report.textSpacingTest.overrideProblems.slice(0, 100).map(() => ({})) : [],
       observations: Array.isArray(report.textSpacingTest.observations) ? report.textSpacingTest.observations.slice(0, 100).map(() => ({})) : [] };
     return { filename: match[1] + '.json', sourceFile: filename, pageKey: pageKey || address.href, explicitPageKey: Boolean(pageKey), pagePath: address.href, origin: address.origin, report: evidence };
   },
@@ -397,7 +412,7 @@ globalThis.accessLensFeatures = {
       if (!identity || item.explicitPageKey) identities.set(item.filename, { pagePath: item.pagePath, pageKey: item.pageKey, explicitPageKey: item.explicitPageKey });
       if (!previous || Date.parse(item.report.scannedAt) > Date.parse(previous.report.scannedAt)) latest.set(item.filename, item);
       const merged = decisions.get(item.filename) || {};
-      for (const [id, check] of Object.entries(item.report.manualChecks)) if (!merged[id] || Date.parse(check.checkedAt) > Date.parse(merged[id].checkedAt)) merged[id] = check;
+      for (const [id, check] of Object.entries(item.report.manualChecks)) merged[id] = accessLensWorkflow.mergeReview(merged[id], check);
       decisions.set(item.filename, merged);
     }
     const pages = new Map(), rules = new Map(), patterns = new Map();
@@ -405,6 +420,8 @@ globalThis.accessLensFeatures = {
     for (const selected of latest.values()) {
       const item = { ...selected, pageKey: identities.get(selected.filename).pageKey };
       const report = { ...item.report, manualChecks: decisions.get(item.filename) };
+      const verificationLists = records.filter(record => record.filename === item.filename).map(record => record.report.findingVerifications).filter(Boolean);
+      if (verificationLists.length) report.findingVerifications = accessLensWorkflow.mergeVerifications(...verificationLists);
       // A reviewed earlier run remains earlier evidence, never a pass on a new scan.
       const reviewedRuns = records.filter(record => record.filename === item.filename && record.report.keyboardTest)
         .map(record => record.report.keyboardTest).sort((a, b) => (Date.parse(b.startedAt) || 0) - (Date.parse(a.startedAt) || 0) || (Date.parse(b.assessment.checkedAt) || 0) - (Date.parse(a.assessment.checkedAt) || 0));
@@ -418,7 +435,8 @@ globalThis.accessLensFeatures = {
           (this.stale(check.checkedAt, days) || Date.parse(check.checkedAt) < Date.parse(report.scannedAt) || criterion?.status === 'needs-revalidation');
         if (needsRevalidation) manual.needsRevalidation++;
         manualReview[id] = { status: criterion?.status || (needsRevalidation ? 'needs-revalidation' : check?.status || 'not-tested'), needsRevalidation: Boolean(needsRevalidation) };
-        const key = { pass: 'pass', fail: 'fail', 'not-applicable': 'notApplicable', 'not-tested': 'notTested' }[check?.status] || 'notTested';
+        const elementFailed = check?.elementReviews?.some(review => review.scanId === report.scanId && review.status === 'fail');
+        const key = { pass: 'pass', fail: 'fail', 'not-applicable': 'notApplicable', 'not-tested': 'notTested' }[elementFailed ? 'fail' : check?.status] || 'notTested';
         manual[key]++;
       }
       for (const criterion of wcag.criteria) {
@@ -433,6 +451,7 @@ globalThis.accessLensFeatures = {
       const status = automated.violations || manual.fail || wcag.keyboardEvidence?.assessment.status === 'fail' ? 'issues-found'
         : !testedRules || automated.needsReview || manual.notTested || manual.needsRevalidation || !wcag.reviewComplete || limited || stale ? 'needs-review' : 'recorded-review-complete';
       const state = { filename: item.filename, sourceFile: item.sourceFile, scannedAt: report.scannedAt, automated, manual, status, stale, limited,
+        ...(report.findingVerifications ? { findingVerifications: report.findingVerifications } : {}),
         keyboard: wcag.keyboardEvidence, criteria: wcag.criteria.map(c => ({ id: c.id, status: c.status, manual: c.manual })),
         manualChecks: report.manualChecks, manualReview, comparison: report.comparison };
       const page = pages.get(item.pageKey) || { id: item.pageKey, pagePath: item.pagePath, states: [] };
@@ -483,7 +502,8 @@ globalThis.accessLensFeatures = {
   siteReportHTML(report) {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
     const summary = report.summary;
-    const pages = report.pages.map(page => `<section><h2>${escape(page.pagePath)}</h2><p>${escape(page.status)}</p>${page.states.map(state => `<h3>State ${escape(state.filename.slice(12, 24))}</h3><p>Scanned ${escape(state.scannedAt)} · ${state.stale ? 'Stale' : 'Recent'} · ${state.limited ? 'Limited scope' : 'Completed automated scope'}</p><p>Automated: ${state.automated.violations} issue occurrences; ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass; ${state.manual.fail} fail; ${state.manual.notApplicable} not applicable; ${state.manual.notTested} not tested; ${state.manual.needsRevalidation} need revalidation.</p>${state.keyboard ? `<p>Keyboard assessment: ${escape(state.keyboard.reviewStatus)}</p>` : ''}<details><summary>Manual decisions and review dates</summary><table><thead><tr><th scope="col">Check</th><th scope="col">Decision</th><th scope="col">Reviewed</th></tr></thead><tbody>${accessLensWorkflow.checklist.map(([id, name]) => `<tr><th scope="row">${escape(name)}</th><td>${escape(state.manualChecks[id]?.status || 'not-tested')}</td><td>${escape(state.manualChecks[id]?.checkedAt || '—')}</td></tr>`).join('')}</tbody></table></details>`).join('')}</section>`).join('');
+    const verificationDetails = state => !state.findingVerifications?.length ? '' : `<details><summary>Specific finding confirmations</summary><p>Historical auditor confirmations only; criterion approval and current failures remain separate.</p><ul>${state.findingVerifications.map(record => `<li>${escape(record.rule)}: ${escape(record.target.join(' → '))} · ${record.status === 'verified-fixed' ? 'Verified fixed by explicit auditor confirmation' : 'Confirmation withdrawn'} · ${escape(record.checkedAt)} · ${escape(record.attribution ? record.attribution.firstName + ' ' + record.attribution.lastName : 'Unknown auditor')} · source scan ${escape(record.sourceScanId)} · verification scan ${escape(record.verificationScanId)}</li>`).join('')}</ul></details>`;
+    const pages = report.pages.map(page => `<section><h2>${escape(page.pagePath)}</h2><p>${escape(page.status)}</p>${page.states.map(state => `<h3>State ${escape(state.filename.slice(12, 24))}</h3><p>Scanned ${escape(state.scannedAt)} · ${state.stale ? 'Stale' : 'Recent'} · ${state.limited ? 'Limited scope' : 'Completed automated scope'}</p><p>Automated: ${state.automated.violations} issue occurrences; ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass; ${state.manual.fail} fail; ${state.manual.notApplicable} not applicable; ${state.manual.notTested} not tested; ${state.manual.needsRevalidation} need revalidation.</p>${verificationDetails(state)}${state.keyboard ? `<p>Keyboard assessment: ${escape(state.keyboard.reviewStatus)}</p>` : ''}<details><summary>Manual decisions and review dates</summary><table><thead><tr><th scope="col">Check</th><th scope="col">Decision</th><th scope="col">Reviewed</th></tr></thead><tbody>${accessLensWorkflow.checklist.map(([id, name]) => `<tr><th scope="row">${escape(name)}</th><td>${escape(state.manualChecks[id]?.status || 'not-tested')}</td><td>${escape(state.manualChecks[id]?.checkedAt || '—')}</td></tr>`).join('')}</tbody></table></details>`).join('')}</section>`).join('');
     return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Access Lens site review</title><style>body{font:16px/1.6 system-ui;color:#172b48;background:#fff;max-width:1050px;margin:auto;padding:24px}section{border-top:1px solid #aaa;margin-top:24px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border:1px solid #aaa;overflow-wrap:anywhere}h2,p{overflow-wrap:anywhere}summary{cursor:pointer} .notice{padding:16px;background:#fff3cd;color:#382900}</style><main><h1>Site accessibility review</h1><p>${escape(report.sitePath)} · Generated ${escape(report.generatedAt)}</p><p class="notice">${report.sources.partial ? 'Partial report: some files could not be included. ' : ''}Recorded evidence only. This report does not establish WCAG conformance.</p><h2>Coverage and results</h2><p>${summary.pages} saved pages; ${summary.states} page states; ${summary.knownUnscannedPages} known pages without saved reports. ${summary.staleStates} stale states; ${summary.limitedStates} limited states.</p><p>${summary.pagesWithAutomatedIssues} pages with automated issues; ${summary.pagesWithNoDetectedViolations} pages with no detected automated violations or incomplete checks; ${summary.pagesWithManualFailures} pages with manual failures; ${summary.pagesWithReviewGaps} pages with review gaps. ${summary.recordedReviewComplete} pages with recorded review complete.</p><p>${summary.noLongerDetected} previous issue occurrences no longer detected in the latest comparisons; verify fixes manually.</p><details><summary>File coverage</summary><pre>${escape(JSON.stringify(report.sources, null, 2))}</pre></details><h2>Recurring automated issues</h2><ul>${report.rules.map(rule => `<li>${escape(rule.id)}: ${rule.pages.length} pages, ${rule.occurrences} occurrences. ${escape(accessLensWorkflow.guidance(rule.id).fix)}</li>`).join('') || '<li>No automated violations in included reports.</li>'}</ul><h2>Known pages without saved reports</h2><ul>${report.knownUnscannedPages.map(page => `<li>${escape(page.path || page.id)}</li>`).join('') || '<li>None recorded; unvisited pages and states remain unknown.</li>'}</ul>${pages}<h2>Limits</h2><ul>${report.limitations.map(text => `<li>${escape(text)}</li>`).join('')}</ul></main></html>`;
   },
   async scanMetadata(report, days = 7) {

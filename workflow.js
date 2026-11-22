@@ -1,4 +1,39 @@
 globalThis.accessLensWorkflow = {
+  elementReviewStatus(review, report, criterionId, days = 7) {
+    if (!review) return 'not-tested';
+    if (review.scanId !== report.scanId) return 'earlier-scan';
+    if (['fail','not-tested'].includes(review.status)) return review.status;
+    const times = [Date.parse(report.scannedAt)];
+    for (const check of report.supplementalChecks?.checks || []) if (check.criteria.includes(criterionId)) times.push(Date.parse(report.supplementalChecks.recordedAt));
+    if (report.textSpacingTest?.criteria.includes(criterionId)) times.push(Date.parse(report.textSpacingTest.finishedAt));
+    const checked = Date.parse(review.checkedAt), scanned = Date.parse(report.scannedAt);
+    const evidenceAt = Math.max(...times.filter(Number.isFinite));
+    return !Number.isFinite(checked) || !Number.isFinite(scanned) || checked < evidenceAt || Date.now()-checked > days*86400000 ? 'needs-revalidation' : review.status;
+  },
+  mergeVerifications(...lists) {
+    const records = new Map();
+    for (const record of lists.flatMap(list => list || [])) {
+      const previous = records.get(record.findingId);
+      if (!previous || Date.parse(record.checkedAt) >= Date.parse(previous.checkedAt)) records.set(record.findingId, record);
+    }
+    return records.size ? accessLensFindingVerifications([...records.values()]) : [];
+  },
+  async findingId(scanId, rule, target) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([scanId, rule, target])));
+    return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2,'0')).join('');
+  },
+  mergeReview(first, second) {
+    if (!first) return second;
+    if (!second) return first;
+    const newest = Date.parse(second.checkedAt) >= Date.parse(first.checkedAt) ? second : first;
+    if (!first.elementReviews && !second.elementReviews) return newest;
+    const records = new Map();
+    for (const review of [...(first.elementReviews || []), ...(second.elementReviews || [])]) {
+      const key = JSON.stringify([review.scanId, review.target]), previous = records.get(key);
+      if (!previous || Date.parse(review.checkedAt) >= Date.parse(previous.checkedAt)) records.set(key, review);
+    }
+    return { ...newest, elementReviews: accessLensElementReviews([...records.values()]) };
+  },
   async sitemap(address = location.href, discover = true) {
     const current = new URL(address);
     const addresses = new Map([[current.href, current]]);
@@ -64,7 +99,7 @@ globalThis.accessLensWorkflow = {
     return { fix, example, verify };
   },
   baseline(report) {
-    return { scannedAt: report.scannedAt, issues: report.results.violations.flatMap(rule => rule.nodes.map((node, index) => ({
+    return { ...(report.scanId ? { scanId: report.scanId } : {}), scannedAt: report.scannedAt, issues: report.results.violations.flatMap(rule => rule.nodes.map((node, index) => ({
       rule: rule.id, target: node.target, impact: node.impact,
       key: JSON.stringify([rule.id, node.target.length ? node.target : ['unresolved', index]])
     }))) };
@@ -73,7 +108,7 @@ globalThis.accessLensWorkflow = {
     if (!previous) return null;
     const before = new Map(previous.issues.map(issue => [issue.key, issue]));
     const after = new Map(current.issues.map(issue => [issue.key, issue]));
-    return { previousScan: previous.scannedAt, new: [...after.values()].filter(issue => !before.has(issue.key)),
+    return { previousScan: previous.scannedAt, ...(previous.scanId ? { previousScanId: previous.scanId } : {}), new: [...after.values()].filter(issue => !before.has(issue.key)),
       remaining: [...after.values()].filter(issue => before.has(issue.key)),
       noLongerDetected: [...before.values()].filter(issue => !after.has(issue.key)) };
   },
@@ -192,18 +227,24 @@ globalThis.accessLensWorkflow = {
         ruleElementChecks[bucket] = ruleNodes[bucket].length;
       }
       const manual = report.manualChecks?.[criterion.id] || { status: 'not-tested' };
-      const supplemental = (report.supplementalChecks?.checks || []).filter(check => check.criteria.includes(criterion.id)).map(check => ({ check: check.id, candidates: check.observations.length, recordedAt: report.supplementalChecks.recordedAt }));
-      if (report.textSpacingTest?.criteria.includes(criterion.id)) supplemental.push({ check: 'text-spacing', candidates: report.textSpacingTest.observations.length, recordedAt: report.textSpacingTest.finishedAt });
+      const mappedChecks = (report.supplementalChecks?.checks || []).filter(check => check.criteria.includes(criterion.id));
+      const spacing = report.textSpacingTest?.criteria.includes(criterion.id) ? report.textSpacingTest : null;
+      const supplemental = mappedChecks.map(check => ({ check: check.id, candidates: check.observations.length, recordedAt: report.supplementalChecks.recordedAt }));
+      if (spacing) supplemental.push({ check: 'text-spacing', candidates: spacing.observations.length + (spacing.overrideProblems?.length || 0), recordedAt: spacing.finishedAt });
       const checked = Date.parse(manual.checkedAt), scanned = Date.parse(report.scannedAt);
       const evidenceAt = Math.max(scanned, ...supplemental.map(check => Date.parse(check.recordedAt)).filter(Number.isFinite));
       const stale = manual.status !== 'not-tested' && (!Number.isFinite(checked) || checked < evidenceAt || Date.now() - checked > days * 86400000);
       const pageReview = report.manualChecks?.['scope-pages'];
       const pageChecked = Date.parse(pageReview?.checkedAt);
-      const pageReviewed = pageReview?.status === 'pass' && Number.isFinite(pageChecked) && pageChecked >= scanned && Date.now() - pageChecked <= days * 86400000;
-      const limited = report.completeness?.status !== 'completed-for-scope' && !pageReviewed;
-      const status = rules.violations.length || manual.status === 'fail' ? 'fail'
+      const pageReviewed = pageReview?.status === 'pass' && Number.isFinite(pageChecked) && pageChecked >= evidenceAt && Date.now() - pageChecked <= days * 86400000;
+      const candidateEnumerationLimited = Boolean(mappedChecks.length && report.supplementalChecks?.truncated || mappedChecks.some(check => check.truncated) || spacing && (spacing.truncated || ['limited','interrupted'].includes(spacing.status)));
+      const limited = (report.completeness?.status !== 'completed-for-scope' || candidateEnumerationLimited) && !pageReviewed;
+      const elementReviews = manual.elementReviews || [];
+      const currentElementFailures = elementReviews.some(review => review.scanId === report.scanId && review.status === 'fail');
+      const status = rules.violations.length || manual.status === 'fail' || currentElementFailures ? 'fail'
         : stale ? 'needs-revalidation'
-        : !['pass','not-applicable'].includes(manual.status) ? (rules.incomplete.length || supplemental.some(check => check.candidates) ? 'needs-review' : 'not-tested')
+        : elementReviews.some(review => review.scanId === report.scanId && review.status === 'not-tested') ? 'needs-review'
+        : !['pass','not-applicable'].includes(manual.status) ? (rules.incomplete.length || supplemental.some(check => check.candidates) || candidateEnumerationLimited ? 'needs-review' : 'not-tested')
         : limited ? 'scope-limited' : manual.status;
       const nodes = Object.values(ruleNodes).flat();
       const located = node => node.locatorAvailable !== false && Array.isArray(node.target) && node.target.length > 0;
@@ -213,10 +254,13 @@ globalThis.accessLensWorkflow = {
         unlocatedRuleElementChecks: nodes.filter(node => !located(node)).length,
         unavailableNodeLists,
         additionalCandidateChecks: supplemental.reduce((total, check) => total + check.candidates, 0),
-        candidateEnumerationLimited: Boolean(report.supplementalChecks?.truncated || (report.supplementalChecks?.checks || []).some(check => check.criteria.includes(criterion.id) && check.truncated)),
+        candidateEnumerationLimited,
         relevantElementEnumeration: 'not-established', completeAutomatedCoverage: false
       };
-      return { id: criterion.id, level: criterion.level, name: criterion.title, instruction: criterion.instruction, reference: criterion.url, method: Object.values(rules).some(list => list.length) || supplemental.length ? 'automated-and-manual' : 'manual', rules, supplemental, elementCoverage, manual, status };
+      const applicabilitySuggestion = /^1\.2\.[1-5]$/.test(criterion.id) && !rules.violations.length && manual.status !== 'fail' && !currentElementFailures
+        ? report.supplementalChecks?.applicabilitySuggestions?.find(item => item.id === 'native-media-absence' && item.reasonCode === 'no-native-audio-or-video-observed' && item.requiresAuditorConfirmation === true && Array.isArray(item.criteria) && item.criteria.includes(criterion.id)) : undefined;
+      return { id: criterion.id, level: criterion.level, name: criterion.title, instruction: criterion.instruction, reference: criterion.url, method: Object.values(rules).some(list => list.length) || supplemental.length ? 'automated-and-manual' : 'manual', rules, supplemental, elementCoverage, manual, status,
+        ...(applicabilitySuggestion ? { applicabilitySuggestion } : {}) };
     });
     const counts = {};
     for (const criterion of criteria) counts[criterion.status] = (counts[criterion.status] || 0) + 1;

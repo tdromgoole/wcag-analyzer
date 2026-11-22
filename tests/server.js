@@ -5,6 +5,11 @@ require('node:http').createServer((req,res)=>{
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
   catch { res.writeHead(400); res.end('Invalid path'); return; }
+  if (pathname === '/templates/evidence.gitattributes') {
+    if (!['GET','HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
+    res.writeHead(200, {'Content-Type':'text/plain; charset=utf-8','X-Content-Type-Options':'nosniff'});
+    res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(path.resolve(__dirname,'../templates/evidence.gitattributes'))); return;
+  }
   if (pathname === '/laboratory') { res.writeHead(302, { Location: '/laboratory/' }); res.end(); return; }
   if (pathname.startsWith('/laboratory/')) {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }

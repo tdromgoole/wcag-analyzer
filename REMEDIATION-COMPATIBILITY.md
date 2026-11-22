@@ -3,6 +3,8 @@
 **Date:** November 19, 2026  
 **Status:** Extension-local evidence verified; work-application field consumers remain an external integration dependency.
 
+**November 20 locator update:** Informational inventory locators now distinguish direct same-tag siblings inside open shadow roots. The prior parentElement-based sibling count could point both entries at the first element. Fresh raw and sanitized targets now resolve correctly; stored historical locators are not rewritten. As with any locator correction or DOM move, downstream comparison must not treat a changed/missing path as proof of remediation.
+
 ## Preserved technical evidence
 
 Current exports and normalized historical copies preserve rule/check identifiers, structural element ancestry, numerical measurements, review decisions and timestamps, page/state identity, scan timestamps and scope/completeness limits. History storage retains full supported technical snapshots rather than dropping passing or incomplete node evidence. JSON analysis and benchmarks do not delete or compact evidence automatically.

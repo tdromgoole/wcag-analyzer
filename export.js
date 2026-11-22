@@ -8,6 +8,51 @@ globalThis.accessLensAttribution = value => {
       [value.firstName, value.lastName].some(name => typeof name !== 'string' || !name.trim() || name.length > 100 || /[\u0000-\u001f\u007f]/.test(name))) throw new Error('Invalid auditor attribution.');
   return { auditorId: value.auditorId, firstName: value.firstName.trim(), lastName: value.lastName.trim(), identityType: 'self-declared', authenticated: false };
 };
+globalThis.accessLensApplicabilityDecision = value => {
+  if (!value || Object.keys(value).some(key => !['suggestionId','reasonCode','scanId'].includes(key)) || value.suggestionId !== 'native-media-absence' || value.reasonCode !== 'auditor-confirmed-not-applicable' ||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value.scanId || '')) throw new Error('Invalid applicability decision.');
+  return { suggestionId: value.suggestionId, reasonCode: value.reasonCode, scanId: value.scanId };
+};
+globalThis.accessLensElementReviews = value => {
+  const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+  const tags = new Set('html head title body main header footer nav section article aside div span p a button input select option textarea label img svg path ul ol li dl dt dd table caption thead tbody tfoot tr th td h1 h2 h3 h4 h5 h6 form fieldset legend video audio source iframe dialog details summary br hr strong em b i canvas slot *'.split(' '));
+  if (!Array.isArray(value) || value.length > 1000) throw new Error('Element review capacity exceeded or invalid records.');
+  const seen = new Set();
+  return value.map(review => {
+    if (!review || Object.keys(review).some(key => !['reviewId','scanId','target','status','checkedAt','attribution','notApplicableReason'].includes(key)) ||
+        !uuid.test(review.reviewId || '') || !uuid.test(review.scanId || '') || !['pass','fail','not-tested','not-applicable'].includes(review.status) ||
+        (review.status === 'not-applicable' ? review.notApplicableReason !== 'auditor-confirmed-element-not-applicable' : review.notApplicableReason !== undefined) ||
+        !Number.isFinite(Date.parse(review.checkedAt)) || !Array.isArray(review.target) || !review.target.length || review.target.length > 30 ||
+        !review.target.every(selector => typeof selector === 'string' && selector.length <= 4000 && selector.split(' > ').every(segment => {
+          const match = /^([a-z*][a-z0-9-]*):nth-child\([1-9]\d*\)$/.exec(segment); return match && tags.has(match[1]);
+        }))) throw new Error('Invalid element review.');
+    const key = JSON.stringify([review.scanId, review.target]);
+    if (seen.has(key)) throw new Error('Duplicate element review.'); seen.add(key);
+    return { reviewId: review.reviewId, scanId: review.scanId, target: [...review.target], status: review.status,
+      checkedAt: new Date(review.checkedAt).toISOString(), attribution: accessLensAttribution(review.attribution),
+      ...(review.status === 'not-applicable' ? { notApplicableReason: review.notApplicableReason } : {}) };
+  });
+};
+
+globalThis.accessLensFindingVerifications = value => {
+  if (!Array.isArray(value) || value.length > 1000) throw new Error('Invalid finding verification records or capacity exceeded.');
+  const identities = new Set(), findingIds = new Set();
+  return value.map(record => {
+    if (!record || Object.keys(record).some(key => !['verificationId','findingId','sourceScanId','sourceScannedAt','verificationScanId','rule','target','status','checkedAt','attribution'].includes(key)) ||
+        !/^[a-f0-9]{64}$/.test(record.findingId || '') || !/^[a-z][a-z0-9-]{0,100}$/.test(record.rule || '') ||
+        !['verified-fixed','withdrawn'].includes(record.status) || !Number.isFinite(Date.parse(record.sourceScannedAt))) throw new Error('Invalid finding verification.');
+    const review = accessLensElementReviews([{ reviewId: record.verificationId, scanId: record.sourceScanId, target: record.target,
+      status: 'pass', checkedAt: record.checkedAt, attribution: record.attribution }])[0];
+    accessLensElementReviews([{ ...review, scanId: record.verificationScanId }]);
+    if (record.sourceScanId === record.verificationScanId || Date.parse(record.checkedAt) < Date.parse(record.sourceScannedAt)) throw new Error('Invalid verification chronology.');
+    if (identities.has(record.verificationId) || findingIds.has(record.findingId)) throw new Error('Duplicate finding verification.');
+    identities.add(record.verificationId); findingIds.add(record.findingId);
+    return { verificationId: record.verificationId, findingId: record.findingId, sourceScanId: record.sourceScanId,
+      sourceScannedAt: new Date(record.sourceScannedAt).toISOString(), verificationScanId: record.verificationScanId,
+      rule: record.rule, target: review.target, status: record.status, checkedAt: review.checkedAt, attribution: review.attribution };
+  });
+};
+
 globalThis.accessLensFilename = async (address, stateKey = '', configuration = globalThis.accessLensIdentity || {}) => {
   const url = new URL(address);
   // Ignore query strings and fragments, which often contain tokens or transient state.

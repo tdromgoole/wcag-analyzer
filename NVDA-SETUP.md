@@ -1,35 +1,48 @@
 # Local NVDA Laboratory Setup
 
-**Updated:** November 19, 2026  
-**Status:** Portable NVDA installed; real screen-reader verification explicitly deferred by the user.
+**Updated:** November 20, 2026
 
-## Installed
+**Status:** User resumed local testing. Real NVDA heading, live-status and managed-dialog pilots passed in Chrome. Workplace human review and Edge verification remain open.
 
-- `@guidepup/guidepup` 0.40.0, `@guidepup/playwright` 0.21.0, and `@guidepup/setup` 0.29.3 are pinned development dependencies.
-- Guidepup installed its checksum-verified NVDA 2026.3 asset, version `0.2.1-2026.3`, under `%LOCALAPPDATA%\guidepup\nvda\all\0.2.1-2026.3\extracted`.
-- This is a portable automation installation, not a system-wide NVDA installation or the user's normal screen-reader profile.
-- The current Guidepup Windows setup command performs no operating-system configuration; the portable asset was installed separately.
+## Run the separate lane
 
-## Verification status
+Run `npm run test:nvda` on an unlocked interactive Windows desktop. Keep the desktop available while tests use native screen-reader keys. The command prepares the dedicated portable profile and runs headed, serial Playwright tests. Normal `npm test` and `npm run test:lab` remain browser-only.
 
-Two Chrome/NVDA smoke tests were attempted before deferral. Neither passed the intended synthetic-heading assertion. The first captured no heading; the second produced real speech from the desktop rather than the fixture, showing that foreground focus was not reliable. These are setup failures, not accessibility findings or successful laboratory verification. The test processes were stopped afterward.
+Guidepup's fixture starts/stops NVDA, including cleanup after failures. The lane uses bundled eSpeak, disables the speech viewer/highlighter and checks loopback-only relay bindings before navigation. It does not change the user's ordinary NVDA profile or install NVDA system-wide.
 
-A follow-up test/profile preparation command was blocked after the user asked to defer NVDA testing. It did not run. Do not count the drafted foreground and loopback guards as verified.
+The user selected eSpeak rate **30** for easier listening, lowered from 50 after the successful integration runs. It applies on the next test start; the slower rate has not yet been exercised in a real-NVDA run.
 
-## Prepared source, not yet validated
+## Verified local environment
 
-- `playwright.nvda.config.js` and `screen-reader-tests/nvda.spec.js` define a separate headed, serial, opt-in lane. Normal `npm test` and `npm run test:lab` do not invoke it.
-- The drafted session preferences use the bundled eSpeak voice rather than assuming a particular OneCore voice is installed.
-- A test-profile plugin and `scripts/prepare-nvda.js` are drafted to restrict the automation relay to loopback. The rejected follow-up did not install or exercise that plugin. Its integration with the pinned NVDA build still requires validation.
-- The draft smoke test checks relay bindings and foreground identity before heading navigation, and avoids placing unrelated desktop speech into assertion errors.
-- `npm run test:nvda` invokes profile preparation and a real interactive test. Leave this command deferred until testing is resumed.
+- Windows kernel `10.0.26300`; Chrome `157.0.8103.80`. Edge is not verified.
+- NVDA product `2026.3`, binary `2026.3.0.58174`, asset `0.2.1-2026.3`.
+- Pinned Guidepup `0.40.0`, Playwright integration `0.21.0`, setup package `0.29.3`.
+- Portable asset: `%LOCALAPPDATA%\guidepup\nvda\all\0.2.1-2026.3\extracted`. Guidepup copies its settings to the adjacent `sessionUserConfig` directory.
 
-## Resume checklist
+## Fixes
 
-- [ ] Confirm the desktop is available for an interactive test and the laboratory Chrome window can retain foreground focus.
-- [ ] Verify the prepared profile loads and the relay binds only to loopback before any screen-reader navigation.
-- [ ] Pass the synthetic heading assertion using actual NVDA speech output, with cleanup after success or failure.
-- [ ] Retain only relevant synthetic test evidence and exact environment versions.
-- [ ] Then extend the real-NVDA lane to announcements, dialogs and keyboard behavior; keep failed/skipped setup distinct from verified accessibility evidence.
+1. **Startup:** The pinned release's 30-second readiness limit terminated a cold launch during initialization. A test-only, version-guarded shim allows 90 seconds without editing node_modules. Review this private compatibility hook when upgrading Guidepup. The overall test timeout is 240 seconds for bounded retries/cleanup.
+2. **Foreground identity:** Playwright bringToFront alone does not reliably activate a Windows application, and the pinned Guidepup helper accepts any Chrome window. The local helper uses bounded native application switching and NVDA's spoken title to require the exact fixture window before page navigation.
+3. **Reading position:** Focus the known Return link and leave NVDA focus mode before bounded heading navigation. Unrelated desktop speech is never included in errors or retained evidence.
+4. **Relay:** The previously drafted scratchpad plugin is installed in the dedicated asset profile and exercised. Each test verifies only 127.0.0.1/::1 listeners and the relay owner's NVDA binary version.
+5. **Dialogs:** Verify native Close, then reopen and check Escape with at most two presses. NVDA can consume the first Escape in an edit field to leave focus mode. Retain the actual count; no DOM/pointer fallback masks a keyboard failure.
 
-Browser-only fixture development continues independently. Workplace human verification remains tracked in [WORK-FOLLOW-UPS.md](WORK-FOLLOW-UPS.md).
+## Actual assertions
+
+| Case | Real-NVDA observation |
+|---|---|
+| images-described | Heading navigation speaks Image with a contextual alternative |
+| dynamic-announced-status | Native activation announces Task completed while focus stays on the trigger |
+| modal-managed-focus | Dialog name/role and Trail name field are spoken; native Close returns focus/speech to the trigger; bounded Escape closes the dialog |
+
+These are limited automated observations on fixture version 10, not whole-criterion conformance or human usability review. The blank human-review template is unchanged. Negative announcement regressions, remaining manual cases, workplace setup and Edge verification stay open.
+
+## Evidence
+
+Playwright writes `test-results/nvda-run.json` and attachments under `test-results/nvda`. Successful assertions retain matching synthetic speech snippets, actual NVDA binary/asset versions, Chrome/Guidepup/Windows versions, fixture version, timestamp, relay scope and dialog observations. Raw desktop speech and personal window titles are omitted. Setup, focus and capture failures stay failed tests.
+
+These are generated artifacts: copy required results before another command replaces test-results. This Playwright JSON is separate from the dashboard's laboratory-run import format.
+
+Earlier November 19 attempts failed and were deferred. The user explicitly resumed testing on November 20; earlier failures remain historical setup failures.
+
+References: [Guidepup NVDA testing](https://www.guidepup.dev/docs/screen-reader-testing/testing-nvda), [NV Access browse/focus modes](https://download.nvaccess.org/documentation/en/userGuide.html#BrowseMode), and [workplace checklist](WORK-FOLLOW-UPS.md).

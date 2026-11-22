@@ -35,10 +35,23 @@ input,textarea,select{font:inherit;box-sizing:border-box}input[type=text],input[
 <p>Failed saves retain content-free JSON locally, including pagePath. The latest report for each filename is kept, up to 100 reports or 20 MB. Automatic retries run about once a minute when not paused.</p>
 <p>Completed scans and review changes preserve distinct evidence snapshots locally in both folder and browser-download modes, even when automatic disk saving and Remember history are off. This preservation store is limited to 100 snapshots or 20 MB and stops accepting new snapshots visibly when full. Deleting queued reports does not delete preserved evidence. Local history survives browser restarts, but uninstalling the extension or clearing its data can remove it; export or archive evidence you need to retain.</p>
 <button id="exportEvidence">Export preserved evidence JSON</button>
+<button id="exportCompactEvidence">Export self-contained compact bundle</button>
+<button id="archiveCompactEvidence">Archive compact bundle to selected folder</button>
 <button id="archiveEvidence">Archive preserved evidence to selected folder</button>
+<p>Compact bundles contain every technical payload and review state they need. They deduplicate repeated diagnostics inside one file and preserve original snapshot identities. Compact archival reads back and verifies the bundle before releasing local staging copies. Existing individual archives and normal scan exports remain supported.</p>
 <p>Archiving writes immutable snapshots under access-lens-history in the selected folder, verifies each saved copy, then releases its local staging space. Archived files are retained. Existing conflicting files are never replaced. After archiving, the JSON export above includes only snapshots still staged locally.</p>
 <p>Exports locally staged snapshots without deleting their evidence. Supported legacy copies omit verbatim image alternatives; unsafe raw fields stop the export. Original disk reports and existing archives are unchanged. Save the download securely; a download request does not confirm archival completion.</p>
 <p id="evidenceStatus" role="status"></p>
+<details><summary>Inspect a compact evidence bundle</summary>
+<p>Validate a self-contained bundle and view its historical snapshot summary. Inspection does not restore decisions, write audit files, change the auditor profile or mark current pages verified.</p>
+<label for="inspectBundleFile">Choose compact bundle JSON (up to 25 MiB)</label><input id="inspectBundleFile" type="file" accept="application/json,.json">
+<p id="bundleInspectionStatus" role="status"></p><div id="bundleInspectionResults"></div>
+</details>
+<details><summary>Git collaboration setup</summary>
+<p>You choose the audit folder and repository. For separate Git checkouts, copy the downloaded rules into .gitattributes in the directory containing your audit JSON. Preserve any existing rules and commit the configuration before merging concurrent audit changes.</p>
+<p><a href="templates/evidence.gitattributes" download="evidence.gitattributes">Download Git merge rules</a></p>
+<p>Archive preserved evidence before committing so Git includes the historical snapshots. Resolve current-report conflicts explicitly and revalidate the affected page state. Downloading these rules does not install them or change a repository.</p>
+</details>
 <button id="retryQueue">Retry queued saves</button><button id="deleteQueue">Delete all queued reports</button>
 <p id="queueStatus" role="status"></p><ul id="queueList"></ul>
 <h2>Automated keyboard testing</h2>
@@ -59,5 +72,5 @@ input,textarea,select{font:inherit;box-sizing:border-box}input[type=text],input[
 <label><input id="rememberHistory" type="checkbox"> Remember content-free comparison history and checklist across sessions</label>
 <p>Off by default. When enabled, stores the latest issue baseline and manual checklist for each page state locally. No page text or addresses are stored. Disabling clears this history.</p>
 <button id="clearHistory">Clear comparison history and checklists</button>
-<p id="status" role="status"></p></main><script src="export.js"></script><script src="save-settings.js"></script><script src="features.js"></script><script src="recovery.js"></script><script src="auto-mode.js"></script><script src="options.js"></script></body></html>
+<p id="status" role="status"></p></main><script src="export.js"></script><script src="save-settings.js"></script><script src="features.js"></script><script src="recovery.js"></script><script src="compact-evidence.js"></script><script src="auto-mode.js"></script><script src="options.js"></script></body></html>
 

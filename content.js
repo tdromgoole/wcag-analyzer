@@ -26,6 +26,11 @@
   settingsButton.textContent = 'Settings';
   settingsButton.id = 'settings';
   $('.actions').append(settingsButton);
+  const cancelScanButton = document.createElement('button'); cancelScanButton.id = 'cancelScan';
+  cancelScanButton.textContent = 'Cancel scan'; cancelScanButton.hidden = true;
+  $('.actions').append(cancelScanButton); $('.actions').style.flexWrap = 'wrap';
+  const scanNotice = document.createElement('p'); scanNotice.id = 'scanNotice'; scanNotice.className = 'meta';
+  scanNotice.hidden = true; scanNotice.setAttribute('role', 'status'); $('.toolbar').after(scanNotice);
   const pauseButton = document.createElement('button'); pauseButton.id = 'pauseBrowsing'; pauseButton.textContent = 'Pause browsing scans';
   pauseButton.onclick = async () => {
     try {
@@ -93,7 +98,7 @@
         page: sitemapContext.current, state: exportReport.pageState.key,
         violations: exportReport.results.violations.reduce((sum, rule) => sum + rule.nodes.length, 0),
         review: exportReport.results.incomplete.reduce((sum, rule) => sum + rule.nodes.length, 0),
-        manualFailures: Object.values(activeSession?.checklist || {}).filter(check => check.status === 'fail').length + (exportReport.keyboardTest?.assessment?.status === 'fail' ? 1 : 0),
+        manualFailures: Object.values(activeSession?.checklist || {}).filter(check => check.status === 'fail' || check.elementReviews?.some(review => review.scanId === exportReport.scanId && review.status === 'fail')).length + (exportReport.keyboardTest?.assessment?.status === 'fail' ? 1 : 0),
         ...(await accessLensFeatures.scanMetadata(exportReport, scanPolicy.staleDays))
       });
       if (globalThis.chrome?.runtime?.id) {
@@ -117,7 +122,8 @@
     sessions.set(exportFilename, activeSession);
     if (globalThis.chrome?.runtime?.id) {
       const response = await accessLensFeatures.sendRuntime({ type: 'access-lens-history', filename: exportFilename,
-        next: { baseline: currentBaseline, checklist: activeSession.checklist } });
+        next: { baseline: currentBaseline, checklist: activeSession.checklist,
+          ...(activeSession.findingVerifications ? { findingVerifications: activeSession.findingVerifications } : {}) } });
       if (response?.error) throw new Error('History unavailable');
     }
   }
@@ -128,6 +134,13 @@
   let exportReport = null;
   let exportFilename = null;
   let report = null, category = 'violations', selected = null, disposed = false, frame, view = 'Details';
+  let scanController = null, completedStateSlot = '0';
+  function cancelScan() {
+    if (!scanController) return;
+    scanController.abort(); cancelScanButton.disabled = true;
+    scanNotice.hidden = false; scanNotice.textContent = 'Cancellation requested. Finishing the current measurement step and restoring the page…';
+  }
+  cancelScanButton.onclick = cancelScan;
   let attentionOnly = true, attentionElements = new Set(), attentionRuleCache = new WeakMap();
   async function auditorAttribution() {
     if (globalThis.chrome?.runtime?.id) {
@@ -681,14 +694,112 @@
       const note = document.createElement('p'); note.className = 'inspection-note';
       note.textContent = 'Comparison uses rule IDs and structural locators within this page state. DOM moves may appear as new and no longer detected. A missing issue is not proof of a fix; verify manually. Only detected violations are compared.';
       results.append(note);
+      const recordVerification = async (source, status, button, feedback) => {
+        const reviewedReport = exportReport, session = activeSession, compared = comparison;
+        const reviewedAddress = location.href;
+        button.disabled = true;
+        try {
+          if (reviewedAddress !== report.page.url) throw new Error('Page changed');
+          const attribution = await auditorAttribution();
+          const findingId = source.findingId || await accessLensWorkflow.findingId(source.sourceScanId, source.rule, source.target);
+          if (disposed || reviewedReport !== exportReport || session !== activeSession || comparison !== compared || $('#scan').disabled) return;
+          if (location.href !== reviewedAddress) throw new Error('Page changed');
+          const previous = (session.findingVerifications || []).find(item => item.findingId === findingId);
+          const record = accessLensFindingVerifications([{ verificationId: previous?.verificationId || crypto.randomUUID(), findingId,
+            sourceScanId: source.sourceScanId, sourceScannedAt: source.sourceScannedAt, verificationScanId: reviewedReport.scanId,
+            rule: source.rule, target: source.target, status, checkedAt: new Date().toISOString(), attribution }])[0];
+          session.findingVerifications = accessLensWorkflow.mergeVerifications(session.findingVerifications, [record]);
+          reviewedReport.findingVerifications = session.findingVerifications;
+          await remember(); await refreshSitemap(true); await saveReport(true, true);
+          if (!disposed && reviewedReport === exportReport && view === 'Changes') { render(); root.querySelector('#verificationHeading')?.focus(); }
+        } catch { feedback.textContent = 'Verification could not be saved. Retry or export the current report; no criterion approval was changed.'; }
+        finally { button.disabled = false; }
+      };
       if (!comparison) { const p = document.createElement('p'); p.textContent = 'First scan of this page state. Rescan to compare.'; results.append(p); }
       else for (const [key, label] of [['new', 'New'], ['remaining', 'Still present'], ['noLongerDetected', 'No longer detected (verify fix)']]) {
         const section = document.createElement('section'); section.className = 'rule';
         const heading = document.createElement('h3'); heading.textContent = `${label}: ${comparison[key].length}`; section.append(heading);
         for (const issue of comparison[key]) {
           const p = document.createElement('p'); p.textContent = `${issue.rule}: ${issue.target.join(' → ') || 'Locator unavailable'}`; section.append(p);
+          if (key === 'noLongerDetected') {
+            const prior = (activeSession.findingVerifications || []).find(record => record.sourceScanId === comparison.previousScanId && record.rule === issue.rule && JSON.stringify(record.target) === JSON.stringify(issue.target));
+            if (prior?.status === 'verified-fixed') { const verified = document.createElement('p'); verified.textContent = `Specific finding confirmed ${prior.checkedAt}; see recorded confirmations below. This does not approve a criterion.`; section.append(verified); }
+            else if (comparison.previousScanId && issue.target.length) {
+              const instruction = document.createElement('p'); instruction.textContent = 'Inspect the intended element/content, relevant states and exceptions. A moved or missing locator alone is insufficient. Confirm only this historical finding after checking the current scan; criterion approval remains separate.'; section.append(instruction);
+              const confirm = document.createElement('button'); confirm.type = 'button'; confirm.dataset.verifyFinding = issue.rule;
+              confirm.textContent = `I verified this specific ${issue.rule} finding is fixed`;
+              const feedback = document.createElement('p'); feedback.setAttribute('role','status');
+              confirm.onclick = () => recordVerification({ sourceScanId: comparison.previousScanId, sourceScannedAt: comparison.previousScan, rule: issue.rule, target: issue.target }, 'verified-fixed', confirm, feedback);
+              section.append(confirm, feedback);
+            } else { const unavailable = document.createElement('p'); unavailable.textContent = 'Specific verification is unavailable: the earlier scan lacks a stable scan ID or usable locator. Preserve this legacy evidence and establish a new baseline.'; section.append(unavailable); }
+          }
         }
         results.append(section);
+      }
+      if (activeSession.findingVerifications?.length) {
+        const heading = document.createElement('h3'); heading.id = 'verificationHeading'; heading.tabIndex = -1; heading.textContent = 'Recorded finding confirmations'; results.append(heading);
+        for (const record of activeSession.findingVerifications) {
+          const row = document.createElement('section'); row.className = 'rule'; row.dataset.findingVerification = record.findingId;
+          const recurred = currentBaseline.issues.some(issue => issue.rule === record.rule && JSON.stringify(issue.target) === JSON.stringify(record.target));
+          const p = document.createElement('p'); p.textContent = `${record.rule}: ${record.target.join(' → ')} · ${record.status === 'verified-fixed' ? 'Verified fixed — specific auditor confirmation' : 'Confirmation withdrawn'} · ${record.checkedAt}. ${record.attribution ? record.attribution.firstName + ' ' + record.attribution.lastName : 'Unknown auditor'}. ${recurred ? 'A matching failure is detected now; the historical confirmation does not clear it.' : 'Historical confirmation only; later scans are not automatically verified.'}`; row.append(p);
+          if (record.status === 'verified-fixed') {
+            const withdraw = document.createElement('button'); withdraw.type = 'button'; withdraw.textContent = 'Withdraw this confirmation'; withdraw.dataset.withdrawVerification = record.findingId;
+            const feedback = document.createElement('p'); feedback.setAttribute('role','status');
+            withdraw.onclick = () => recordVerification(record, 'withdrawn', withdraw, feedback); row.append(withdraw, feedback);
+          }
+          results.append(row);
+        }
+      }
+      const loadHistory = document.createElement('button'); loadHistory.type = 'button'; loadHistory.id = 'loadHistoricalFindings';
+      loadHistory.textContent = 'Load preserved finding history';
+      const historyFeedback = document.createElement('p'); historyFeedback.setAttribute('role','status');
+      loadHistory.onclick = async () => {
+        const session = activeSession, filename = exportFilename;
+        loadHistory.disabled = true;
+        try {
+          const response = await accessLensFeatures.sendRuntime({ type: 'access-lens-history', filename, includeArchive: true });
+          if (!response || response.error) throw new Error();
+          if (disposed || session !== activeSession || filename !== exportFilename || $('#scan').disabled) return;
+          session.historicalFindings = response.historicalFindings || { findings: [], limited: false, unsupportedSources: false, scope: 'local-preserved-snapshots' };
+          if (response.findingVerifications) {
+            session.findingVerifications = accessLensWorkflow.mergeVerifications(session.findingVerifications, response.findingVerifications);
+            exportReport.findingVerifications = session.findingVerifications;
+          }
+          if (view === 'Changes') { render(); root.querySelector('#historicalFindingsHeading')?.focus(); }
+        } catch { historyFeedback.textContent = 'Preserved findings could not be loaded. Restore storage/folder access and retry.'; }
+        finally { loadHistory.disabled = false; }
+      };
+      results.append(loadHistory, historyFeedback);
+      const history = activeSession.historicalFindings;
+      if (history) {
+        const heading = document.createElement('h3'); heading.id = 'historicalFindingsHeading'; heading.tabIndex = -1; heading.textContent = 'Locally preserved historical findings'; results.append(heading);
+        const scope = document.createElement('p'); scope.textContent = `Local preserved snapshots for this page/state only. Archived folders and other computers are not searched. ${history.limited ? 'The 100-finding limit was reached; older findings may be omitted. ' : ''}${history.unsupportedSources ? 'Some sources lack stable scan IDs or supported locators and cannot be confirmed here. ' : ''}Disappearance or changed locators do not prove a fix; inspect the intended content, states and exceptions before confirming.`; results.append(scope);
+        if (history.archiveSources) {
+          const archive = history.archiveSources;
+          scope.textContent = scope.textContent.replace('Archived folders and other computers are not searched.', archive.folderSelected ? 'The selected folder archive was searched on demand; other folders/computers are not searched.' : 'No scan folder is selected; only local snapshots were searched.');
+          const coverage = document.createElement('p'); coverage.textContent = `Archive: ${archive.scannedFiles} file(s) read; ${archive.matchingSnapshots} matching verified snapshot(s); ${archive.invalid} invalid and ${archive.unreadable} unreadable. ${archive.limited ? 'Archive scan limit reached; results are partial.' : ''}`; results.append(coverage);
+        }
+        let shown = 0;
+        for (const source of history.findings) {
+          if (source.sourceScanId === exportReport.scanId) continue;
+          shown++;
+          const row = document.createElement('section'); row.className = 'rule'; row.dataset.historicalFinding = source.findingId;
+          const p = document.createElement('p'); p.textContent = `${source.rule}: ${source.target.join(' → ')} · original scan ${source.sourceScannedAt}`; row.append(p);
+          const detected = currentBaseline.issues.some(issue => issue.rule === source.rule && JSON.stringify(issue.target) === JSON.stringify(source.target));
+          const prior = (activeSession.findingVerifications || []).find(record => record.findingId === source.findingId);
+          if (detected || Date.parse(source.sourceScannedAt) > Date.parse(exportReport.scannedAt)) {
+            const blocked = document.createElement('p'); blocked.textContent = detected ? 'A matching violation is detected now. Rescan after fixing it before confirming.' : 'This source is newer than the current scan. Run Scan page before confirming.'; row.append(blocked);
+          } else if (prior?.status === 'verified-fixed') {
+            const confirmed = document.createElement('p'); confirmed.textContent = `Specific finding confirmed ${prior.checkedAt}. See recorded confirmations; later scans are not automatically verified.`; row.append(confirmed);
+          } else {
+            const confirm = document.createElement('button'); confirm.type = 'button'; confirm.dataset.verifyHistoricalFinding = source.findingId;
+            confirm.textContent = `I verified this specific historical ${source.rule} finding is fixed`;
+            const feedback = document.createElement('p'); feedback.setAttribute('role','status');
+            confirm.onclick = () => recordVerification(source, 'verified-fixed', confirm, feedback); row.append(confirm, feedback);
+          }
+          results.append(row);
+        }
+        if (!shown) { const empty = document.createElement('p'); empty.textContent = 'No eligible earlier findings in the loaded local snapshots. Archived or unsupported legacy evidence may still contain findings.'; results.append(empty); }
       }
       position(); return;
     }
@@ -702,7 +813,16 @@
       };
       updateSummary(); results.append(summary);
       const scopeNote = document.createElement('p'); scopeNote.textContent = coverage.scope + ' Every criterion requires human review. Automated passes cover individual rules only. Mark Not applicable only after checking the criterion and its exceptions. The six general checks supplement the criterion checklist.'; results.append(scopeNote);
+      const hiddenNotApplicable = coverage.criteria.filter(criterion => criterion.status === 'not-applicable').length;
+      const evidenceUpdates = [];
+      if (attentionOnly && hiddenNotApplicable) {
+        const note = document.createElement('p'); note.id = 'manualFilterNote'; note.className = 'inspection-note';
+        note.textContent = `${hiddenNotApplicable} confirmed Not Applicable criterion/criteria hidden. Choose Show All to inspect them. Stale, failed and scope-limited decisions remain visible; exports retain every criterion.`;
+        results.append(note);
+      }
       for (const [id, title, instruction] of accessLensWorkflow.checklist) {
+        const criterion = coverage.criteria.find(c => c.id === id);
+        if (attentionOnly && criterion?.status === 'not-applicable') continue;
         const label = document.createElement('label'); label.className = 'manual-item'; label.append(document.createTextNode(title));
         const select = document.createElement('select'); select.dataset.check = id;
         for (const [value, text] of [['not-tested', 'Not tested'], ['pass', 'Pass'], ['fail', 'Fail'], ['not-applicable', 'Not applicable']]) {
@@ -710,7 +830,6 @@
         }
         select.value = activeSession.checklist[id]?.status || 'not-tested';
         if (id.startsWith('scope-')) select.querySelector('[value="not-applicable"]').remove();
-        const criterion = coverage.criteria.find(c => c.id === id);
         let evidence;
         if (criterion) {
           const reference = document.createElement('a'); reference.href = criterion.reference; reference.target = '_blank'; reference.rel = 'noopener noreferrer'; reference.textContent = 'WCAG requirement and exceptions';
@@ -723,28 +842,208 @@
           const current = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays).criteria.find(c => c.id === id);
           evidence.textContent = `${current.status} · ${current.method === 'automated-and-manual' ? 'Automated evidence + human review required' : 'Human review required; no mapped automated result'}. ${Object.entries(current.rules).map(([bucket,ids]) => `${bucket}: ${ids.join(', ') || 'none'}`).join(' · ')}${current.supplemental.length ? '. Additional evidence: ' + current.supplemental.map(check => `${check.check}: ${check.candidates} candidate(s)`).join(', ') : ''}`;
           const elements = current.elementCoverage;
-          evidence.textContent += ` Element checks: ${elements.ruleElementChecks.violations} failing, ${elements.ruleElementChecks.incomplete} incomplete, ${elements.ruleElementChecks.passes} passing; ${elements.uniqueLocatedTargets} unique located target(s). Complete relevant-element enumeration is not established.${elements.unlocatedRuleElementChecks || elements.unavailableNodeLists ? ' Some checks lack locators or node lists.' : ''}${elements.candidateEnumerationLimited ? ' Candidate enumeration reached a limit.' : ''}`;
+          evidence.textContent += ` Element checks: ${elements.ruleElementChecks.violations} failing, ${elements.ruleElementChecks.incomplete} incomplete, ${elements.ruleElementChecks.passes} passing; ${elements.uniqueLocatedTargets} unique located target(s). Complete relevant-element enumeration is not established.${elements.unlocatedRuleElementChecks || elements.unavailableNodeLists ? ' Some checks lack locators or node lists.' : ''}${elements.candidateEnumerationLimited ? ' Candidate enumeration or evaluation was limited; some elements may remain untested.' : ''}`;
+          if (current.status === 'scope-limited') evidence.textContent += ' Review Full pages and states after the latest evidence before this criterion can be complete.';
+          const elementDecisions = current.manual.elementReviews || [];
+          if (elementDecisions.length) {
+            const currentDecisions = elementDecisions.filter(review => review.scanId === exportReport.scanId);
+            const statuses = currentDecisions.map(review=>accessLensWorkflow.elementReviewStatus(review,exportReport,id,scanPolicy.staleDays));
+            evidence.textContent += ` Optional element reviews for this scan: ${statuses.filter(status=>status==='pass').length} fresh pass, ${statuses.filter(status=>status==='fail').length} fail, ${statuses.filter(status=>status==='not-tested').length} not tested, ${statuses.filter(status=>status==='not-applicable').length} fresh not applicable, ${statuses.filter(status=>status==='needs-revalidation').length} need revalidation. ${elementDecisions.length - currentDecisions.length} earlier-scan decision(s) retained as history.`;
+          }
         };
         updateEvidence();
+        evidenceUpdates.push(updateEvidence);
         const prior = activeSession.checklist[id];
-        const revalidate = prior && (criterion?.status === 'needs-revalidation' || accessLensFeatures.stale(prior.checkedAt, scanPolicy.staleDays) || Date.parse(prior.checkedAt) < Date.parse(exportReport.scannedAt));
+        const revalidate = prior && (criterion?.status === 'needs-revalidation' || id === 'scope-pages' && coverage.criteria.some(item => item.status === 'scope-limited' || item.elementCoverage.candidateEnumerationLimited) || accessLensFeatures.stale(prior.checkedAt, scanPolicy.staleDays) || Date.parse(prior.checkedAt) < Date.parse(exportReport.scannedAt));
         if (revalidate) label.append(document.createTextNode(' — Revalidate: this result is old or predates the latest scan.'));
-        const recordCheck = async () => {
+        const recordCheck = async (applicabilityDecision) => {
+          const reviewedReport = exportReport, reviewedSession = activeSession, status = select.value;
           let attribution;
           try { attribution = await auditorAttribution(); }
           catch { select.value = activeSession.checklist[id]?.status || 'not-tested'; saveStatus.textContent = 'Auditor settings could not be read. The review was not recorded; open Settings and retry.'; return; }
-          activeSession.checklist[id] = { status: select.value, checkedAt: new Date().toISOString(), attribution };
+          if (exportReport !== reviewedReport || activeSession !== reviewedSession || $('#scan').disabled) return;
+          activeSession.checklist[id] = { status, checkedAt: new Date().toISOString(), attribution,
+            ...(activeSession.checklist[id]?.elementReviews ? { elementReviews: activeSession.checklist[id].elementReviews } : {}),
+            ...(applicabilityDecision ? { applicabilityDecision: accessLensApplicabilityDecision(applicabilityDecision) } : {}) };
           exportReport.manualChecks = activeSession.checklist;
           exportReport.wcagCoverage = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays);
-          updateSummary(); updateEvidence();
+          updateSummary(); evidenceUpdates.forEach(update => update());
           saveStatus.textContent = 'Checklist changed; export to update your saved JSON.';
           try { await remember(); await refreshSitemap(true); await saveReport(true, true); }
           catch { workflowStatus.textContent = 'Checklist is available in this inspector, but could not be remembered across sessions.'; }
         };
-        select.onchange = recordCheck;
+        select.onchange = () => recordCheck();
         label.append(select, document.createTextNode(instruction)); results.append(label);
+        if (criterion) {
+          const scopeAction = document.createElement('button'); scopeAction.type = 'button'; scopeAction.dataset.reviewScopeFor = id;
+          scopeAction.textContent = 'Review Full pages and states';
+          const updateScopeAction = () => {
+            const current = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays).criteria.find(item => item.id === id);
+            scopeAction.hidden = current.status !== 'scope-limited';
+          };
+          scopeAction.onclick = () => {
+            const control = root.querySelector('[data-revalidate-check="scope-pages"]') || root.querySelector('[data-check="scope-pages"]');
+            control?.scrollIntoView({ block: 'nearest' }); control?.focus();
+          };
+          updateScopeAction(); evidenceUpdates.push(updateScopeAction); results.append(scopeAction);
+        }
+        if (criterion) {
+          const details = document.createElement('details'); details.className = 'criterion-elements'; details.dataset.elementCriterion = id;
+          const heading = document.createElement('summary'); heading.textContent = 'Recorded element checks and review candidates'; details.append(heading);
+          // Populate on demand: large reports must not duplicate every node across 55 cards at render time.
+          details.addEventListener('toggle', () => {
+            if (!details.open || details.dataset.loaded) return;
+            details.dataset.loaded = 'true';
+            const note = document.createElement('p'); note.textContent = 'Recorded checks only; this is not a complete inventory of relevant elements. Passing element checks do not establish a criterion pass. Locators refer to the scanned page state.'; details.append(note);
+            let count = 0;
+            const reviewTargets = new Set();
+            const elementRows = [];
+            const filterNote = document.createElement('p'); filterNote.className = 'element-filter-note'; filterNote.hidden = true; details.append(filterNote);
+            const failingTargets = new Set((exportReport.results?.violations || []).filter(rule=>criterion.rules.violations.includes(rule.id)).flatMap(rule=>(rule.nodes || []).map(node=>JSON.stringify(node.target))));
+            const updateElementFilter = () => {
+              const hiddenTargets = new Set(attentionOnly ? (activeSession.checklist[id]?.elementReviews || [])
+                .filter(review=>!failingTargets.has(JSON.stringify(review.target)) && accessLensWorkflow.elementReviewStatus(review,exportReport,id,scanPolicy.staleDays)==='not-applicable')
+                .map(review=>JSON.stringify(review.target)) : []);
+              for (const item of elementRows) {
+                item.row.hidden = hiddenTargets.has(item.targetKey);
+              }
+              const hidden = elementRows.filter(item=>item.row.hidden).length;
+              filterNote.hidden = !hidden;
+              filterNote.textContent = hidden ? `${hidden} fresh confirmed Not Applicable element row(s) hidden. Choose Show All to inspect them; exports retain their evidence.` : '';
+            };
+            evidenceUpdates.push(updateElementFilter);
+            const add = (description, node) => {
+              count++;
+              const row = document.createElement('p'); row.append(document.createTextNode(description + ' '));
+              if (node?.locatorAvailable !== false && Array.isArray(node?.target) && node.target.length) {
+                const button = document.createElement('button'); button.type = 'button'; button.className = 'node';
+                button.textContent = node.target.join(' -> '); button.onclick = () => inspect(node); row.append(button);
+                const targetKey = JSON.stringify(node.target);
+                elementRows.push({row,targetKey});
+                if (!reviewTargets.has(targetKey)) {
+                  reviewTargets.add(targetKey);
+                  const reviews = activeSession.checklist[id]?.elementReviews || [];
+                  const current = reviews.find(item => item.scanId === exportReport.scanId && JSON.stringify(item.target) === targetKey);
+                  const controlLabel = document.createElement('label'); controlLabel.textContent = ' Optional element review ';
+                  const decision = document.createElement('select'); decision.dataset.elementReview = id;
+                  decision.setAttribute('aria-label', `Optional element review for ${id}: ${node.target.join(' -> ')}`);
+                  for (const [value, text] of [['not-tested','Not tested'],['pass','Pass'],['fail','Fail'],['not-applicable','Not applicable — confirm below']]) {
+                    const option = document.createElement('option'); option.value = value; option.textContent = text; decision.append(option);
+                  }
+                  decision.value = current?.status || 'not-tested'; controlLabel.append(decision); row.append(controlLabel);
+                  const reviewStatus = document.createElement('span'); reviewStatus.setAttribute('role','status'); row.append(reviewStatus);
+                  reviewStatus.textContent = current ? ` Reviewed ${current.checkedAt}.` : reviews.some(item => JSON.stringify(item.target) === targetKey) ? ' Earlier scan review retained; not verified for this scan.' : ' Criterion approval is still required.';
+                  const confirmElement = document.createElement('button'); confirmElement.type = 'button'; confirmElement.hidden = true;
+                  confirmElement.dataset.confirmElementApplicability = id;
+                  confirmElement.textContent = `I reviewed this element and confirm ${id} does not apply to it`;
+                  row.append(confirmElement);
+                  const revalidateElement = document.createElement('button'); revalidateElement.type = 'button'; revalidateElement.hidden = true;
+                  revalidateElement.dataset.revalidateElement = id; revalidateElement.textContent = 'Revalidate this element review'; row.append(revalidateElement);
+                  const updateReviewStatus = () => {
+                    const recorded = activeSession.checklist[id]?.elementReviews?.find(item=>item.scanId===exportReport.scanId && JSON.stringify(item.target)===targetKey);
+                    if (decision.value === 'not-applicable' && !confirmElement.hidden && recorded?.status !== 'not-applicable') return;
+                    if (recorded) {
+                      const status = accessLensWorkflow.elementReviewStatus(recorded,exportReport,id,scanPolicy.staleDays);
+                      reviewStatus.textContent = ` ${status === 'needs-revalidation' ? 'Needs revalidation' : 'Recorded '+recorded.status}; reviewed ${recorded.checkedAt}. Criterion approval is still required.`;
+                      revalidateElement.hidden = status !== 'needs-revalidation' || recorded.status !== 'pass';
+                      if (status === 'needs-revalidation' && recorded.status === 'not-applicable' && decision.value === 'not-applicable') confirmElement.hidden = false;
+                    }
+                  };
+                  updateReviewStatus(); evidenceUpdates.push(updateReviewStatus);
+                  const saveDecision = async () => {
+                    const reviewedReport = exportReport, session = activeSession, scanId = exportReport.scanId, status = decision.value;
+                    decision.disabled = true;
+                    try {
+                      const attribution = await auditorAttribution();
+                      if (disposed || reviewedReport !== exportReport || session !== activeSession || $('#scan').disabled) return;
+                      const prior = session.checklist[id] || { status: 'not-tested', checkedAt: reviewedReport.scannedAt, attribution: null };
+                      const previous = (prior.elementReviews || []).find(item => item.scanId === scanId && JSON.stringify(item.target) === targetKey);
+                      const review = { reviewId: previous?.reviewId || crypto.randomUUID(), scanId, target: node.target, status, checkedAt: new Date().toISOString(), attribution,
+                        ...(status === 'not-applicable' ? { notApplicableReason: 'auditor-confirmed-element-not-applicable' } : {}) };
+                      const elementReviews = accessLensElementReviews([...(prior.elementReviews || []).filter(item => item !== previous), review]);
+                      session.checklist[id] = { ...prior, elementReviews }; reviewedReport.manualChecks = session.checklist;
+                      reviewedReport.wcagCoverage = accessLensWorkflow.coverage(reviewedReport, scanPolicy.staleDays);
+                      updateSummary(); evidenceUpdates.forEach(update => update());
+                      updateReviewStatus();
+                      saveStatus.textContent = 'Element review changed; export to update your saved JSON.';
+                      await remember(); await refreshSitemap(true); await saveReport(true, true);
+                    } catch (error) {
+                      reviewStatus.textContent = ' Element review could not be saved. Retry or export the current report.';
+                      decision.value = session.checklist[id]?.elementReviews?.find(item => item.scanId === scanId && JSON.stringify(item.target) === targetKey)?.status || 'not-tested';
+                    } finally { decision.disabled = false; }
+                  };
+                  decision.onchange = () => {
+                    revalidateElement.hidden = true;
+                    confirmElement.hidden = decision.value !== 'not-applicable';
+                    if (decision.value === 'not-applicable') reviewStatus.textContent = ' Not recorded yet. Confirm after reviewing this element against the criterion; the whole criterion remains unchanged.';
+                    else saveDecision();
+                  };
+                  revalidateElement.onclick = async () => {
+                    if (decision.value !== 'pass') return;
+                    revalidateElement.disabled = true;
+                    try { await saveDecision(); if (decision.isConnected) decision.focus(); }
+                    finally { revalidateElement.disabled = false; }
+                  };
+                  confirmElement.onclick = async () => {
+                    if (decision.value !== 'not-applicable') return;
+                    confirmElement.disabled = true;
+                    await saveDecision();
+                    confirmElement.disabled = false;
+                    const recorded = activeSession.checklist[id]?.elementReviews?.find(item => item.scanId === exportReport.scanId && JSON.stringify(item.target) === targetKey);
+                    if (recorded?.status === 'not-applicable') { confirmElement.hidden = true; if (row.hidden) findingFilter.focus(); else if (decision.isConnected) decision.focus(); }
+                  };
+                }
+              } else row.append(document.createTextNode('Locator unavailable; inspect the page manually.'));
+              details.append(row);
+            };
+            for (const bucket of ['violations','incomplete','passes','inapplicable']) {
+              for (const rule of exportReport.results?.[bucket] || []) {
+                if (!criterion.rules[bucket].includes(rule.id)) continue;
+                const outcome = { violations: 'Failing check', incomplete: 'Manual review required; automatic evaluation unresolved', passes: 'Passing check', inapplicable: 'Rule reported inapplicable' }[bucket];
+                if (!Array.isArray(rule.nodes)) add(`${rule.id}: ${outcome}. Element list unavailable.`, null);
+                for (const node of rule.nodes || []) {
+                  const secondPass = node.secondPass;
+                  const explanation = secondPass && accessLensFeatures.secondPassReasons[secondPass.reason];
+                  const reason = bucket === 'incomplete'
+                    ? explanation
+                      ? ` Reason (${secondPass.reason}): ${explanation} Additional automatic measurement ${secondPass.attempted ? 'was attempted' : 'was not attempted'}.`
+                      : ' Evaluation reason was not recorded. Human evaluation is required; no unsupported-case diagnosis was inferred.'
+                    : explanation ? ' ' + explanation : '';
+                  add(`${rule.id}: ${outcome}.${reason}`, node);
+                }
+              }
+            }
+            for (const check of [...(exportReport.supplementalChecks?.checks || []), ...(exportReport.textSpacingTest ? [exportReport.textSpacingTest] : [])]) {
+              if (!check.criteria.includes(id)) continue;
+              if (check.id === 'text-spacing' && ['limited','interrupted'].includes(check.status)) add(`${check.id}: ${check.status === 'interrupted' ? 'Test interrupted' : 'Evaluation limited'}; complete element evaluation was not established.`, null);
+              for (const node of check.observations || []) add(`${check.id}: Candidate requiring human evaluation; not a confirmed failure.`, node);
+              for (const node of check.overrideProblems || []) add(`${check.id}: Requested spacing could not be fully applied; manual evaluation required.`, node);
+              if (check.truncated) add(`${check.id}: Candidate limit reached; additional elements may be untested.`, null);
+            }
+            updateElementFilter();
+            if (!count) { const empty = document.createElement('p'); empty.textContent = 'No element records mapped to this criterion. Human evaluation is still required.'; details.append(empty); }
+          });
+          results.append(details);
+        }
+        if (criterion?.applicabilitySuggestion && !['pass','not-applicable'].includes(criterion.status)) {
+          const hint = document.createElement('p'); hint.textContent = 'Applicability suggestion only: no native audio/video was observed in the sampled scope. Review script-generated media, animations, hidden/future states, closed roots and complete processes before deciding. This does not establish Not Applicable.';
+          const confirm = document.createElement('button'); confirm.type = 'button'; confirm.dataset.confirmApplicability = id;
+          confirm.style.cssText = 'display:block;max-width:100%;white-space:normal;padding:6px 8px;margin-bottom:12px';
+          confirm.textContent = 'I reviewed this criterion and confirm Not Applicable';
+          confirm.onclick = async () => {
+            const current = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays).criteria.find(item => item.id === id);
+            if (!current?.applicabilitySuggestion) return;
+            confirm.disabled = true; select.value = 'not-applicable';
+            await recordCheck({ suggestionId: 'native-media-absence', reasonCode: 'auditor-confirmed-not-applicable', scanId: exportReport.scanId });
+            if (!disposed && !scanController) {
+              render();
+              (root.querySelector(`[data-check="${id}"]`) || findingFilter).focus();
+            }
+          };
+          label.append(hint); results.append(confirm);
+        }
         if (revalidate) {
-          const confirm = document.createElement('button'); confirm.textContent = `Revalidate ${title}`;
+          const confirm = document.createElement('button'); confirm.dataset.revalidateCheck = id; confirm.textContent = `Revalidate ${title}`;
           confirm.onclick = async () => { confirm.disabled = true; await recordCheck(); if (!disposed) render(); };
           results.append(confirm);
         }
@@ -848,11 +1147,16 @@
   }
   async function scan() {
     if ($('#scan').disabled) return;
+    const controller = new AbortController(); scanController = controller;
+    const previous = { report, exportReport, exportFilename, currentBaseline, activeSession, comparison, scanPolicy, manualAttempt,
+      identity: globalThis.accessLensIdentity, stateSlot: completedStateSlot, meta: $('#meta').textContent, workflow: workflowStatus.textContent };
+    manualAttempt = undefined;
+    cancelScanButton.hidden = false; cancelScanButton.disabled = false; scanNotice.hidden = true;
+    viewSelect.disabled = true; findingFilter.disabled = true;
     stateSlot.disabled = true;
     const scannedAddress = location.href;
     $('#scan').disabled=true; $('#export').disabled=true; selected=null; report=null; exportReport=null; $('#overlay').replaceChildren(); $('.stats').replaceChildren(); $('.results').innerHTML='<div class="status">Analyzing the current page…</div>';
     try {
-      const scanAttribution = await auditorAttribution();
       scanPolicy = accessLensFeatures.policy({}, scannedAddress);
       if (extensionContext && !globalThis.chrome?.runtime?.id) throw new Error('EXTENSION_CONTEXT_UNAVAILABLE');
       if (globalThis.chrome?.runtime?.id) {
@@ -864,15 +1168,20 @@
       pauseButton.textContent = scanPolicy.paused ? 'Resume browsing scans' : 'Pause browsing scans';
       const map = await accessLensWorkflow.sitemap(scannedAddress, !scanPolicy.excluded), state = scanPolicy.excluded ? { key: '0'.repeat(64) } : await accessLensWorkflow.state(stateSlot.value);
       manualAttempt = { site: map.site, nodes: map.nodes, page: map.current, state: state.key };
+      controller.signal.throwIfAborted();
       if (globalThis.chrome?.runtime?.id) await accessLensFeatures.sendRuntime({ type: 'access-lens-sitemap', site: map.site, update: { ...manualAttempt, status: scanPolicy.excluded ? 'excluded' : 'scanning' } });
       if (scanPolicy.excluded) throw new Error('This path is excluded in Settings. Remove the exclusion before scanning.');
-      while (globalThis.__accessLensScanLock && !disposed) await new Promise(resolve => setTimeout(resolve, 100));
+      const scanAttribution = await auditorAttribution();
+      controller.signal.throwIfAborted();
+      while (globalThis.__accessLensScanLock && !disposed && !controller.signal.aborted) await new Promise(resolve => setTimeout(resolve, 100));
+      controller.signal.throwIfAborted();
       if (disposed) return;
       globalThis.__accessLensScanLock = true;
       const scanStarted = Date.now();
       let results;
-      try { results=await accessLensFeatures.runAxe({exclude:[host]}); }
+      try { results=await accessLensFeatures.runAxe({exclude:[host]}, { signal: controller.signal }); }
       finally { globalThis.__accessLensScanLock = false; }
+      controller.signal.throwIfAborted();
       if (location.href !== scannedAddress) throw new Error('The page changed during scanning. Scan the current page again.');
       if(disposed) return;
       report={schemaVersion:'1.1',tool:{name:'Access Lens',version: '1.12.0',engine:results.testEngine},page:{url:location.href,title:document.title},scannedAt:results.timestamp,scope:{description:'Rendered top-level document, including supported open shadow roots. Embedded frames excluded. Informational inventories also include hidden elements; keyboard order is estimated.',standard:'WCAG 2.2 Level A/AA',limitations:['Automated checks do not establish WCAG conformance.','Scan again after changing page content.','Embedded frames and closed shadow roots are not analyzed.']},summary:Object.fromEntries(Object.keys(labels).map(k=>[k,{rules:results[k].length,elements:results[k].reduce((s,r)=>s+r.nodes.length,0)}])),inventory:globalThis.accessLensInventory(),results};
@@ -890,19 +1199,26 @@
         try {
           const previous = await accessLensFeatures.sendRuntime({ type: 'access-lens-history', filename: exportFilename });
           if (previous?.error) throw new Error();
-          activeSession = { baseline: previous.baseline, checklist: previous.checklist || {} };
+          activeSession = { baseline: previous.baseline, checklist: previous.checklist || {},
+            ...(previous.historicalFindings ? { historicalFindings: previous.historicalFindings } : {}),
+            ...(previous.findingVerifications ? { findingVerifications: previous.findingVerifications } : {}) };
           if (previous.keyboardTest) exportReport.keyboardTest = previous.keyboardTest;
         } catch { throw new Error('Previous decisions could not be read. Restore folder access in Settings or check the saved JSON, then scan again. The saved report has not been replaced.'); }
       }
       comparison = accessLensWorkflow.compare(activeSession?.baseline, currentBaseline);
       activeSession ||= { checklist: {} };
       exportReport.manualChecks = activeSession.checklist;
+      if (activeSession.findingVerifications?.length) exportReport.findingVerifications = activeSession.findingVerifications;
       if (globalThis.accessLensKeyboard && globalThis.chrome?.runtime?.id) {
         try {
           const previousKeyboard = await keyboardMessage('latest');
           if (previousKeyboard.run && (!exportReport.keyboardTest || Date.parse(previousKeyboard.run.startedAt) >= Date.parse(exportReport.keyboardTest.startedAt))) exportReport.keyboardTest = previousKeyboard.run;
         } catch { /* Scanning is available even if keyboard recovery is unavailable. */ }
       }
+      controller.signal.throwIfAborted();
+      // Fully constructed/restored evidence commits here. Cancellation is no
+      // longer offered once comparison/history/sitemap persistence begins.
+      scanController = null; cancelScanButton.hidden = true; completedStateSlot = stateSlot.value;
       exportReport.comparison = comparison;
       const stateInfo = exportReport.pageState;
       workflowStatus.textContent += ` State ${stateSlot.value}: ${stateInfo.dialogs} dialogs, ${stateInfo.selectedTabs} selected tabs, ${stateInfo.expandedControls} expanded controls. ` + (comparison ? `${comparison.new.length} new, ${comparison.remaining.length} still present, ${comparison.noLongerDetected.length} no longer detected.` : 'First scan of this state.');
@@ -914,12 +1230,35 @@
       $('#meta').textContent=`${location.hostname || 'Local page'} · ${new Date(results.timestamp).toLocaleTimeString()} · ${results.testEngine.name} ${results.testEngine.version}`; render(); $('#export').disabled=false;
       await saveReport(true);
     } catch(error) {
-      if (manualAttempt && globalThis.chrome?.runtime?.id) await accessLensFeatures.sendRuntime({ type: 'access-lens-sitemap', site: manualAttempt.site, update: { ...manualAttempt, status: scanPolicy.excluded ? 'excluded' : 'failed' } }).catch(() => {});
+      const cancelled = controller.signal.aborted;
+      let attemptRecorded = false;
+      if (manualAttempt && globalThis.chrome?.runtime?.id) {
+        try {
+          const recorded = await accessLensFeatures.sendRuntime({ type: 'access-lens-sitemap', site: manualAttempt.site, update: { ...manualAttempt, status: cancelled ? 'interrupted' : scanPolicy.excluded ? 'excluded' : 'failed' } });
+          attemptRecorded = Boolean(recorded && !recorded.error);
+        } catch { /* The extension may have been reloaded. */ }
+      }
+      if (cancelled) {
+        ({ report, exportReport, exportFilename, currentBaseline, activeSession, comparison, scanPolicy, manualAttempt } = previous);
+        if (previous.identity === undefined) delete globalThis.accessLensIdentity; else globalThis.accessLensIdentity = previous.identity;
+        if (!disposed) {
+          stateSlot.value = previous.stateSlot; $('#meta').textContent = previous.meta; workflowStatus.textContent = previous.workflow;
+          if (report) render(); else $('.results').textContent = 'No completed scan is available. Start a new scan when ready.';
+          $('#export').disabled = !exportReport;
+          scanNotice.hidden = false;
+          scanNotice.textContent = exportReport ? `Scan cancelled. Showing the last completed scan for ${exportReport.pagePath}, recorded ${exportReport.scannedAt}.` : 'Scan cancelled. No completed scan was replaced.';
+          if (extensionContext && !attemptRecorded) scanNotice.textContent += ' The interrupted attempt could not be recorded; reconnect the extension before retrying.';
+        }
+        return;
+      }
       if(!disposed) $('.results').textContent = accessLensFeatures.contextInvalid(error)
         ? 'The extension was reloaded. Refresh this webpage to reconnect the inspector.'
         : `Scan failed: ${error.message}. Try reloading the page.`;
     }
-    finally { if(!disposed) { $('#scan').disabled=false; stateSlot.disabled=false; } }
+    finally {
+      if (scanController === controller) scanController = null;
+      if(!disposed) { $('#scan').disabled=false; stateSlot.disabled=false; viewSelect.disabled=false; findingFilter.disabled=false; cancelScanButton.hidden=true; }
+    }
   }
   $('#scan').onclick=scan;
   $('#markers').onchange=position;
@@ -935,7 +1274,7 @@
         state: snapshot.pageState.key,
         violations: snapshot.results.violations.reduce((sum, rule) => sum + rule.nodes.length, 0),
         review: snapshot.results.incomplete.reduce((sum, rule) => sum + rule.nodes.length, 0),
-        manualFailures: Object.values(snapshot.manualChecks || {}).filter(check => check.status === 'fail').length + (snapshot.keyboardTest?.assessment?.status === 'fail' ? 1 : 0) };
+        manualFailures: Object.values(snapshot.manualChecks || {}).filter(check => check.status === 'fail' || check.elementReviews?.some(review => review.scanId === snapshot.scanId && review.status === 'fail')).length + (snapshot.keyboardTest?.assessment?.status === 'fail' ? 1 : 0) };
       // Direct script injection is used by the browser tests; installed extensions use the worker.
       const response = globalThis.chrome?.runtime?.id
         ? await accessLensFeatures.sendRuntime({ type: 'access-lens-save', report: snapshot, filename, automatic, decisionsChanged, metadata })
@@ -943,8 +1282,12 @@
       if (disposed) return;
       if (!response) throw new Error();
       if (response.review && snapshot === exportReport && filename === exportFilename) {
-        for (const [id, check] of Object.entries(response.review.checklist || {})) if (!activeSession.checklist[id] || Date.parse(check.checkedAt) >= Date.parse(activeSession.checklist[id].checkedAt)) activeSession.checklist[id] = check;
+        for (const [id, check] of Object.entries(response.review.checklist || {})) activeSession.checklist[id] = accessLensWorkflow.mergeReview(activeSession.checklist[id], check);
         snapshot.manualChecks = activeSession.checklist;
+        if (response.review.findingVerifications) {
+          activeSession.findingVerifications = accessLensWorkflow.mergeVerifications(activeSession.findingVerifications, response.review.findingVerifications);
+          snapshot.findingVerifications = activeSession.findingVerifications;
+        }
         if (response.review.keyboardTest && (!snapshot.keyboardTest || Date.parse(response.review.keyboardTest.startedAt) >= Date.parse(snapshot.keyboardTest.startedAt))) snapshot.keyboardTest = response.review.keyboardTest;
         snapshot.wcagCoverage = accessLensWorkflow.coverage(snapshot, scanPolicy.staleDays);
         if (view === 'Manual' || view === 'Keyboard test') render();
@@ -983,10 +1326,11 @@
     }
   }
   $('#export').onclick=()=>saveReport();
-  function close() { spacingController?.abort(); keyboardController?.abort(); if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {}); disposed=true; statusObserver.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll',position,true); window.removeEventListener('resize',position); window.removeEventListener('pagehide',onPageHide); host.remove(); delete globalThis.__accessLens; }
-  $('[aria-label="Close analyzer"]').onclick=close; globalThis.__accessLens=close;
+  function close() { scanController?.abort(); spacingController?.abort(); keyboardController?.abort(); if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {}); disposed=true; statusObserver.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll',position,true); window.removeEventListener('resize',position); window.removeEventListener('pagehide',onPageHide); host.remove(); delete globalThis.__accessLens; }
+  $('[aria-label="Close analyzer"]').onclick=close; globalThis.__accessLens=() => { if (scanController) cancelScan(); else close(); };
   window.addEventListener('scroll',position,true); window.addEventListener('resize',position);
   const onPageHide = async () => {
+    scanController?.abort();
     spacingController?.abort();
     keyboardController?.abort();
     if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {});
