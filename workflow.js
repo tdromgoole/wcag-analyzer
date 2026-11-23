@@ -1,10 +1,16 @@
 globalThis.accessLensWorkflow = {
+  applicabilitySources: {
+    'native-media-absence': {criteria:['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'],reasonCode:'no-native-audio-or-video-observed',
+      instruction:'Applicability suggestion only: no native audio/video was observed in the sampled scope. Review script-generated media, animations, hidden/future states, closed roots and complete processes before deciding. This does not establish Not Applicable.'},
+    'input-absence': {criteria:['1.3.5'],reasonCode:'no-input-fields-observed',
+      instruction:'Applicability suggestion only: no input fields were observed in the sampled scope. Review custom widgets, later/hidden states and the complete process for fields collecting information about the user before deciding. This does not establish Not Applicable.'}
+  },
   elementReviewStatus(review, report, criterionId, days = 7) {
     if (!review) return 'not-tested';
     if (review.scanId !== report.scanId) return 'earlier-scan';
     if (['fail','not-tested'].includes(review.status)) return review.status;
     const times = [Date.parse(report.scannedAt)];
-    for (const check of report.supplementalChecks?.checks || []) if (check.criteria.includes(criterionId)) times.push(Date.parse(report.supplementalChecks.recordedAt));
+    for (const check of report.supplementalChecks?.checks || []) if (check.criteria.includes(criterionId)) times.push(Date.parse(check.finishedAt || check.recordedAt || report.supplementalChecks.recordedAt));
     if (report.textSpacingTest?.criteria.includes(criterionId)) times.push(Date.parse(report.textSpacingTest.finishedAt));
     const checked = Date.parse(review.checkedAt), scanned = Date.parse(report.scannedAt);
     const evidenceAt = Math.max(...times.filter(Number.isFinite));
@@ -229,15 +235,15 @@ globalThis.accessLensWorkflow = {
       const manual = report.manualChecks?.[criterion.id] || { status: 'not-tested' };
       const mappedChecks = (report.supplementalChecks?.checks || []).filter(check => check.criteria.includes(criterion.id));
       const spacing = report.textSpacingTest?.criteria.includes(criterion.id) ? report.textSpacingTest : null;
-      const supplemental = mappedChecks.map(check => ({ check: check.id, candidates: check.observations.length, recordedAt: report.supplementalChecks.recordedAt }));
+      const supplemental = mappedChecks.map(check => ({ check: check.id, candidates: check.observations.length, recordedAt: check.finishedAt || check.recordedAt || report.supplementalChecks.recordedAt }));
       if (spacing) supplemental.push({ check: 'text-spacing', candidates: spacing.observations.length + (spacing.overrideProblems?.length || 0), recordedAt: spacing.finishedAt });
       const checked = Date.parse(manual.checkedAt), scanned = Date.parse(report.scannedAt);
       const evidenceAt = Math.max(scanned, ...supplemental.map(check => Date.parse(check.recordedAt)).filter(Number.isFinite));
-      const stale = manual.status !== 'not-tested' && (!Number.isFinite(checked) || checked < evidenceAt || Date.now() - checked > days * 86400000);
+      const stale = manual.status !== 'not-tested' && (!Number.isFinite(checked) || checked < evidenceAt || Date.now() - checked > days * 86400000 || manual.applicabilityDecision && manual.applicabilityDecision.scanId !== report.scanId);
       const pageReview = report.manualChecks?.['scope-pages'];
       const pageChecked = Date.parse(pageReview?.checkedAt);
       const pageReviewed = pageReview?.status === 'pass' && Number.isFinite(pageChecked) && pageChecked >= evidenceAt && Date.now() - pageChecked <= days * 86400000;
-      const candidateEnumerationLimited = Boolean(mappedChecks.length && report.supplementalChecks?.truncated || mappedChecks.some(check => check.truncated) || spacing && (spacing.truncated || ['limited','interrupted'].includes(spacing.status)));
+      const candidateEnumerationLimited = Boolean(mappedChecks.length && report.supplementalChecks?.truncated || mappedChecks.some(check => check.truncated || ['limited','interrupted'].includes(check.status)) || spacing && (spacing.truncated || ['limited','interrupted'].includes(spacing.status)));
       const limited = (report.completeness?.status !== 'completed-for-scope' || candidateEnumerationLimited) && !pageReviewed;
       const elementReviews = manual.elementReviews || [];
       const currentElementFailures = elementReviews.some(review => review.scanId === report.scanId && review.status === 'fail');
@@ -248,17 +254,27 @@ globalThis.accessLensWorkflow = {
         : limited ? 'scope-limited' : manual.status;
       const nodes = Object.values(ruleNodes).flat();
       const located = node => node.locatorAvailable !== false && Array.isArray(node.target) && node.target.length > 0;
+      const candidates = [...mappedChecks.flatMap(check=>check.observations || []), ...(spacing?.observations || []), ...(spacing?.overrideProblems || [])];
+      const ruleTargets = new Set(nodes.filter(located).map(node=>JSON.stringify(node.target)));
+      const candidateTargets = new Set(candidates.filter(located).map(node=>JSON.stringify(node.target)));
       const elementCoverage = {
         ruleElementChecks,
-        uniqueLocatedTargets: new Set(nodes.filter(located).map(node => JSON.stringify(node.target))).size,
+        uniqueLocatedTargets: ruleTargets.size,
+        uniqueCandidateTargets: candidateTargets.size,
+        uniqueObservedTargets: new Set([...ruleTargets,...candidateTargets]).size,
+        unlocatedCandidateChecks: candidates.filter(node=>!located(node)).length,
         unlocatedRuleElementChecks: nodes.filter(node => !located(node)).length,
         unavailableNodeLists,
         additionalCandidateChecks: supplemental.reduce((total, check) => total + check.candidates, 0),
         candidateEnumerationLimited,
         relevantElementEnumeration: 'not-established', completeAutomatedCoverage: false
       };
-      const applicabilitySuggestion = /^1\.2\.[1-5]$/.test(criterion.id) && !rules.violations.length && manual.status !== 'fail' && !currentElementFailures
-        ? report.supplementalChecks?.applicabilitySuggestions?.find(item => item.id === 'native-media-absence' && item.reasonCode === 'no-native-audio-or-video-observed' && item.requiresAuditorConfirmation === true && Array.isArray(item.criteria) && item.criteria.includes(criterion.id)) : undefined;
+      const applicabilitySuggestion = !rules.violations.length && manual.status !== 'fail' && !currentElementFailures
+        ? report.supplementalChecks?.applicabilitySuggestions?.find(item => {
+          if (!item || typeof item !== 'object' || Array.isArray(item) || item.scope !== 'sampled-document-and-open-shadow-roots') return false;
+          const source = Object.hasOwn(this.applicabilitySources,item.id) ? this.applicabilitySources[item.id] : null;
+          return source?.criteria.includes(criterion.id) && item.reasonCode === source.reasonCode && item.requiresAuditorConfirmation === true && Array.isArray(item.criteria) && item.criteria.includes(criterion.id);
+        }) : undefined;
       return { id: criterion.id, level: criterion.level, name: criterion.title, instruction: criterion.instruction, reference: criterion.url, method: Object.values(rules).some(list => list.length) || supplemental.length ? 'automated-and-manual' : 'manual', rules, supplemental, elementCoverage, manual, status,
         ...(applicabilitySuggestion ? { applicabilitySuggestion } : {}) };
     });

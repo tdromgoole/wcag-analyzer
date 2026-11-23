@@ -79,7 +79,12 @@
         const entries = previous?.entries || {};
         for (const entry of Object.values(entries)) {
           entry.report = this.normalizeEvidence(entry.report);
-          entry.bytes = JSON.stringify({ report: entry.report, metadata: entry.metadata }).length * 2;
+          if (entry.resolutionGuard) {
+            if (Object.keys(entry.resolutionGuard).some(key => !['conflict','confirmation'].includes(key))) throw this.failure('INVALID_REPORT');
+            entry.resolutionGuard.conflict = accessLensReviewConflict(entry.resolutionGuard.conflict);
+            this.assertReviewResolution(entry.report, entry.report, entry.resolutionGuard);
+          }
+          entry.bytes = JSON.stringify({ report: entry.report, metadata: entry.metadata, ...(entry.resolutionGuard ? { resolutionGuard: entry.resolutionGuard } : {}) }).length * 2;
         }
         return { entries };
       });
@@ -95,10 +100,19 @@
       roots.add('findingVerifications');
       if (!report || Object.keys(report).some(key => !roots.has(key))) throw this.failure('UNSAFE_EVIDENCE');
       const copy = JSON.parse(JSON.stringify(report));
+      if (Array.isArray(copy.supplementalChecks?.checks)) {
+        const discovered = copy.supplementalChecks.checks.filter(check => check?.id === 'listener-interaction');
+        if (discovered.length > 1) throw this.failure('UNSAFE_EVIDENCE');
+        for (const check of discovered) {
+          try { Object.assign(check, accessLensListenerDiscovery(check)); if (check.scanId !== copy.scanId) throw new Error(); }
+          catch { throw this.failure('UNSAFE_EVIDENCE'); }
+        }
+      }
       const forbidden = new Set(['html','text','attributes','value','failureSummary','message','relatedNodes','rawHTML','dataUrl','screenshot','credentials','sourceMetadata','applicationBuild','commitHash']);
       let removed = false;
-      const visit = value => {
+      const visit = (value, criterionId) => {
         if (!value || typeof value !== 'object') return;
+        const criterion = /^[1-4]\.\d+\.\d+$/.test(value.id || '') ? value.id : criterionId;
         for (const key of Object.keys(value)) {
           if (key === 'findingVerifications') {
             try { value[key] = accessLensFindingVerifications(value[key]); }
@@ -111,7 +125,7 @@
             continue;
           }
           if (key === 'applicabilityDecision') {
-            try { if (value.status !== 'not-applicable') throw new Error(); value[key] = accessLensApplicabilityDecision(value[key]); }
+            try { if (value.status !== 'not-applicable') throw new Error(); value[key] = accessLensApplicabilityDecision(value[key],criterion); }
             catch { throw this.failure('UNSAFE_EVIDENCE'); }
             continue;
           }
@@ -131,7 +145,7 @@
               })) throw this.failure('UNSAFE_EVIDENCE');
             }
           }
-          visit(value[key]);
+          visit(value[key],/^[1-4]\.\d+\.\d+$/.test(key) ? key : criterion);
         }
       };
       visit(copy);
@@ -181,6 +195,11 @@
       const outcomes = Object.fromEntries(['violations', 'incomplete', 'passes', 'inapplicable'].map(bucket => [bucket,
         (report.results?.[bucket] || []).reduce((total, rule) => total + (rule.nodes?.length || 0), 0)]));
       const events = [{ ...base, eventId: `${entry.id}:snapshot`, eventType: 'scan-evidence-preserved', occurredAt: timestamp(report.scannedAt), outcomes }];
+      for (const check of report.supplementalChecks?.checks || []) if (check.id === 'listener-interaction') events.push({ ...base,
+        eventId: `${entry.id}:control-discovery:${check.runId}`, eventType: 'control-discovery-evidence-preserved',
+        occurredAt: timestamp(check.finishedAt), runId: check.runId, startedAt: check.recordedAt, status: check.status, reason: check.reason,
+        inspectedElements: check.inspectedElements, candidates: check.observations.length, truncated: check.truncated,
+        delegatedListeners: check.delegatedListeners, framesPresent: check.framesPresent, completeEnumeration: false, attribution: check.attribution });
       for (const verification of report.findingVerifications || []) events.push({ ...base,
         eventId: `${entry.id}:verification:${verification.verificationId}`, eventType: 'finding-verification-evidence-preserved',
         occurredAt: timestamp(verification.checkedAt), ...verification });
@@ -285,15 +304,25 @@
         return { entries };
       });
     },
-    async enqueue(report, filename, metadata) {
+    async enqueue(report, filename, metadata, resolutionGuard) {
       if (!['content-free', 'alternative-text-included'].includes(report?.privacy?.mode) || !['2.0', '2.1'].includes(report.schemaVersion)) throw this.failure('INVALID_REPORT');
       if (!/^access-lens-[a-f0-9]{64}\.json$/.test(filename || '')) throw this.failure('INVALID_FILENAME');
       report = this.normalizeEvidence(report);
       await this.retainSnapshot(report, filename);
+      const { staleDays } = await this.read();
       const entry = { token: crypto.randomUUID(), report, metadata, at: new Date().toISOString(), bytes: JSON.stringify({ report, metadata }).length * 2 };
+      if (resolutionGuard) entry.resolutionGuard = resolutionGuard;
       await this.mutate('pending-saves', queue => {
         const entries = queue?.entries || {}, existing = entries[filename];
+        if (resolutionGuard && existing) this.assertReviewResolution(entry.report, existing.report, resolutionGuard);
         if (existing && Date.parse(existing.report.scannedAt) > Date.parse(report.scannedAt)) return { entries };
+        if (existing) {
+          entry.report = this.normalizeEvidence(this.mergeSameScanEvidence(entry.report, this.normalizeEvidence(existing.report), staleDays));
+          entry.bytes = JSON.stringify({ report: entry.report, metadata }).length * 2;
+        }
+        if (!entry.resolutionGuard && existing?.resolutionGuard && existing.report.scanId === entry.report.scanId &&
+          JSON.stringify(this.reviewDecision(accessLensConflictSubject(entry.report, existing.resolutionGuard.conflict))) === JSON.stringify(existing.resolutionGuard.confirmation)) entry.resolutionGuard = existing.resolutionGuard;
+        entry.bytes = JSON.stringify({ report: entry.report, metadata: entry.metadata, ...(entry.resolutionGuard ? { resolutionGuard: entry.resolutionGuard } : {}) }).length * 2;
         const bytes = Object.entries(entries).reduce((sum, [key, value]) => sum + (key === filename ? 0 : value.bytes), entry.bytes);
         if ((!existing && Object.keys(entries).length >= 100) || bytes > 20 * 1024 * 1024) throw this.failure('QUEUE_FULL');
         entries[filename] = entry;
@@ -320,7 +349,7 @@
             return { saved: true, superseded: true };
           }
           const previousReview = JSON.stringify([entry.report.manualChecks, entry.report.keyboardTest, entry.report.findingVerifications]);
-          const result = await this.save(entry.report, false, filename);
+          const result = await this.save(entry.report, false, filename, entry.resolutionGuard);
           if (!result.saved) throw this.failure('NO_FOLDER');
           const mergedReview = previousReview !== JSON.stringify([entry.report.manualChecks, entry.report.keyboardTest, entry.report.findingVerifications]);
           if (entry.metadata?.site) {
@@ -345,7 +374,7 @@
       locks.set(filename, operation);
       try { return await operation; } finally { if (locks.get(filename) === operation) locks.delete(filename); }
     },
-    async saveRecoverable(report, automatic, filename, metadata, forceQueue = false, reviewOnly = false) {
+    async saveRecoverable(report, automatic, filename, metadata, forceQueue = false, reviewOnly = false, resolutionGuard) {
       const settings = await this.read();
       if (globalThis.accessLensWorkflow?.coverage) report.wcagCoverage = accessLensWorkflow.coverage(report, settings.staleDays);
       try {
@@ -355,7 +384,7 @@
         await this.retainSnapshot(report, filename);
         if (automatic && !settings.autoSave || reviewOnly && !settings.directory) return { skipped: true };
         if (!settings.directory && !automatic && !forceQueue) return { download: true };
-        await this.enqueue(report, filename, metadata);
+        await this.enqueue(report, filename, metadata, resolutionGuard);
         return await this.flushOne(filename);
       } catch (error) { return { ...this.saveError(error), queued: false }; }
     },

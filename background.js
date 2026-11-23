@@ -1,4 +1,4 @@
-importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js');
+importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js', 'control-discovery-background.js');
 async function autoBadge(tabId, text, title, color) {
   if (!tabId) return;
   await Promise.allSettled([
@@ -59,6 +59,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id) return;
   if (message.type === 'access-lens-contrast-capture') {
     accessLensContrastCapture(message, sender).then(image => respond({ image }), () => respond({ error: 'Could not capture this element. Keep this page active, click the extension toolbar button to restore site access, and retry.' }));
+  } else if (message.type === 'access-lens-control-discovery') {
+    accessLensControlDiscoveryDriver.handle(message, sender).then(respond, () => respond({ error: 'Control discovery was interrupted. Refresh and retry.' }));
   } else if (message.type === 'access-lens-keyboard-disable') {
     accessLensKeyboardDriver.end('disabled-in-settings').then(() => respond({ ok: true }), () => respond({ error: true }));
   } else if (message.type === 'access-lens-keyboard') {
@@ -90,6 +92,13 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     accessLensSettings.history(message.filename, message.next, message.includeArchive === true).then(respond, () => respond({ error: true }));
   } else if (message.type === 'access-lens-settings') {
     chrome.runtime.openOptionsPage().then(() => respond({ ok: true }), () => respond({ error: 'Could not open Settings.' }));
+  } else if (message.type === 'access-lens-review-resolve') {
+    (async () => {
+      if (!sender.tab?.id || sender.frameId !== 0) throw accessLensSettings.failure('INVALID_REVIEW_RESOLUTION');
+      const url = new URL(sender.url); url.username = ''; url.password = ''; url.search = ''; url.hash = '';
+      if (message.report?.pagePath !== url.href) throw accessLensSettings.failure('INVALID_REVIEW_RESOLUTION');
+      return accessLensSettings.resolveReviewConflict(message);
+    })().then(respond, error => respond(accessLensSettings.saveError(error)));
   } else if (message.type === 'access-lens-save') {
     (async () => {
       const policy = accessLensFeatures.policy(await accessLensSettings.read(), message.report.pagePath);

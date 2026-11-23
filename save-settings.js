@@ -6,6 +6,122 @@ globalThis.accessLensSettings = {
     if (first?.elementReviews || second?.elementReviews) throw this.failure('INVALID_REPORT');
     return !first || Date.parse(second.checkedAt) >= Date.parse(first.checkedAt) ? second : first;
   },
+  mergeSameScanEvidence(incoming, previous, staleDays) {
+    if (!incoming.scanId || incoming.scanId !== previous.scanId) return incoming;
+    if (incoming.scannedAt !== previous.scannedAt || incoming.pagePath !== previous.pagePath || incoming.pageState?.key !== previous.pageState?.key ||
+      incoming.pageIdentity?.pageKey !== previous.pageIdentity?.pageKey) throw this.failure('REPORT_CONFLICT');
+    const conflict = (first, second, subject) => {
+      if (first && second && Number.isFinite(Date.parse(first.checkedAt)) && Date.parse(first.checkedAt) === Date.parse(second.checkedAt) && first.status !== second.status) {
+        const decision = record => ({ status: record.status, checkedAt: record.checkedAt, attribution: record.attribution || null });
+        throw Object.assign(this.failure('REVIEW_CONFLICT'), { conflict: { scanId: incoming.scanId, ...subject, incoming: decision(first), previous: decision(second) } });
+      }
+    };
+    const checklist = Object.assign(Object.create(null), incoming.manualChecks || {});
+    for (const [id, check] of Object.entries(previous.manualChecks || {})) {
+      const current = checklist[id]; conflict(current, check, { kind: 'criterion', checkId: id });
+      for (const element of check.elementReviews || []) conflict(current?.elementReviews?.find(item => item.scanId === element.scanId && JSON.stringify(item.target) === JSON.stringify(element.target)), element, { kind: 'element', checkId: id, target: element.target });
+      checklist[id] = this.mergeReview(current, check);
+    }
+    if (incoming.manualChecks || previous.manualChecks) incoming.manualChecks = checklist;
+    if (incoming.findingVerifications || previous.findingVerifications) {
+      for (const record of previous.findingVerifications || []) conflict(incoming.findingVerifications?.find(item => item.findingId === record.findingId), record, { kind: 'finding-verification', findingId: record.findingId });
+      if (!globalThis.accessLensWorkflow?.mergeVerifications) throw this.failure('INVALID_REPORT');
+      incoming.findingVerifications = accessLensWorkflow.mergeVerifications(incoming.findingVerifications, previous.findingVerifications);
+    }
+    const olderRun = previous.keyboardTest, currentRun = incoming.keyboardTest;
+    if (olderRun) {
+      if (currentRun?.id === olderRun.id) conflict(currentRun.assessment, olderRun.assessment, { kind: 'keyboard-assessment', runId: currentRun.id });
+      if (!currentRun || Date.parse(olderRun.startedAt) > Date.parse(currentRun.startedAt) ||
+        currentRun.id === olderRun.id && Date.parse(olderRun.assessment?.checkedAt) > Date.parse(currentRun.assessment?.checkedAt || 0)) incoming.keyboardTest = olderRun;
+    }
+    for (const key of ['textSpacingTest']) if (previous[key] && (!incoming[key] || Date.parse(previous[key].finishedAt) > Date.parse(incoming[key].finishedAt))) incoming[key] = previous[key];
+    const discovered = previous.supplementalChecks?.checks?.find(check => check.id === 'listener-interaction');
+    if (discovered) {
+      const current = incoming.supplementalChecks?.checks?.find(check => check.id === discovered.id);
+      if (!current || Date.parse(discovered.finishedAt) > Date.parse(current.finishedAt)) {
+        incoming.supplementalChecks = { ...(incoming.supplementalChecks || previous.supplementalChecks), checks: [...(incoming.supplementalChecks?.checks || []).filter(check => check.id !== discovered.id), discovered] };
+      }
+    }
+    if (globalThis.accessLensWorkflow?.coverage) incoming.wcagCoverage = accessLensWorkflow.coverage(incoming, staleDays);
+    return incoming;
+  },
+  reviewDecision(record) {
+    return record && { status: record.status, checkedAt: new Date(record.checkedAt).toISOString(), attribution: accessLensAttribution(record.attribution) };
+  },
+  changedReviewConflict(report, source, conflict) {
+    return Object.assign(this.failure('REVIEW_CONFLICT_CHANGED'), { conflict: { ...conflict, cause: 'source-changed',
+      incoming: this.reviewDecision(accessLensConflictSubject(report, conflict)), previous: this.reviewDecision(accessLensConflictSubject(source, conflict)) } });
+  },
+  assertReviewResolution(report, source, guard) {
+    const conflict = accessLensReviewConflict(guard.conflict);
+    const same = (first, second) => JSON.stringify(this.reviewDecision(first)) === JSON.stringify(second);
+    if (!same(accessLensConflictSubject(report, conflict), guard.confirmation) || Date.parse(guard.confirmation.checkedAt) <= Math.max(Date.parse(conflict.incoming.checkedAt), Date.parse(conflict.previous.checkedAt))) throw this.failure('REVIEW_CONFLICT_CHANGED');
+    if (source.scanId !== report.scanId) {
+      if (Date.parse(source.scannedAt) >= Date.parse(report.scannedAt)) throw this.failure('REVIEW_CONFLICT_CHANGED');
+      return;
+    }
+    const record = accessLensConflictSubject(source, conflict);
+    if (record && !same(record, conflict.previous) && !same(record, conflict.incoming) && !same(record, guard.confirmation)) throw this.changedReviewConflict(report, source, conflict);
+  },
+  async resolveReviewConflict({ report, filename, conflict, status, notApplicableConfirmed, metadata }) {
+    if (!/^access-lens-[a-f0-9]{64}\.json$/.test(filename || '')) throw this.failure('INVALID_FILENAME');
+    conflict = accessLensReviewConflict(conflict);
+    report = this.normalizeEvidence(report);
+    const settings = await this.read();
+    if (accessLensFeatures.policy(settings, report.pagePath).excluded) throw this.failure('INVALID_REVIEW_RESOLUTION');
+    const same = (first, second) => JSON.stringify(this.reviewDecision(first)) === JSON.stringify(second);
+    const current = accessLensConflictSubject(report, conflict);
+    if (!current || !same(current, conflict.incoming)) throw this.failure('REVIEW_CONFLICT_CHANGED');
+    const statuses = conflict.kind === 'finding-verification' ? ['verified-fixed','withdrawn'] : conflict.kind === 'keyboard-assessment' ? ['not-reviewed','pass','fail'] : ['not-tested','pass','fail','not-applicable'];
+    if (!statuses.includes(status) || conflict.checkId?.startsWith('scope-') && status === 'not-applicable' || status === 'not-applicable' && notApplicableConfirmed !== true) throw this.failure('INVALID_REVIEW_RESOLUTION');
+    if (conflict.kind === 'element' && !accessLensWorkflow.criteria.some(item => item.id === conflict.checkId)) throw this.failure('INVALID_REVIEW_RESOLUTION');
+    const sources = [];
+    const pending = (await this.pending())[filename];
+    if (pending) sources.push(pending.report);
+    if (settings.directory) {
+      if (await settings.directory.queryPermission({ mode: 'readwrite' }) !== 'granted') throw this.failure('FOLDER_PERMISSION');
+      try {
+        const file = await (await settings.directory.getFileHandle(filename)).getFile();
+        if (file.size > 20 * 1024 * 1024) throw this.failure('INVALID_SAVED_REPORT');
+        if (file.size) sources.push(this.normalizeEvidence(JSON.parse(await file.text())));
+      } catch (error) { if (error.name !== 'NotFoundError') throw error; }
+    }
+    let matching = false;
+    for (const source of sources) {
+      if (source.scanId !== report.scanId) {
+        if (Date.parse(source.scannedAt) >= Date.parse(report.scannedAt)) throw this.failure('REVIEW_CONFLICT_CHANGED');
+        continue;
+      }
+      if (source.scannedAt !== report.scannedAt || source.pagePath !== report.pagePath || source.pageState?.key !== report.pageState?.key || source.pageIdentity?.pageKey !== report.pageIdentity?.pageKey) throw this.failure('REVIEW_CONFLICT_CHANGED');
+      const record = accessLensConflictSubject(source, conflict);
+      if (record && !same(record, conflict.previous) && !same(record, conflict.incoming)) {
+        await this.retainSnapshot(report, filename); await this.retainSnapshot(source, filename);
+        throw this.changedReviewConflict(report, source, conflict);
+      }
+      if (same(record, conflict.previous)) matching = true;
+    }
+    if (!matching) throw this.failure('REVIEW_CONFLICT_CHANGED');
+    if (conflict.kind === 'finding-verification' && status === 'verified-fixed' && report.results?.violations?.some(rule => rule.id === current.rule && rule.nodes?.some(node => JSON.stringify(node.target) === JSON.stringify(current.target)))) throw this.failure('INVALID_REVIEW_RESOLUTION');
+    // Preserve the observed decisions before making a new one. No original actor
+    // or timestamp is edited or transferred to the confirmation.
+    await this.retainSnapshot(report, filename);
+    for (const source of sources) await this.retainSnapshot(source, filename);
+    const attribution = await this.auditor(), now = Date.now();
+    if (now <= Math.max(Date.parse(conflict.incoming.checkedAt), Date.parse(conflict.previous.checkedAt))) throw this.failure('REVIEW_CLOCK_CONFLICT');
+    current.status = status; current.checkedAt = new Date(now).toISOString(); current.attribution = attribution;
+    // This is a fresh human decision, not a renewed machine absence hint.
+    delete current.applicabilityDecision;
+    if (status !== 'not-applicable') { delete current.notApplicableReason; }
+    else if (conflict.kind === 'element') current.notApplicableReason = 'auditor-confirmed-element-not-applicable';
+    report.wcagCoverage = accessLensWorkflow.coverage(report, settings.staleDays);
+    report = this.normalizeEvidence(report);
+    await this.retainSnapshot(report, filename);
+    // Queue explicitly, including when folder access has been removed. A new
+    // confirmation must not authorize an unsolicited browser download.
+    const guard = { conflict, confirmation: this.reviewDecision(accessLensConflictSubject(report, conflict)) };
+    const result = await this.saveRecoverable(report, false, filename, metadata, true, false, guard);
+    return { ...result, confirmedReport: report };
+  },
   async auditor() {
     const profile = await this.read('auditor-profile');
     return profile.attribution == null ? null : accessLensAttribution(profile.attribution);
@@ -43,10 +159,18 @@ globalThis.accessLensSettings = {
       AbortError: 'The save was interrupted. Retry saving.',
       NEWER_REPORT: 'A newer scan is already saved for this page. Scan the page again before saving; the newer file was not replaced.',
       REPORT_CONFLICT: 'The saved file belongs to a different page or state. Check the report file before retrying; it was not replaced.',
+      REVIEW_CONFLICT: 'Conflicting review decisions have the same timestamp. Both submissions remain in evidence history; the current report was not replaced. Review and record a new decision before retrying.',
+      REVIEW_CONFLICT_CHANGED: 'This conflict changed or belongs to an earlier scan. Save again to load the current conflict before confirming a new decision.',
+      REVIEW_CLOCK_CONFLICT: 'The computer clock is not later than the conflicting decisions. Check the clock before recording a new confirmation.',
+      INVALID_REVIEW_RESOLUTION: 'A new confirmation could not be recorded. Review the subject and required applicability confirmation, then retry.',
       INVALID_SAVED_REPORT: 'The saved JSON could not be read or validated. Repair the file or choose another folder before retrying; it was not replaced.'
     };
     const code = Object.hasOwn(codes, error?.code) ? error.code : Object.hasOwn(codes, error?.name) ? error.name : 'SAVE_FAILED';
-    return { error: codes[code] || 'Could not save JSON. Restore folder access in Settings, then retry. If it still fails, choose another folder.', code };
+    let conflict;
+    if (['REVIEW_CONFLICT','REVIEW_CONFLICT_CHANGED'].includes(code) && error.conflict) {
+      try { conflict = accessLensReviewConflict(error.conflict); } catch { /* Unsupported context remains an explicit unresolved conflict. */ }
+    }
+    return { error: codes[code] || 'Could not save JSON. Restore folder access in Settings, then retry. If it still fails, choose another folder.', code, ...(conflict ? { conflict } : {}) };
   },
   async database() {
     return new Promise((resolve, reject) => {
@@ -159,7 +283,7 @@ globalThis.accessLensSettings = {
     if (result.sources.queuedReports) result.sources.partial = true;
     return result;
   },
-  async mergeSavedReview(report, file, preservePrevious) {
+  async mergeSavedReview(report, file, preservePrevious, staleDays, resolutionGuard) {
     let previous;
     try {
       const snapshot = await file.getFile();
@@ -176,6 +300,9 @@ globalThis.accessLensSettings = {
     if (previous.pagePath !== report.pagePath || previous.pageState?.key !== report.pageState?.key ||
       previous.pageIdentity?.pageKey && report.pageIdentity?.pageKey && previous.pageIdentity.pageKey !== report.pageIdentity.pageKey) throw this.failure('REPORT_CONFLICT');
     if (Date.parse(previous.scannedAt) > Date.parse(report.scannedAt)) throw this.failure('NEWER_REPORT');
+    if (preservePrevious) await preservePrevious(previous);
+    if (resolutionGuard) this.assertReviewResolution(report, previous, resolutionGuard);
+    if (report.scanId && report.scanId === previous.scanId) this.mergeSameScanEvidence(report, this.normalizeEvidence(previous), staleDays);
     // The file is reread immediately before writing, not only when the panel opens.
     // Require dated, known decisions so externally edited files remain reviewable.
     if (globalThis.accessLensWorkflow) {
@@ -200,7 +327,6 @@ globalThis.accessLensSettings = {
           disk.keyboardTest.id === current.id && Date.parse(disk.keyboardTest.assessment.checkedAt) >= Date.parse(current.assessment?.checkedAt || 0)) report.keyboardTest = disk.keyboardTest;
       }
     }
-    if (preservePrevious) await preservePrevious(previous);
     return report;
   },
   reviewChoices(report) {
@@ -209,10 +335,16 @@ globalThis.accessLensSettings = {
       const check = report.manualChecks?.[id];
       if (!check || !['not-tested', 'pass', 'fail', 'not-applicable'].includes(check.status) || !Number.isFinite(Date.parse(check.checkedAt))) continue;
       if (id.startsWith('scope-') && check.status === 'not-applicable') continue;
+      let applicabilityDecision;
+      if (check.applicabilityDecision) {
+        applicabilityDecision = accessLensApplicabilityDecision(check.applicabilityDecision,id);
+        const source = accessLensWorkflow.applicabilitySources?.[applicabilityDecision.suggestionId];
+        if (check.status !== 'not-applicable' || !source?.criteria?.includes(id)) throw this.failure('INVALID_REPORT');
+      }
       checklist[id] = { status: check.status, checkedAt: new Date(check.checkedAt).toISOString(),
         ...(check.elementReviews && /^[1-4]\.\d+\.\d+$/.test(id) ? { elementReviews: accessLensElementReviews(check.elementReviews) } : {}),
         ...(check.attribution !== undefined ? { attribution: accessLensAttribution(check.attribution) } : {}),
-        ...(check.applicabilityDecision && check.status === 'not-applicable' && /^1\.2\.[1-5]$/.test(id) ? { applicabilityDecision: accessLensApplicabilityDecision(check.applicabilityDecision) } : {}) };
+        ...(applicabilityDecision ? { applicabilityDecision } : {}) };
     }
     const run = report.keyboardTest;
     const keyboardTest = run && typeof run.id === 'string' && run.id.length <= 100 &&
@@ -347,7 +479,7 @@ globalThis.accessLensSettings = {
     }
     return { saved: true };
   },
-  async save(report, automatic = false, filename) {
+  async save(report, automatic = false, filename, resolutionGuard) {
     const settings = await this.read();
     if (automatic && !settings.autoSave) return { skipped: true };
     if (!settings.directory) {
@@ -372,7 +504,7 @@ globalThis.accessLensSettings = {
     }
     if (!this.retainSnapshot) throw this.failure('HISTORY_UNAVAILABLE');
     await this.retainSnapshot(report, filename);
-    await this.mergeSavedReview(report, file, previous => this.retainSnapshot(previous, filename));
+    await this.mergeSavedReview(report, file, previous => this.retainSnapshot(previous, filename), settings.staleDays, resolutionGuard);
     if (globalThis.accessLensWorkflow?.coverage) report.wcagCoverage = accessLensWorkflow.coverage(report, settings.staleDays);
     await this.retainSnapshot(report, filename);
     const stream = await file.createWritable();

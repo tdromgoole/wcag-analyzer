@@ -214,3 +214,32 @@ test('site reporting retains scan-scoped element failures and spacing limits aft
  expect(result.criteria.find(item=>item.id==='2.1.1').counts.fail).toBe(1);
  expect(result.criteria.find(item=>item.id==='1.4.12').counts['scope-limited']).toBe(1);
 });
+
+test('saved reporting preserves supporting scan provenance when recalculating applicability freshness',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const report=makeSavedReport('/applicability');report.schemaVersion='2.1';report.scanId=crypto.randomUUID();report.completeness.status='completed-for-scope';
+  report.manualChecks['1.3.5']={status:'not-applicable',checkedAt:new Date(Date.now()+60000).toISOString(),applicabilityDecision:{suggestionId:'input-absence',reasonCode:'auditor-confirmed-not-applicable',scanId:crypto.randomUUID()}};
+  const saved=()=>accessLensFeatures.savedSiteReport([accessLensFeatures.reportEvidence(report,`access-lens-${'a'.repeat(64)}.json`)],location.origin);
+  const old=saved();report.manualChecks['1.3.5'].applicabilityDecision.scanId=report.scanId;const current=saved();return{old,current};
+ });
+ expect(result.old.criteria.find(item=>item.id==='1.3.5').counts['needs-revalidation']).toBe(1);
+ expect(result.current.criteria.find(item=>item.id==='1.3.5').counts['not-applicable']).toBe(1);
+ expect(result.old.pages[0].states[0].manualChecks['1.3.5'].applicabilityDecision.suggestionId).toBe('input-absence');
+});
+
+test('saved coverage counts structural review targets and discloses unsupported locators and clipped lists',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const report=makeSavedReport('/coverage-targets');
+  report.results.passes=[{id:'synthetic',tags:['wcag1412'],nodes:[{target:['main > p:nth-child(1)']},{target:['#PRIVATE_ID']}]}];
+  report.supplementalChecks={recordedAt:report.scannedAt,truncated:false,checks:[{id:'candidate',criteria:['1.4.12'],observations:[{target:['main > p:nth-child(1)'],html:'PRIVATE_HTML'},{target:['main > p:nth-child(2)']},{target:['.PRIVATE_CLASS'],value:'PRIVATE_VALUE'}],truncated:false}]};
+  report.textSpacingTest={criteria:['1.4.12'],finishedAt:report.scannedAt,status:'completed-for-scope',observations:[],overrideProblems:[{target:['main > p:nth-child(3)']}]};
+  const evidence=accessLensFeatures.reportEvidence(report,`access-lens-${'e'.repeat(64)}.json`),saved=accessLensFeatures.savedSiteReport([evidence],location.origin);
+  const normal=saved.pages[0].states[0].criteria.find(item=>item.id==='1.4.12').elementCoverage;
+  report.supplementalChecks.checks[0].observations=Array.from({length:101},()=>({target:['main > p:nth-child(2)']}));
+  const limited=accessLensWorkflow.coverage(accessLensFeatures.reportEvidence(report,`access-lens-${'e'.repeat(64)}.json`).report).criteria.find(item=>item.id==='1.4.12').elementCoverage;
+  return {normal,limited,projection:JSON.stringify(evidence),html:accessLensFeatures.siteReportHTML(saved)};
+ });
+ expect(result.normal).toMatchObject({uniqueLocatedTargets:1,uniqueCandidateTargets:3,uniqueObservedTargets:3,unlocatedRuleElementChecks:1,unlocatedCandidateChecks:1,additionalCandidateChecks:4});
+ expect(result.limited.candidateEnumerationLimited).toBe(true);expect(result.projection).not.toMatch(/PRIVATE_/);
+ expect(result.html).toContain('Observed element coverage');expect(result.html).toContain('Missing locators do not mean no relevant elements');expect(result.html).not.toMatch(/PRIVATE_/);
+});

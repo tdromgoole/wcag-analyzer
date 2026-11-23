@@ -76,3 +76,11 @@ Measured from the installed axe-core 4.14.0, the actual scanOptions() rule selec
 Do not add automatic criterion-wide Not Applicable from missing native video/form elements alone. First inventory relevant content and unresolved scope, preserve structured reasons and reevaluate each scan. Cases requiring context or complete processes retain human decisions. A future applicability implementation must distinguish observed absence in the evaluated state from complete criterion non-applicability, and must not silently clear existing failures or stale reviews.
 
 The new image-button and graphical-control laboratory pairs demonstrate why accessible names and text-contrast results cannot substitute for visual non-text contrast review. The laboratory's missing criterion fixtures remain explicit in coverage.json.
+
+## November 22 applicability continuation
+
+An input-absence suggestion is now available for 1.3.5 only when conservative bounded discovery observes no input fields or unresolved containers. It requires explicit auditor confirmation and review of later states/processes; it is not automatic criterion-wide applicability detection. Native fields, forms, editable content, declared input roles, open-shadow fields, opaque containers and sampling limits suppress the hint. Current failures also suppress its presentation. Source/criterion provenance is validated and preserved.
+
+## Optional listener discovery
+
+The twelve passive supplemental checks remain unchanged. A user-started thirteenth check, listener-interaction, adds bounded direct-listener candidates for 2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11, 2.5.1, 2.5.2 and 2.5.7. This does not validate operation, path gestures, cancellation, dragging alternatives or focus. Document/window listener presence leaves delegated targets unresolved; complete relevant-element enumeration stays open. See CONTROL-DISCOVERY-PROPOSAL.md.

@@ -3,7 +3,7 @@
 **Date:** November 19, 2026  
 **State:** Source inventory retained; laboratory implementation and coverage now tracked alongside it.
 
-**Implementation update:** The [local laboratory](laboratory/README.md) now includes 59 isolated scenarios, expected-results manifest version 12 fixtures, all-55-criterion disposition index, dashboard and Playwright run reporter. Its 31 automated comparisons matched expectations; 28 dedicated manual evaluations remain outstanding, plus nine matched review candidates requiring human interpretation. Thirty-two criteria still need dedicated fixtures. The [criterion automation assessment](AUTOMATION-ASSESSMENT.md) maps selected rules and supplementary evidence without claiming whole-criterion automation.
+**Implementation update:** The [local laboratory](laboratory/README.md) now includes 72 isolated scenarios, expected-results manifest version 15 fixtures, all-55-criterion disposition index, dashboard and Playwright run reporter. Its 31 automated comparisons matched expectations; 41 dedicated manual evaluations remain outstanding, plus nine matched review candidates requiring human interpretation. Twenty-eight criteria still need dedicated fixtures. The [criterion automation assessment](AUTOMATION-ASSESSMENT.md) maps selected rules and supplementary evidence without claiming whole-criterion automation.
 
 ## Measured scanner scope
 

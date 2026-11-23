@@ -1,4 +1,56 @@
 // The download is constructed from an allowlist, never a copy of raw axe data.
+globalThis.accessLensConflictSubject = (report, conflict) => {
+  if (report?.scanId !== conflict.scanId) return undefined;
+  if (conflict.kind === 'criterion') return report.manualChecks?.[conflict.checkId];
+  if (conflict.kind === 'element') return report.manualChecks?.[conflict.checkId]?.elementReviews?.find(record => record.scanId === conflict.scanId && JSON.stringify(record.target) === JSON.stringify(conflict.target));
+  if (conflict.kind === 'finding-verification') return report.findingVerifications?.find(record => record.findingId === conflict.findingId);
+  if (conflict.kind === 'keyboard-assessment' && report.keyboardTest?.id === conflict.runId) return report.keyboardTest.assessment;
+};
+globalThis.accessLensReviewConflict = value => {
+  const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+  const kinds = ['criterion','element','finding-verification','keyboard-assessment'];
+  if (!value || !kinds.includes(value.kind) || !uuid.test(value.scanId || '')) throw new Error('Invalid review conflict.');
+  const subject = value.kind === 'criterion' ? ['checkId'] : value.kind === 'element' ? ['checkId','target'] : value.kind === 'finding-verification' ? ['findingId'] : ['runId'];
+  if (Object.keys(value).some(key => !['kind','scanId','incoming','previous','cause',...subject].includes(key)) || !['equal-time','source-changed'].includes(value.cause || 'equal-time')) throw new Error('Invalid review conflict.');
+  if (subject.includes('checkId') && !/^(?:[1-4]\.\d{1,2}\.\d{1,2}|keyboard|focus|dialogs|zoom|reader|content|scope-(?:pages|processes|support|interference|set))$/.test(value.checkId || '')) throw new Error('Invalid conflict subject.');
+  if (subject.includes('checkId') && globalThis.accessLensWorkflow && !accessLensWorkflow.checklist.some(([id]) => id === value.checkId)) throw new Error('Unknown conflict subject.');
+  if (value.kind === 'finding-verification' && !/^[a-f0-9]{64}$/.test(value.findingId || '') || value.kind === 'keyboard-assessment' && !uuid.test(value.runId || '')) throw new Error('Invalid conflict subject.');
+  const statuses = value.kind === 'finding-verification' ? ['verified-fixed','withdrawn'] : value.kind === 'keyboard-assessment' ? ['not-reviewed','pass','fail'] : ['not-tested','pass','fail','not-applicable'];
+  const decision = record => {
+    if (!record || Object.keys(record).some(key => !['status','checkedAt','attribution'].includes(key)) || !statuses.includes(record.status) ||
+      value.checkId?.startsWith('scope-') && record.status === 'not-applicable' || !Number.isFinite(Date.parse(record.checkedAt))) throw new Error('Invalid conflict decision.');
+    return { status: record.status, checkedAt: new Date(record.checkedAt).toISOString(), attribution: accessLensAttribution(record.attribution) };
+  };
+  const incoming = decision(value.incoming), previous = decision(value.previous);
+  const cause = value.cause || 'equal-time';
+  if (cause === 'equal-time' ? incoming.status === previous.status || incoming.checkedAt !== previous.checkedAt : JSON.stringify(incoming) === JSON.stringify(previous)) throw new Error('Invalid conflict chronology.');
+  const result = { kind: value.kind, scanId: value.scanId, cause, ...Object.fromEntries(subject.map(key => [key, value[key]])), incoming, previous };
+  if (value.kind === 'element') result.target = accessLensElementReviews([{ reviewId: value.scanId, scanId: value.scanId, target: value.target, status: 'not-tested', checkedAt: incoming.checkedAt, attribution: null }])[0].target;
+  return result;
+};
+globalThis.accessLensListenerDiscovery = value => {
+  const fields = ['id','name','runId','scanId','recordedAt','finishedAt','status','reason','criteria','inspectedElements','observations','truncated','delegatedListeners','framesPresent','reviewRequired','completeEnumeration','attribution'];
+  const criteria = ['2.1.1','2.1.2','2.4.3','2.4.7','2.4.11','2.5.1','2.5.2','2.5.7'];
+  const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+  if (!value || Object.keys(value).some(key => !fields.includes(key)) || value.id !== 'listener-interaction' || value.name !== 'Additional control discovery' ||
+    !uuid.test(value.runId || '') || !uuid.test(value.scanId || '') || !Number.isFinite(Date.parse(value.recordedAt)) || !Number.isFinite(Date.parse(value.finishedAt)) || Date.parse(value.finishedAt) < Date.parse(value.recordedAt) ||
+    !['completed-for-scope','limited','interrupted'].includes(value.status) || !['scope-inspected','driver-unavailable','stopped-by-user','time-limit','driver-disconnected','page-navigated'].includes(value.reason) ||
+    (value.status === 'interrupted' ? value.reason === 'scope-inspected' : value.reason !== 'scope-inspected') ||
+    JSON.stringify(value.criteria) !== JSON.stringify(criteria) || !Number.isSafeInteger(value.inspectedElements) || value.inspectedElements < 0 || value.inspectedElements > 500 ||
+    ['truncated','delegatedListeners','framesPresent'].some(key => typeof value[key] !== 'boolean') || value.reviewRequired !== true || value.completeEnumeration !== false ||
+    !Array.isArray(value.observations) || value.observations.length > 100 || value.observations.length > value.inspectedElements ||
+    value.status === 'completed-for-scope' && (value.truncated || value.delegatedListeners || value.framesPresent)) throw new Error('Invalid listener discovery evidence.');
+  const seen = new Set();
+  const observations = value.observations.map(node => {
+    const flags = ['clickListener','pointerListener','touchListener','keyboardListener'];
+    if (!node || Object.keys(node).some(key => !['target','measurements'].includes(key)) || !node.measurements || Object.keys(node.measurements).some(key => !flags.includes(key)) ||
+      flags.some(key => typeof node.measurements[key] !== 'boolean') || !flags.some(key => node.measurements[key])) throw new Error('Invalid listener discovery observation.');
+    const [review] = accessLensElementReviews([{ reviewId: value.runId, scanId: value.scanId, target: node.target, status: 'not-tested', checkedAt: value.finishedAt, attribution: null }]);
+    const key = JSON.stringify(review.target); if (seen.has(key)) throw new Error('Duplicate discovery target.'); seen.add(key);
+    return { target: review.target, measurements: Object.fromEntries(flags.map(key => [key, node.measurements[key]])) };
+  });
+  return { ...value, criteria: [...criteria], observations, attribution: accessLensAttribution(value.attribution) };
+};
 globalThis.accessLensAttribution = value => {
   if (value == null) return null;
   const keys = ['auditorId', 'firstName', 'lastName', 'identityType', 'authenticated'];
@@ -8,8 +60,10 @@ globalThis.accessLensAttribution = value => {
       [value.firstName, value.lastName].some(name => typeof name !== 'string' || !name.trim() || name.length > 100 || /[\u0000-\u001f\u007f]/.test(name))) throw new Error('Invalid auditor attribution.');
   return { auditorId: value.auditorId, firstName: value.firstName.trim(), lastName: value.lastName.trim(), identityType: 'self-declared', authenticated: false };
 };
-globalThis.accessLensApplicabilityDecision = value => {
-  if (!value || Object.keys(value).some(key => !['suggestionId','reasonCode','scanId'].includes(key)) || value.suggestionId !== 'native-media-absence' || value.reasonCode !== 'auditor-confirmed-not-applicable' ||
+globalThis.accessLensApplicabilityDecision = (value, criterionId) => {
+  const sources = {'native-media-absence':['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'],'input-absence':['1.3.5']};
+  if (!value || Object.keys(value).some(key => !['suggestionId','reasonCode','scanId'].includes(key)) || !Object.hasOwn(sources,value.suggestionId) ||
+      criterionId && !sources[value.suggestionId].includes(criterionId) || value.reasonCode !== 'auditor-confirmed-not-applicable' ||
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value.scanId || '')) throw new Error('Invalid applicability decision.');
   return { suggestionId: value.suggestionId, reasonCode: value.reasonCode, scanId: value.scanId };
 };

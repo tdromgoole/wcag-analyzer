@@ -10,6 +10,7 @@ for (const file of ['manifest.json', 'contrast.js', 'contrast-background.js', 'b
   fs.copyFileSync(path.join(root, file), path.join(dest, file));
 }
 fs.cpSync(path.join(root, 'vendor'), path.join(dest, 'vendor'), { recursive: true });
+fs.copyFileSync(path.join(root, 'control-discovery-background.js'), path.join(dest, 'control-discovery-background.js'));
 fs.mkdirSync(path.join(dest, 'templates'), { recursive: true });
 fs.copyFileSync(path.join(root, 'templates/evidence.gitattributes'), path.join(dest, 'templates/evidence.gitattributes'));
 console.log('Load dist/access-lens as an unpacked browser extension.');

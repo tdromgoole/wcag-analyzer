@@ -1,6 +1,6 @@
 # Evidence Collaboration and Concurrency
 
-**Updated:** November 21, 2026
+**Updated:** November 22, 2026
 **Status:** User confirmed separate local Git checkouts, with evidence merged through Git. Each user chooses their own audit repository/folder; no fixed path is required.
 
 ## Existing safeguards
@@ -49,3 +49,13 @@ The reviewable [attributes template](templates/evidence.gitattributes) disables 
 6. Finish the merge and confirm a clean Git status before resuming writes into that checkout.
 
 Validation: `npx playwright test tests/git-evidence-merge.spec.js` uses disposable repositories under ignored test results, not this workspace's branches or commits. Applying the portable template is a user-directed setup step; the work application's repository policy remains a workplace follow-up.
+
+## Same-scan overlapping submissions
+
+The local pending queue now combines independent criterion/element decisions and finding verifications for the same scan UUID, page/state and original scan timestamp. It keeps the newer keyboard assessment/run, text-spacing result and optional listener-discovery run. Actors remain attached to their original decisions. The queue recalculates byte capacity and coverage using the configured stale interval. Distinct scans are not combined by this path.
+
+The same protection applies when an older panel rereads the current file for that scan, so it cannot erase a newer optional result. The original disk report is preserved before merging. A regression holds the first folder write open, enqueues another submission, and verifies sequential writes, combined current evidence, both source histories and an empty final queue. This verifies one worker with a mocked file API, not independent filesystem transactions.
+
+Contradictory statuses for the same criterion, element, finding confirmation or keyboard assessment at an identical review timestamp stop same-scan merging with REVIEW_CONFLICT. The incoming submission is preserved; the previous queue/file is not replaced. Existing dated merges remain unchanged. No arbitrary winner or automatic Pass is selected.
+
+**Pending user decision:** choose the resolution workflow: record a new explicit auditor confirmation with a new timestamp (recommended), or explicitly select one existing decision while retaining its original attribution/time. No conflict-resolution UI is implemented yet. Full cross-checkout/network coordination and conflicting independently edited files remain outside this local safeguard.

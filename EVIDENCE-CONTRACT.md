@@ -166,3 +166,31 @@ Element review status is derived for display from its supporting scan ID, checke
 ### Element review filtering
 
 User approved hiding fresh, explicitly confirmed element-level Not Applicable rows in Needs Attention. Filtering uses derived freshness for the current scan and criterion; earlier-scan and stale decisions remain visible. A matching recorded automated violation always keeps its element rows visible. Show All restores every row. The inspector discloses the number of hidden rows; all saved decisions, counts and exported JSON remain unchanged by filtering. Confirming a row that becomes hidden returns focus to the Results filter. Filtering is batched after lazy row construction and indexed by structural target rather than repeatedly scanning all rows while building them.
+
+### Input-purpose applicability suggestion
+
+The input-absence hint maps only to 1.3.5 and requires explicit criterion confirmation. It is offered only when the untruncated sampled document/open roots contain no native input/select/textarea/form, editable content or recognized input-like roles, and no observed media/opaque frame/embed/canvas/unsupported custom-host scope. It does not infer that all states/processes lack fields or automatically set Not Applicable. The auditor must inspect custom, hidden and later states and determine whether fields collect information about the user.
+
+Confirmed provenance uses suggestionId input-absence, the constrained auditor-confirmed-not-applicable reason and supporting scan UUID. Source-specific instructions are trusted workflow text rather than arbitrary report text. Persistence validates the source/criterion pairing, including nested coverage copies; a hint cannot be attached to a different criterion. Unknown sources are not accepted as applicability suggestions. Snapshots, preserved events and compact bundles retain the provenance; rescanning reevaluates the hint and review freshness. Existing native-media-absence provenance remains supported.
+
+A confirmed applicability decision with an explicit supporting scan UUID requires revalidation when that UUID differs from the current scan, even if its review timestamp is newer. Saved extension reports preserve this provenance when recalculating status. Legacy manual decisions without explicit source provenance retain the existing dated-review behavior; no scan identity is invented. Malformed optional hint objects or unsupported sampling scopes are ignored rather than promoted to suggestions.
+
+### Distinct observed element counts
+
+Newly calculated elementCoverage retains uniqueLocatedTargets as the distinct located rule-target count for compatibility. uniqueCandidateTargets counts distinct located supplemental/text-spacing candidate targets, uniqueObservedTargets counts their union with rule targets, and unlocatedCandidateChecks counts candidate observations/override problems without usable locators. Repeated checks and overlapping candidates do not inflate the distinct total. These observed counts never establish complete relevant-element enumeration or a criterion pass.
+
+Saved extension reports retain only validated structural locators for rule/candidate/spacing projections; unsupported identifiers/selectors become explicit unavailable locators rather than exported strings or false zeros. Captions, text, values and measurement payloads are not copied into those projections. Sliced candidate/spacing lists propagate a known limit. Saved state criterion records and readable reports include the derived counts, while original archives and snapshots are unchanged.
+
+### Optional listener-interaction discovery
+
+An explicitly started run adds one listener-interaction check to supplementalChecks.checks; normal scans remain passive. The strict additive schema 2.1 check contains runId and scanId UUIDs, recordedAt/finishedAt, constrained status (completed-for-scope, limited, interrupted), reason, mapped criteria, inspectedElements, observations (structural target plus four boolean listener hints), truncated/delegatedListeners/framesPresent, reviewRequired=true, completeEnumeration=false and independent actor attribution. Source metadata, raw protocol responses, handler descriptions and arbitrary event names are rejected. A check from another scan is rejected.
+
+The worker preserves the original report and the result variant as immutable snapshots. Compact history reconstructs the check exactly. A control-discovery-evidence-preserved ledger event records the run reference, outcome, counts, limits and actor without duplicating observations. Failed preservation is visible. Canceling before inspection creates no discovery record. The run does not change scanId, scannedAt, human decisions or automated findings. A rescan does not carry older discovery forward as fresh evidence.
+
+Freshness uses the check finish time for mapped criteria and element reviews; interrupted/limited runs keep scope obligations even with zero observations. Saved reporting preserves check status and timing for recalculation. Presence/absence of registered listeners never grants a criterion Pass or Not Applicable.
+
+### Same-scan current-report merge protection
+
+Pending coalescing and file rereads now merge independent dated decisions and retain later optional evidence when scanId, scannedAt, page path and state identity agree. This creates no new scan or authenticated identity. Original submissions remain immutable, per-decision attribution stays intact, and different scans are not combined by this helper. Queue byte limits and configured review freshness still apply.
+
+Contradictory same-time review statuses stop with REVIEW_CONFLICT instead of choosing a current result. Both source submissions remain available; an existing queued/current report is not replaced. Conflict resolution is a pending UI decision, not an automatic change to history or conformance. See EVIDENCE-COLLABORATION.md.

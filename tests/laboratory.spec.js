@@ -431,3 +431,128 @@ test('Spanish language-part fixtures preserve intended markup while valid tokens
  const cases=manifest.cases.filter(item=>['parts-spanish-declared','parts-spanish-missing','parts-spanish-wrong','parts-name-exception'].includes(item.id));
  expect(cases).toHaveLength(4);expect(cases.every(item=>item.expected.method==='manual')).toBe(true);
 });
+
+test('dragging fixtures require real movement and expose the intended pointer/keyboard alternatives',async({page},testInfo)=>{
+ for(const mode of ['drag-only','pointer-alternative','keyboard-only']){
+  await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/dragging/${mode}.html`);
+  await expect(page.locator('#position')).toHaveText('source');await expect(page.locator('#moves')).toHaveText('0');
+  await page.locator('#case-target').click();await page.locator('#destination').click();await expect(page.locator('#position')).toHaveText('source');
+  await page.locator('#case-target').dragTo(page.locator('#destination'));await expect(page.locator('#destination #case-target')).toHaveCount(1);await expect(page.locator('#moves')).toHaveText('1');
+  await page.locator('#reset').click();await expect(page.locator('#position')).toHaveText('source');await expect(page.locator('#moves')).toHaveText('0');
+  if(mode==='pointer-alternative'){
+   await page.locator('#move').click();await expect(page.locator('#position')).toHaveText('destination');await page.locator('#move').click();await expect(page.locator('#moves')).toHaveText('1');
+   await page.locator('#reset').click();await page.locator('#move').focus();await page.keyboard.press('Enter');await expect(page.locator('#position')).toHaveText('destination');
+  }else{
+   await expect(page.locator('#move')).toHaveCount(0);await page.locator('#case-target').focus();await page.keyboard.press('ArrowRight');
+   await expect(page.locator('#position')).toHaveText(mode==='keyboard-only'?'destination':'source');if(mode==='keyboard-only')await expect(page.locator('#case-target')).toBeFocused();
+  }
+  await page.screenshot({path:testInfo.outputPath(`dragging-${mode}.png`)});
+  await page.reload();await expect(page.locator('#position')).toHaveText('source');await expect(page.locator('#moves')).toHaveText('0');
+ }
+});
+
+test('path gesture simulations reject clicks and deviating paths while buttons provide equivalent navigation', async ({ page }, testInfo) => {
+  for (const mode of ['path-only', 'path-buttons']) {
+    await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/gestures/${mode}.html`);
+    const surface = page.locator('#surface'), value = page.locator('#value');
+    await surface.click(); await expect(value).toHaveText('1');
+    const box = await surface.boundingBox(), x = box.x + box.width - 50, y = box.y + box.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x - 50, y + 35); await page.mouse.move(x - 140, y); await page.mouse.up();
+    await expect(value).toHaveText('1');
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x - 140, y, { steps: 8 }); await page.mouse.up();
+    await expect(value).toHaveText('2');
+    await page.locator('#reset').click(); await expect(value).toHaveText('1');
+    await surface.dispatchEvent('pointerdown', { pointerId: 8, clientX: x, clientY: y, button: 0 });
+    await surface.dispatchEvent('pointercancel', { pointerId: 8 });
+    await surface.dispatchEvent('pointerup', { pointerId: 8, clientX: x - 150, clientY: y });
+    await expect(value).toHaveText('1');
+    if (mode === 'path-buttons') {
+      await page.locator('#alternative').click(); await expect(value).toHaveText('2');
+      await page.locator('#reset').click(); await page.locator('#alternative').focus();
+      await page.keyboard.press('Enter'); await expect(value).toHaveText('2');
+      await expect(page.locator('#alternative')).toBeFocused();
+    } else await expect(page.locator('#alternative')).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath(`${mode}.png`) });
+    await page.reload(); await expect(value).toHaveText('1');
+  }
+});
+
+test('multipoint simulations require two pointers and offer equivalent zoom buttons only in the positive case', async ({ page }) => {
+  for (const mode of ['multipoint-only', 'multipoint-buttons']) {
+    await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/gestures/${mode}.html`);
+    const surface = page.locator('#surface'), value = page.locator('#value');
+    const pointer = (type, id, x) => surface.dispatchEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: 350, button: 0 });
+    await pointer('pointerdown', 1, 100); await pointer('pointermove', 1, 180); await pointer('pointerup', 1, 180);
+    await expect(value).toHaveText('100');
+    await pointer('pointerdown', 1, 100); await pointer('pointerdown', 2, 150);
+    await pointer('pointermove', 2, 175); await expect(value).toHaveText('100');
+    await pointer('pointermove', 2, 195); await pointer('pointermove', 2, 230);
+    await expect(value).toHaveText('125');
+    await pointer('pointerup', 1, 100); await pointer('pointerup', 2, 230);
+    await page.locator('#reset').click();
+    await pointer('pointerdown', 1, 100); await pointer('pointerdown', 2, 150);
+    await pointer('pointercancel', 2, 150); await pointer('pointermove', 1, 250);
+    await expect(value).toHaveText('100');
+    if (mode === 'multipoint-buttons') {
+      await page.locator('#alternative').click(); await expect(value).toHaveText('125');
+      await page.locator('#reset').click(); await page.locator('#alternative').focus();
+      await page.keyboard.press('Space'); await expect(value).toHaveText('125');
+    } else await expect(page.locator('#alternative')).toHaveCount(0);
+    await page.reload(); await expect(value).toHaveText('100');
+  }
+});
+
+test('motion simulations separate equivalent controls from disabling responses and never start automatically', async ({ page }, testInfo) => {
+  for (const mode of ['motion-only', 'alternative-only', 'complete']) {
+    await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/motion/${mode}.html`);
+    const value = page.locator('#value');
+    const tilt = beta => page.evaluate(beta => {
+      const event = new Event('deviceorientation'); Object.defineProperty(event, 'beta', { value: beta }); window.dispatchEvent(event);
+    }, beta);
+    await expect(page.locator('#inject')).toBeDisabled(); await tilt(50); await expect(value).toHaveText('1');
+    await page.locator('#start').click(); await tilt(null); await tilt(20); await expect(value).toHaveText('1');
+    await page.locator('#inject').click(); await expect(value).toHaveText('2');
+    await tilt(60); await expect(value).toHaveText('2');
+    await tilt(0); await tilt(50); await expect(value).toHaveText('3');
+    if (mode === 'complete') {
+      await page.locator('#motion-enabled').uncheck(); await page.locator('#inject').click(); await expect(value).toHaveText('3');
+      await page.locator('#alternative').click(); await expect(value).toHaveText('4');
+      await page.locator('#motion-enabled').check(); await page.locator('#inject').click(); await expect(value).toHaveText('5');
+    } else await expect(page.locator('#motion-enabled')).toHaveCount(0);
+    await page.locator('#reset').click(); await expect(value).toHaveText('1');
+    if (mode !== 'motion-only') {
+      await page.locator('#alternative').focus(); await page.keyboard.press('Enter'); await expect(value).toHaveText('2');
+    } else await expect(page.locator('#alternative')).toHaveCount(0);
+    await tilt(0); await tilt(50); await expect(value).toHaveText(mode === 'motion-only' ? '1' : '2');
+    await page.screenshot({ path: testInfo.outputPath(`${mode}.png`) });
+    await page.reload(); await expect(value).toHaveText('1'); await expect(page.locator('#inject')).toBeDisabled();
+  }
+});
+
+test('pointer cancellation fixtures distinguish committed down-actions, release activation and reversible previews', async ({ page }) => {
+  for (const mode of ['down', 'release', 'reversal']) {
+    await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/cancellation/${mode}.html`);
+    const action = page.locator('#action'), result = page.locator('#result');
+    const box = await action.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down();
+    await expect(result).toHaveText(mode === 'down' ? 'Trail selected' : mode === 'release' ? 'Trail not selected' : 'Preview visible');
+    await page.mouse.move(x + box.width + 100, y); await page.mouse.up();
+    await expect(result).toHaveText(mode === 'down' ? 'Trail selected' : mode === 'release' ? 'Trail not selected' : 'Preview hidden');
+    await expect(page.locator('#preview')).toBeHidden();
+    await page.locator('#reset').click();
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up();
+    await expect(result).toHaveText(mode === 'reversal' ? 'Preview hidden' : 'Trail selected');
+    await page.locator('#reset').click(); await action.focus();
+    if (mode === 'reversal') {
+      await page.keyboard.down('Space'); await expect(page.locator('#preview')).toBeVisible();
+      await page.keyboard.up('Space'); await expect(page.locator('#preview')).toBeHidden();
+      await action.dispatchEvent('pointerdown', { button: 0 }); await expect(page.locator('#preview')).toBeVisible();
+      await action.dispatchEvent('pointercancel'); await expect(page.locator('#preview')).toBeHidden();
+      await page.keyboard.down('Enter'); await expect(page.locator('#preview')).toBeVisible();
+      await page.locator('#reset').focus(); await expect(page.locator('#preview')).toBeHidden(); await page.keyboard.up('Enter');
+    } else { await page.keyboard.press('Enter'); await expect(result).toHaveText('Trail selected'); }
+    await page.reload(); await expect(result).toHaveText(mode === 'reversal' ? 'Preview hidden' : 'Trail not selected');
+  }
+});

@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "fixtureVersion": "12",
+  "fixtureVersion": "15",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -1304,6 +1304,266 @@
       },
       "steps": [],
       "manualInstructions": "Expect one scoped invalid-language-token finding. Correcting syntax alone does not verify that a declared language matches its text or establish whole-criterion conformance."
+    },
+    {
+      "id": "dragging-no-alternative",
+      "title": "Movement requires dragging",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.7"
+      ],
+      "fixture": "fixtures/dragging/drag-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Move the card with a pointer drag, then reset. Check whether the same movement can be completed with clicks/taps without holding and dragging. It cannot in this negative example; Reset only restores the scenario and is not a movement alternative. Review applicable exceptions rather than extrapolating from one control."
+    },
+    {
+      "id": "dragging-pointer-alternative",
+      "title": "Movement has an equivalent click button",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.7"
+      ],
+      "fixture": "fixtures/dragging/pointer-alternative.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare dragging with the Move card to destination button after resetting between trials. Verify equivalent outcome, then test the button using keyboard. Browser automation validates fixture behavior only; human review decides criterion applicability and alternatives."
+    },
+    {
+      "id": "dragging-keyboard-only",
+      "title": "Keyboard movement alone is not a pointer alternative",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.7"
+      ],
+      "fixture": "fixtures/dragging/keyboard-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Focus the card and press Arrow Right, then reset. The keyboard alternative works, but clicks alone do not move the card. Evaluate single-pointer equivalence separately from keyboard access; do not count Reset as the required movement alternative."
+    },
+    {
+      "id": "gestures-path-only",
+      "title": "Path gesture without an alternative",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.1"
+      ],
+      "fixture": "fixtures/gestures/path-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Try a straight left path and a vertically deviating path; compare clicks without movement. Only the valid path advances this negative example. Reset is not an alternative. Desktop input simulation does not verify touch hardware."
+    },
+    {
+      "id": "gestures-path-buttons",
+      "title": "Path gesture with an equivalent button",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.1"
+      ],
+      "fixture": "fixtures/gestures/path-buttons.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare a valid left path with Next card after reset. Verify equivalent outcomes with a click and keyboard. Evaluate criterion scope and exceptions manually; physical touch remains unverified."
+    },
+    {
+      "id": "gestures-multipoint-only",
+      "title": "Two-pointer zoom without an alternative",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.1"
+      ],
+      "fixture": "fixtures/gestures/multipoint-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Use synthetic two-pointer input to spread and zoom; one pointer and clicks alone must not zoom. No physical pinch is verified. Reset is not an equivalent operation."
+    },
+    {
+      "id": "gestures-multipoint-buttons",
+      "title": "Two-pointer zoom with an equivalent button",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.1"
+      ],
+      "fixture": "fixtures/gestures/multipoint-buttons.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare a synthetic two-pointer spread with Zoom in after reset. Check equivalent zoom, native keyboard operation and the absence of a required path for the button. Physical-device evaluation remains outstanding."
+    },
+    {
+      "id": "motion-no-alternative",
+      "title": "Motion simulation without equivalent UI",
+      "category": "Motion",
+      "criterionIds": [
+        "2.5.4"
+      ],
+      "fixture": "fixtures/motion/motion-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Start the laboratory simulation and inject tilt. The evaluated example lacks an equivalent Next card control and a disable setting. Instrumentation is not evaluated application UI; real sensors and exceptions remain unverified."
+    },
+    {
+      "id": "motion-no-disable",
+      "title": "Motion simulation has UI but no disable setting",
+      "category": "Motion",
+      "criterionIds": [
+        "2.5.4"
+      ],
+      "fixture": "fixtures/motion/alternative-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare injected tilt with Next card. An equivalent button alone does not address disabling responses: this example lacks that setting. Reset stops the laboratory run and is not an in-example disable setting."
+    },
+    {
+      "id": "motion-controls",
+      "title": "Motion simulation with equivalent UI and disable setting",
+      "category": "Motion",
+      "criterionIds": [
+        "2.5.4"
+      ],
+      "fixture": "fixtures/motion/complete.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare injected tilt with Next card, then uncheck Respond to simulated motion. Confirm injected motion stops advancing while the button remains operable. Re-enable and repeat. Simulation does not verify real sensors, permissions or OS settings."
+    },
+    {
+      "id": "pointer-down-action",
+      "title": "Action completes on pointer press",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.2"
+      ],
+      "fixture": "fixtures/cancellation/down.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Press and hold Choose trail; observe that selection is already committed before release. Move away before releasing: the selection remains. This is not an essential timing action and offers no in-example undo. Reset is laboratory instrumentation, not an application undo."
+    },
+    {
+      "id": "pointer-release-action",
+      "title": "Action completes on release",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.2"
+      ],
+      "fixture": "fixtures/cancellation/release.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Press and hold Choose trail: selection must remain unchanged. Move away and release to abort; then release inside to select. Check native keyboard activation separately. Desktop pointer behavior does not establish physical touch behavior."
+    },
+    {
+      "id": "pointer-up-reversal",
+      "title": "Temporary press effect reverses on release",
+      "category": "Pointer",
+      "criterionIds": [
+        "2.5.2"
+      ],
+      "fixture": "fixtures/cancellation/reversal.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Press and hold Preview trail to reveal a temporary preview. Release inside or outside: the preview disappears without committing a selection. Also test cancellation and keyboard press/release. Review applicable exceptions and other criteria separately."
     }
   ],
   "manualEnvironment": {

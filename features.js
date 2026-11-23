@@ -353,13 +353,21 @@ globalThis.accessLensFeatures = {
     const address = new URL(report.pagePath);
     if (!['http:', 'https:'].includes(address.protocol) || address.username || address.password) throw new Error('Invalid page address');
     address.search = ''; address.hash = '';
+    const structuralTags = new Set('html head title body main header footer nav section article aside div span p a button input select option textarea label img svg path ul ol li dl dt dd table caption thead tbody tfoot tr th td h1 h2 h3 h4 h5 h6 form fieldset legend video audio source iframe dialog details summary br hr strong em b i canvas slot *'.split(' '));
+    const locationEvidence = node => {
+      const target = node?.target;
+      const valid = node?.locatorAvailable !== false && Array.isArray(target) && target.length > 0 && target.length <= 30 && target.every(part=>typeof part==='string' && part.length<=4000 && part.split(' > ').every(segment=>{
+        const match = /^([a-z*][a-z0-9-]*)(?::nth-child\([1-9]\d*\))?$/.exec(segment);return match && structuralTags.has(match[1]);
+      }));
+      return valid ? {target:[...target]} : {target:[],locatorAvailable:false};
+    };
     const results = {};
     for (const bucket of ['violations', 'incomplete', 'passes', 'inapplicable']) {
       if (!Array.isArray(report.results?.[bucket]) || report.results[bucket].length > 2000) throw new Error('Invalid scan results');
       results[bucket] = report.results[bucket].map(rule => {
         if (typeof rule.id !== 'string' || !/^[a-z][a-z0-9-]{0,100}$/.test(rule.id) || !Array.isArray(rule.nodes) || rule.nodes.length > 20000 || ['violations','incomplete'].includes(bucket) && !rule.nodes.length) throw new Error('Invalid rule');
         return { id: rule.id, tags: (Array.isArray(rule.tags) ? rule.tags : []).filter(tag => typeof tag === 'string' && /^wcag[0-9a-z]+$/.test(tag)),
-          nodes: rule.nodes.map(node => ({ target: (Array.isArray(node.target) ? node.target : []).filter(part => typeof part === 'string' && part.length <= 4000).slice(0, 30) })) };
+          nodes: rule.nodes.map(locationEvidence) };
       });
     }
     const manualChecks = {};
@@ -367,14 +375,18 @@ globalThis.accessLensFeatures = {
       const check = report.manualChecks?.[id];
       if (!check) continue;
       if (!['not-tested','pass','fail','not-applicable'].includes(check.status) || !Number.isFinite(Date.parse(check.checkedAt)) || (id.startsWith('scope-') && check.status === 'not-applicable')) throw new Error('Invalid manual decision');
+      if (check.applicabilityDecision && check.status !== 'not-applicable') throw new Error('Invalid applicability decision');
       manualChecks[id] = { status: check.status, checkedAt: new Date(check.checkedAt).toISOString(),
+        ...(check.applicabilityDecision ? {applicabilityDecision:accessLensApplicabilityDecision(check.applicabilityDecision,id)} : {}),
         ...(check.elementReviews ? { elementReviews: accessLensElementReviews(check.elementReviews) } : {}) };
     }
     const checks = (Array.isArray(report.supplementalChecks?.checks) ? report.supplementalChecks.checks : []).slice(0, 50).map(check => ({
+      ...(['completed-for-scope','limited','interrupted'].includes(check.status) ? { status: check.status } : {}),
+      ...(Number.isFinite(Date.parse(check.finishedAt || check.recordedAt)) ? { recordedAt: check.finishedAt || check.recordedAt } : {}),
       id: typeof check.id === 'string' ? check.id.slice(0, 100) : 'additional-check',
-      truncated: check.truncated === true,
+      truncated: check.truncated === true || check.observations?.length > 100,
       criteria: (Array.isArray(check.criteria) ? check.criteria : []).filter(id => accessLensWorkflow.criteria.some(criterion => criterion.id === id)),
-      observations: Array.isArray(check.observations) ? check.observations.slice(0, 100).map(() => ({})) : []
+      observations: Array.isArray(check.observations) ? check.observations.slice(0, 100).map(locationEvidence) : []
     }));
     const keyboard = report.keyboardTest;
     const keyboardTest = keyboard && { id: typeof keyboard.id === 'string' ? keyboard.id.slice(0, 100) : 'unknown',
@@ -394,9 +406,9 @@ globalThis.accessLensFeatures = {
     };
     if (report.textSpacingTest) evidence.textSpacingTest = { criteria: ['1.4.12'], finishedAt: report.textSpacingTest.finishedAt,
       status: ['completed-for-scope','limited','interrupted'].includes(report.textSpacingTest.status) ? report.textSpacingTest.status : undefined,
-      truncated: report.textSpacingTest.truncated === true,
-      overrideProblems: Array.isArray(report.textSpacingTest.overrideProblems) ? report.textSpacingTest.overrideProblems.slice(0, 100).map(() => ({})) : [],
-      observations: Array.isArray(report.textSpacingTest.observations) ? report.textSpacingTest.observations.slice(0, 100).map(() => ({})) : [] };
+      truncated: report.textSpacingTest.truncated === true || report.textSpacingTest.observations?.length > 100 || report.textSpacingTest.overrideProblems?.length > 100,
+      overrideProblems: Array.isArray(report.textSpacingTest.overrideProblems) ? report.textSpacingTest.overrideProblems.slice(0, 100).map(locationEvidence) : [],
+      observations: Array.isArray(report.textSpacingTest.observations) ? report.textSpacingTest.observations.slice(0, 100).map(locationEvidence) : [] };
     return { filename: match[1] + '.json', sourceFile: filename, pageKey: pageKey || address.href, explicitPageKey: Boolean(pageKey), pagePath: address.href, origin: address.origin, report: evidence };
   },
   savedSiteReport(records, origin, knownMap = { nodes: {} }, days = 7, sources = {}) {
@@ -452,7 +464,7 @@ globalThis.accessLensFeatures = {
         : !testedRules || automated.needsReview || manual.notTested || manual.needsRevalidation || !wcag.reviewComplete || limited || stale ? 'needs-review' : 'recorded-review-complete';
       const state = { filename: item.filename, sourceFile: item.sourceFile, scannedAt: report.scannedAt, automated, manual, status, stale, limited,
         ...(report.findingVerifications ? { findingVerifications: report.findingVerifications } : {}),
-        keyboard: wcag.keyboardEvidence, criteria: wcag.criteria.map(c => ({ id: c.id, status: c.status, manual: c.manual })),
+        keyboard: wcag.keyboardEvidence, criteria: wcag.criteria.map(c => ({ id: c.id, status: c.status, manual: c.manual, elementCoverage:c.elementCoverage })),
         manualChecks: report.manualChecks, manualReview, comparison: report.comparison };
       const page = pages.get(item.pageKey) || { id: item.pageKey, pagePath: item.pagePath, states: [] };
       page.states.push(state); pages.set(item.pageKey, page);
@@ -503,7 +515,12 @@ globalThis.accessLensFeatures = {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
     const summary = report.summary;
     const verificationDetails = state => !state.findingVerifications?.length ? '' : `<details><summary>Specific finding confirmations</summary><p>Historical auditor confirmations only; criterion approval and current failures remain separate.</p><ul>${state.findingVerifications.map(record => `<li>${escape(record.rule)}: ${escape(record.target.join(' → '))} · ${record.status === 'verified-fixed' ? 'Verified fixed by explicit auditor confirmation' : 'Confirmation withdrawn'} · ${escape(record.checkedAt)} · ${escape(record.attribution ? record.attribution.firstName + ' ' + record.attribution.lastName : 'Unknown auditor')} · source scan ${escape(record.sourceScanId)} · verification scan ${escape(record.verificationScanId)}</li>`).join('')}</ul></details>`;
-    const pages = report.pages.map(page => `<section><h2>${escape(page.pagePath)}</h2><p>${escape(page.status)}</p>${page.states.map(state => `<h3>State ${escape(state.filename.slice(12, 24))}</h3><p>Scanned ${escape(state.scannedAt)} · ${state.stale ? 'Stale' : 'Recent'} · ${state.limited ? 'Limited scope' : 'Completed automated scope'}</p><p>Automated: ${state.automated.violations} issue occurrences; ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass; ${state.manual.fail} fail; ${state.manual.notApplicable} not applicable; ${state.manual.notTested} not tested; ${state.manual.needsRevalidation} need revalidation.</p>${verificationDetails(state)}${state.keyboard ? `<p>Keyboard assessment: ${escape(state.keyboard.reviewStatus)}</p>` : ''}<details><summary>Manual decisions and review dates</summary><table><thead><tr><th scope="col">Check</th><th scope="col">Decision</th><th scope="col">Reviewed</th></tr></thead><tbody>${accessLensWorkflow.checklist.map(([id, name]) => `<tr><th scope="row">${escape(name)}</th><td>${escape(state.manualChecks[id]?.status || 'not-tested')}</td><td>${escape(state.manualChecks[id]?.checkedAt || '—')}</td></tr>`).join('')}</tbody></table></details>`).join('')}</section>`).join('');
+    const coverageDetails = state => {
+      const rows = (state.criteria || []).filter(item=>item.elementCoverage && (item.elementCoverage.uniqueObservedTargets || item.elementCoverage.additionalCandidateChecks || item.elementCoverage.unlocatedRuleElementChecks || item.elementCoverage.unavailableNodeLists));
+      if (!rows.length) return '';
+      return `<details><summary>Observed element coverage</summary><p>Recorded rule and review-candidate targets only; overlapping targets count once in the total. Missing locators do not mean no relevant elements. Complete enumeration and criterion conformance are not established by these counts.</p><table><thead><tr><th scope="col">Criterion</th><th scope="col">Rule targets</th><th scope="col">Review candidates</th><th scope="col">Observed total</th><th scope="col">Unlocated checks</th><th scope="col">Known limit</th></tr></thead><tbody>${rows.map(item=>{const c=item.elementCoverage;return `<tr><th scope="row">${escape(item.id)}</th><td>${escape(c.uniqueLocatedTargets)}</td><td>${escape(c.uniqueCandidateTargets)}</td><td>${escape(c.uniqueObservedTargets)}</td><td>${escape((c.unlocatedRuleElementChecks||0)+(c.unlocatedCandidateChecks||0))}</td><td>${c.candidateEnumerationLimited?'Yes':'No recorded limit'}</td></tr>`;}).join('')}</tbody></table></details>`;
+    };
+    const pages = report.pages.map(page => `<section><h2>${escape(page.pagePath)}</h2><p>${escape(page.status)}</p>${page.states.map(state => `<h3>State ${escape(state.filename.slice(12, 24))}</h3><p>Scanned ${escape(state.scannedAt)} · ${state.stale ? 'Stale' : 'Recent'} · ${state.limited ? 'Limited scope' : 'Completed automated scope'}</p><p>Automated: ${state.automated.violations} issue occurrences; ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass; ${state.manual.fail} fail; ${state.manual.notApplicable} not applicable; ${state.manual.notTested} not tested; ${state.manual.needsRevalidation} need revalidation.</p>${coverageDetails(state)}${verificationDetails(state)}${state.keyboard ? `<p>Keyboard assessment: ${escape(state.keyboard.reviewStatus)}</p>` : ''}<details><summary>Manual decisions and review dates</summary><table><thead><tr><th scope="col">Check</th><th scope="col">Decision</th><th scope="col">Reviewed</th></tr></thead><tbody>${accessLensWorkflow.checklist.map(([id, name]) => `<tr><th scope="row">${escape(name)}</th><td>${escape(state.manualChecks[id]?.status || 'not-tested')}</td><td>${escape(state.manualChecks[id]?.checkedAt || '—')}</td></tr>`).join('')}</tbody></table></details>`).join('')}</section>`).join('');
     return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Access Lens site review</title><style>body{font:16px/1.6 system-ui;color:#172b48;background:#fff;max-width:1050px;margin:auto;padding:24px}section{border-top:1px solid #aaa;margin-top:24px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border:1px solid #aaa;overflow-wrap:anywhere}h2,p{overflow-wrap:anywhere}summary{cursor:pointer} .notice{padding:16px;background:#fff3cd;color:#382900}</style><main><h1>Site accessibility review</h1><p>${escape(report.sitePath)} · Generated ${escape(report.generatedAt)}</p><p class="notice">${report.sources.partial ? 'Partial report: some files could not be included. ' : ''}Recorded evidence only. This report does not establish WCAG conformance.</p><h2>Coverage and results</h2><p>${summary.pages} saved pages; ${summary.states} page states; ${summary.knownUnscannedPages} known pages without saved reports. ${summary.staleStates} stale states; ${summary.limitedStates} limited states.</p><p>${summary.pagesWithAutomatedIssues} pages with automated issues; ${summary.pagesWithNoDetectedViolations} pages with no detected automated violations or incomplete checks; ${summary.pagesWithManualFailures} pages with manual failures; ${summary.pagesWithReviewGaps} pages with review gaps. ${summary.recordedReviewComplete} pages with recorded review complete.</p><p>${summary.noLongerDetected} previous issue occurrences no longer detected in the latest comparisons; verify fixes manually.</p><details><summary>File coverage</summary><pre>${escape(JSON.stringify(report.sources, null, 2))}</pre></details><h2>Recurring automated issues</h2><ul>${report.rules.map(rule => `<li>${escape(rule.id)}: ${rule.pages.length} pages, ${rule.occurrences} occurrences. ${escape(accessLensWorkflow.guidance(rule.id).fix)}</li>`).join('') || '<li>No automated violations in included reports.</li>'}</ul><h2>Known pages without saved reports</h2><ul>${report.knownUnscannedPages.map(page => `<li>${escape(page.path || page.id)}</li>`).join('') || '<li>None recorded; unvisited pages and states remain unknown.</li>'}</ul>${pages}<h2>Limits</h2><ul>${report.limitations.map(text => `<li>${escape(text)}</li>`).join('')}</ul></main></html>`;
   },
   async scanMetadata(report, days = 7) {

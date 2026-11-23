@@ -4,15 +4,22 @@ globalThis.accessLensKeyboardDriver = {
   async end(reason) {
     const session = this.session;
     if (!session) return;
-    this.session = null;
-    this.lastEnd = { token: session.token, reason };
-    clearTimeout(session.timer);
-    if (session.run?.status === 'running') {
-      session.run.status = 'interrupted'; session.run.reason = reason;
-      session.run.finishedAt = new Date().toISOString();
-      await accessLensSettings.write({ filename: session.filename, run: session.run }, 'keyboard-last-run');
-    }
-    await chrome.debugger.detach({ tabId: session.tabId }).catch(() => {});
+    if (session.ending) return session.ending;
+    session.ending = (async () => {
+      this.lastEnd = { token: session.token, reason };
+      clearTimeout(session.timer);
+      try {
+        if (session.run?.status === 'running') {
+          session.run.status = 'interrupted'; session.run.reason = reason;
+          session.run.finishedAt = new Date().toISOString();
+          await accessLensSettings.write({ filename: session.filename, run: session.run }, 'keyboard-last-run');
+        }
+      } finally {
+        if (session.attached) await chrome.debugger.detach({ tabId: session.tabId }).catch(() => {});
+        if (this.session === session) this.session = null;
+      }
+    })();
+    return session.ending;
   },
   async handle(message, sender) {
     if (!sender.tab?.id || sender.frameId !== 0) return { error: 'Keyboard testing requires the top-level page.' };
@@ -27,6 +34,7 @@ globalThis.accessLensKeyboardDriver = {
       return { run: stored.filename === message.filename ? stored.run : null };
     }
     if (message.action === 'begin') {
+      if (globalThis.accessLensControlDiscoveryDriver?.session) return { error: 'Control discovery is running. Stop it before keyboard testing.' };
       if (this.session) return { error: 'A keyboard test is already running. Stop it or wait for it to finish.' };
       if (!await chrome.permissions.contains({ permissions: ['debugger'] })) return { error: 'Open Settings and enable automated keyboard testing, then return here and start the test.' };
       const settings = await accessLensSettings.read();
@@ -35,10 +43,12 @@ globalThis.accessLensKeyboardDriver = {
       if (policy.excluded) return { error: 'This page is excluded in Settings.' };
       if (this.session) return { error: 'A keyboard test is already running. Stop it or wait for it to finish.' };
       // Reserve before awaiting attach, preventing overlapping start requests.
-      const session = { tabId: sender.tab.id, documentId: sender.documentId, filename: message.filename, token: crypto.randomUUID() };
+      if (globalThis.accessLensControlDiscoveryDriver?.session) return { error: 'Control discovery is running. Stop it before keyboard testing.' };
+      const session = { tabId: sender.tab.id, documentId: sender.documentId, filename: message.filename, token: crypto.randomUUID(), attached: false };
       this.session = session;
       try {
         await chrome.debugger.attach({ tabId: session.tabId }, '1.3');
+        session.attached = true;
         await chrome.debugger.sendCommand({ tabId: session.tabId }, 'Page.enable');
         session.timer = setTimeout(() => { if (this.session === session) this.end('time-limit').catch(() => {}); }, 90000);
         return { token: session.token };
@@ -85,7 +95,10 @@ globalThis.accessLensKeyboardDriver = {
   }
 };
 chrome.debugger?.onDetach.addListener((source, reason) => {
-  if (accessLensKeyboardDriver.session?.tabId === source.tabId) accessLensKeyboardDriver.end(reason === 'canceled_by_user' ? 'debugger-canceled' : 'driver-disconnected').catch(() => {});
+  if (accessLensKeyboardDriver.session?.tabId === source.tabId) {
+    accessLensKeyboardDriver.session.attached = false;
+    accessLensKeyboardDriver.end(reason === 'canceled_by_user' ? 'debugger-canceled' : 'driver-disconnected').catch(() => {});
+  }
 });
 chrome.debugger?.onEvent.addListener((source, method, params) => {
   if (accessLensKeyboardDriver.session?.tabId === source.tabId &&

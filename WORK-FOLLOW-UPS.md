@@ -138,3 +138,20 @@ The extension repository currently ignores `scans/`; that policy has not been ch
 The extension's compact bundle inspection is read-only. Database imports and SQL execution are not performed by that feature. Proposed scripts remain subject to developer review; no work database has been changed.
 
 **Scope clarification — November 21:** Database engine/version, SQL implementation, application authorization and integration details are work-side tasks only. The extension must remain database-independent; these questions must not block extension development or require end-user database configuration.
+
+## Physical gesture and motion verification
+
+**November 22 decision:** Build desktop simulations first; physical-device verification is deferred. No device or sensor behavior is verified by the browser simulation lane.
+
+- [ ] Select actual touch-capable hardware and browser versions when physical testing is scheduled; record each environment separately.
+- [ ] Evaluate pointer-gesture examples with actual touch input, alternatives, cancellation and relevant exceptions.
+- [ ] Define and test a real sensor adapter and permission flow before evaluating motion actuation on hardware. The current laboratory intentionally ignores real sensor events and only injects synthetic events.
+- [ ] Verify equivalent controls and disabling responses on actual devices, retaining uncertainty and unperformed checks. Keep simulator instrumentation distinct from the evaluated UI.
+
+## Optional control discovery: native browser checks
+
+- [ ] Reload the packaged extension and refresh an approved test page in Chrome; start Additional checks → Discover additional controls and observe the native debugging banner. Repeat separately in Edge.
+- [ ] Verify canceling from the browser banner, closing the inspector, navigating and having DevTools already attached produce clear interrupted/unavailable behavior.
+- [ ] Confirm no overlap with an active keyboard test, normal scans stay passive, and exported findings contain structural locators/boolean hints without handler/source metadata.
+
+Automated Chrome CDP tests exercise discovery and the inspector through a mocked extension API boundary. They do not certify native banner/permission UI or Edge compatibility.

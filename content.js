@@ -65,6 +65,10 @@
   scanDetails.append($('#meta'), saveStatus, saveDetail, stateLabel, workflowStatus, pauseButton);
   retry.style.cssText = 'margin:0 12px 6px;padding:5px 9px;align-self:flex-start;border:1px solid #c7d0df;border-radius:5px;background:white;color:#233b5d;font-size:12px';
   scanDetails.after(retry);
+  let reviewConflict = null, resolvingReview = false;
+  const resolveReviewButton = document.createElement('button'); resolveReviewButton.id = 'resolveReviewConflict'; resolveReviewButton.textContent = 'Resolve review conflict'; resolveReviewButton.hidden = true;
+  resolveReviewButton.style.cssText = retry.style.cssText; retry.after(resolveReviewButton);
+  resolveReviewButton.onclick = openReviewConflict;
   const statusObserver = new MutationObserver(() => {
     const message = saveStatus.textContent;
     scanStatus.textContent = /Could not/.test(message) ? 'Save failed · ' : /queued/i.test(message) ? 'Queued · ' : /saved/i.test(message) ? 'Saved · ' : /download/i.test(message) ? 'Download requested · ' : '';
@@ -237,7 +241,7 @@
     });
   }
   function inspect(node) { selected = node; const el = resolve(node.target); el?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'}); root.querySelectorAll('.node,.icon').forEach(b => b.classList.toggle('selected', b._node === node)); root.querySelector('.element-detail')?.remove(); const detail=document.createElement('div');detail.className='element-detail';detail.innerHTML=`<strong>Selected element</strong><p>${escape(node.text || node.target.join(' → '))}</p><code>${escape(node.html)}</code>`;$('.results').prepend(detail);position(); }
-  let keyboardController = null, keyboardError = '', keyboardToken, spacingController = null, checksError = '';
+  let keyboardController = null, keyboardError = '', keyboardToken, spacingController = null, checksError = '', discoveryRunning = false;
   let keyboardPathVisible = true, keyboardPathDirection = 'forward';
   function drawKeyboardPath(overlay) {
     const run = exportReport?.keyboardTest;
@@ -284,7 +288,7 @@
     return response;
   }
   async function runKeyboard(steps) {
-    if (keyboardController || spacingController || !exportReport) return;
+    if (keyboardController || spacingController || discoveryRunning || !exportReport) return;
     const snapshot = exportReport, filename = exportFilename;
     keyboardError = '';
     let token, stop, ready;
@@ -434,7 +438,7 @@
     const limitations = document.createElement('p'); limitations.textContent = run.limitations.join(' '); results.append(limitations);
   }
   async function runSpacing() {
-    if (!exportReport || spacingController || keyboardController) return;
+    if (!exportReport || spacingController || keyboardController || discoveryRunning) return;
     if (globalThis.__accessLensScanLock) { checksError = 'Another scan is running. Wait for it to finish, then retry.'; render(); return; }
     const snapshot = exportReport;
     spacingController = new AbortController(); checksError = '';
@@ -452,12 +456,44 @@
       }
     }
   }
+  async function runControlDiscovery() {
+    if (!exportReport || discoveryRunning || keyboardController || spacingController) return;
+    if (globalThis.__accessLensScanLock) { checksError = 'Another scan is running. Wait for it to finish.'; render(); return; }
+    const snapshot = exportReport, filename = exportFilename;
+    discoveryRunning = true; checksError = ''; globalThis.__accessLensScanLock = true;
+    $('#scan').disabled = true; $('#export').disabled = true; viewSelect.disabled = true; stateSlot.disabled = true; render();
+    try {
+      const response = await accessLensFeatures.sendRuntime({ type: 'access-lens-control-discovery', action: 'run', filename, report: snapshot });
+      if (response?.error || !response?.check) { checksError = response?.error || 'Discovery is unavailable. Reload the installed extension and retry.'; return; }
+      const check = accessLensListenerDiscovery(response.check);
+      if (disposed || snapshot !== exportReport || filename !== exportFilename || check.scanId !== snapshot.scanId) return;
+      snapshot.supplementalChecks.checks = snapshot.supplementalChecks.checks.filter(item => item.id !== check.id).concat(check);
+      await refreshSitemap(true); await saveReport(true, true);
+    } catch { checksError = 'Discovery was interrupted or could not be preserved. Refresh this page and check local evidence history.'; }
+    finally {
+      discoveryRunning = false; globalThis.__accessLensScanLock = false;
+      if (!disposed) {
+        $('#scan').disabled = false; $('#export').disabled = false; viewSelect.disabled = false; stateSlot.disabled = false;
+        render(); root.querySelector('#runControlDiscovery')?.focus({ preventScroll: true });
+      }
+    }
+  }
+  function cancelControlDiscovery() {
+    if (discoveryRunning) accessLensFeatures.sendRuntime({ type: 'access-lens-control-discovery', action: 'cancel' }).catch(() => {});
+  }
   function renderAdditional(results) {
     const help = document.createElement('details'); help.className = 'view-help';
     const helpTitle = document.createElement('summary'); helpTitle.textContent = 'About these automated checks'; help.append(helpTitle); results.append(help);
     const note = document.createElement('p'); note.textContent = 'Additional automated evidence for human review. Candidates are not confirmed WCAG failures; no detected indicators is not a pass. Findings cover the current viewport and page state.'; help.append(note);
     if (!globalThis.accessLensChecks) { const unavailable = document.createElement('p'); unavailable.textContent = 'Reload the latest extension and refresh this page to enable these checks.'; results.append(unavailable); return; }
     const spacing = document.createElement('button'); spacing.id = 'runTextSpacing'; spacing.textContent = 'Run text-spacing stress test'; spacing.onclick = runSpacing; results.append(spacing);
+    spacing.disabled = discoveryRunning;
+    const discover = document.createElement('button'); discover.id = 'runControlDiscovery'; discover.textContent = 'Discover additional controls'; discover.disabled = discoveryRunning; discover.onclick = runControlDiscovery; results.append(discover);
+    if (discoveryRunning) {
+      const cancel = document.createElement('button'); cancel.id = 'cancelControlDiscovery'; cancel.textContent = 'Cancel control discovery'; cancel.onclick = cancelControlDiscovery; results.append(cancel);
+      const running = document.createElement('p'); running.setAttribute('role', 'status'); running.textContent = 'Inspecting registered interaction listeners without activating controls…'; results.append(running);
+    }
+    const discoveryHelp = document.createElement('p'); discoveryHelp.textContent = 'Optional: find additional controls without activating them. The browser may show a debugging banner; close DevTools and stop keyboard testing first. Up to 500 rendered elements and 100 candidates are inspected. Delegated actions, frames, closed roots and hidden states still need review. Normal scans remain passive.'; results.append(discoveryHelp);
     const description = document.createElement('p'); description.textContent = 'Temporarily applies WCAG text-spacing values, measures new/worse clipping, and restores the original styles. The page may briefly reflow. Related manual assessments need revalidation after new evidence.'; help.append(description);
     if (checksError) { const error = document.createElement('p'); error.setAttribute('role', 'alert'); error.textContent = checksError; results.append(error); }
     const snapshot = exportReport.supplementalChecks;
@@ -469,6 +505,9 @@
       const card = document.createElement('details'); card.className = 'rule supplemental'; card.dataset.check = check.id;
       const heading = document.createElement('summary'); heading.textContent = `${check.name}: ${check.observations.length}${check.truncated ? '+' : ''} review candidate(s)`; card.append(heading);
       const scope = document.createElement('p'); scope.textContent = `${check.status}. Related criteria: ${check.criteria.join(', ')}. Human review required.`; card.append(scope);
+      if (check.id === 'listener-interaction') {
+        const detail = document.createElement('p'); detail.textContent = `Finished ${check.finishedAt}. Inspected ${check.inspectedElements} element(s). ${check.delegatedListeners ? 'Document/window listeners leave delegated controls unresolved. ' : ''}${check.framesPresent ? 'Frames excluded. ' : ''}${check.status === 'interrupted' ? `Interrupted (${check.reason.replaceAll('-', ' ')}); only recorded candidates were inspected. ` : ''}Complete element enumeration is not established. No input was sent.`; card.append(detail);
+      }
       if (check.id === 'text-spacing') {
         const timing = document.createElement('p'); timing.textContent = `Tested ${check.finishedAt}. ${check.overrideProblems.length} element(s) did not match all requested spacing values. Styles restored. ${check.limitations.join(' ')}`; card.append(timing);
       }
@@ -483,7 +522,7 @@
     if (snapshot) { const limitations = document.createElement('p'); limitations.textContent = snapshot.limitations.join(' '); help.append(limitations); }
   }
   async function continueContrastScan() {
-    if ($('#scan').disabled || contrastSampling || keyboardController || spacingController) return;
+    if ($('#scan').disabled || contrastSampling || keyboardController || spacingController || discoveryRunning) return;
     const controls = [$('#scan'),$('#export'),viewSelect,stateSlot], disabled = controls.map(control => control.disabled);
     controls.forEach(control => { control.disabled = true; });
     try {
@@ -503,7 +542,7 @@
   }
   let contrastSampling = false;
   async function captureContrastElement(node) {
-    if (contrastSampling || $('#scan').disabled || keyboardController || spacingController) throw new Error('Wait for the current scan or test to finish.');
+    if (contrastSampling || $('#scan').disabled || keyboardController || spacingController || discoveryRunning) throw new Error('Wait for the current scan or test to finish.');
     if (!globalThis.chrome?.runtime?.id) throw new Error('Open the installed extension to capture the page.');
     const el = resolve(node.target);
     if (!el?.isConnected || document.visibilityState !== 'visible' || visualViewport && visualViewport.scale !== 1) throw new Error('Keep the element visible without pinch zoom.');
@@ -842,7 +881,7 @@
           const current = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays).criteria.find(c => c.id === id);
           evidence.textContent = `${current.status} · ${current.method === 'automated-and-manual' ? 'Automated evidence + human review required' : 'Human review required; no mapped automated result'}. ${Object.entries(current.rules).map(([bucket,ids]) => `${bucket}: ${ids.join(', ') || 'none'}`).join(' · ')}${current.supplemental.length ? '. Additional evidence: ' + current.supplemental.map(check => `${check.check}: ${check.candidates} candidate(s)`).join(', ') : ''}`;
           const elements = current.elementCoverage;
-          evidence.textContent += ` Element checks: ${elements.ruleElementChecks.violations} failing, ${elements.ruleElementChecks.incomplete} incomplete, ${elements.ruleElementChecks.passes} passing; ${elements.uniqueLocatedTargets} unique located target(s). Complete relevant-element enumeration is not established.${elements.unlocatedRuleElementChecks || elements.unavailableNodeLists ? ' Some checks lack locators or node lists.' : ''}${elements.candidateEnumerationLimited ? ' Candidate enumeration or evaluation was limited; some elements may remain untested.' : ''}`;
+          evidence.textContent += ` Element checks: ${elements.ruleElementChecks.violations} failing, ${elements.ruleElementChecks.incomplete} incomplete, ${elements.ruleElementChecks.passes} passing; ${elements.uniqueLocatedTargets} distinct rule target(s), ${elements.uniqueCandidateTargets} distinct review-candidate target(s), ${elements.uniqueObservedTargets} observed target(s) total. Complete relevant-element enumeration is not established.${elements.unlocatedRuleElementChecks || elements.unlocatedCandidateChecks || elements.unavailableNodeLists ? ' Some checks lack locators or node lists.' : ''}${elements.candidateEnumerationLimited ? ' Candidate enumeration or evaluation was limited; some elements may remain untested.' : ''}`;
           if (current.status === 'scope-limited') evidence.textContent += ' Review Full pages and states after the latest evidence before this criterion can be complete.';
           const elementDecisions = current.manual.elementReviews || [];
           if (elementDecisions.length) {
@@ -1026,7 +1065,7 @@
           results.append(details);
         }
         if (criterion?.applicabilitySuggestion && !['pass','not-applicable'].includes(criterion.status)) {
-          const hint = document.createElement('p'); hint.textContent = 'Applicability suggestion only: no native audio/video was observed in the sampled scope. Review script-generated media, animations, hidden/future states, closed roots and complete processes before deciding. This does not establish Not Applicable.';
+          const hint = document.createElement('p'); hint.textContent = accessLensWorkflow.applicabilitySources[criterion.applicabilitySuggestion.id].instruction;
           const confirm = document.createElement('button'); confirm.type = 'button'; confirm.dataset.confirmApplicability = id;
           confirm.style.cssText = 'display:block;max-width:100%;white-space:normal;padding:6px 8px;margin-bottom:12px';
           confirm.textContent = 'I reviewed this criterion and confirm Not Applicable';
@@ -1034,7 +1073,7 @@
             const current = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays).criteria.find(item => item.id === id);
             if (!current?.applicabilitySuggestion) return;
             confirm.disabled = true; select.value = 'not-applicable';
-            await recordCheck({ suggestionId: 'native-media-absence', reasonCode: 'auditor-confirmed-not-applicable', scanId: exportReport.scanId });
+            await recordCheck({ suggestionId: current.applicabilitySuggestion.id, reasonCode: 'auditor-confirmed-not-applicable', scanId: exportReport.scanId });
             if (!disposed && !scanController) {
               render();
               (root.querySelector(`[data-check="${id}"]`) || findingFilter).focus();
@@ -1262,6 +1301,90 @@
   }
   $('#scan').onclick=scan;
   $('#markers').onchange=position;
+  function setReviewConflict(response, snapshot, filename) {
+    if (snapshot !== exportReport || filename !== exportFilename) return;
+    reviewConflict = null; resolveReviewButton.hidden = true;
+    if (!['REVIEW_CONFLICT','REVIEW_CONFLICT_CHANGED'].includes(response?.code) || !response.conflict) return;
+    try {
+      const conflict = accessLensReviewConflict(response.conflict);
+      if (conflict.scanId !== snapshot.scanId || !accessLensConflictSubject(snapshot, conflict)) return;
+      reviewConflict = { conflict, filename, address: location.href }; resolveReviewButton.hidden = false;
+    } catch { /* Unsupported conflicts remain visible save errors. */ }
+  }
+  async function saveMetadata(snapshot) {
+    return { ...manualAttempt, ...(await accessLensFeatures.scanMetadata(snapshot, scanPolicy.staleDays)), state: snapshot.pageState.key,
+      violations: snapshot.results.violations.reduce((sum, rule) => sum + rule.nodes.length, 0),
+      review: snapshot.results.incomplete.reduce((sum, rule) => sum + rule.nodes.length, 0),
+      manualFailures: Object.values(snapshot.manualChecks || {}).filter(check => check.status === 'fail' || check.elementReviews?.some(review => review.scanId === snapshot.scanId && review.status === 'fail')).length + (snapshot.keyboardTest?.assessment?.status === 'fail' ? 1 : 0) };
+  }
+  function openReviewConflict() {
+    if (!reviewConflict || resolvingReview || scanController || keyboardController || spacingController || discoveryRunning) return;
+    const context = structuredClone(reviewConflict), snapshot = exportReport;
+    const conflict = context.conflict, dialog = document.createElement('dialog'); dialog.id = 'reviewConflictDialog'; dialog.setAttribute('aria-label', 'Confirm a new review decision');
+    dialog.style.cssText = 'pointer-events:auto;max-width:520px;max-height:85vh;overflow:auto;border:2px solid #52657d;border-radius:8px;padding:20px;color:#172b46;background:white;font:14px/1.5 system-ui';
+    const heading = document.createElement('h2'); heading.textContent = 'Confirm a new review decision'; dialog.append(heading);
+    const subject = document.createElement('p');
+    subject.textContent = conflict.kind === 'criterion' ? `Manual check ${conflict.checkId}` : conflict.kind === 'element' ? `Element review for ${conflict.checkId}: ${conflict.target.join(' → ')}` : conflict.kind === 'finding-verification' ? `Finding confirmation ${conflict.findingId}` : `Keyboard assessment ${conflict.runId}`;
+    dialog.append(subject);
+    const explanation = document.createElement('p'); explanation.textContent = `${conflict.cause === 'source-changed' ? 'A saved decision changed; review the updated records. ' : ''}Both shown decisions remain in history. Choose a status and explicitly confirm a new decision using the auditor currently configured in Settings (or unknown attribution). This does not authenticate identity or approve other checks.`; dialog.append(explanation);
+    for (const [label, record] of [['This submission', conflict.incoming], ['Existing submission', conflict.previous]]) {
+      const row = document.createElement('p'); row.textContent = `${label}: ${record.status} · ${record.checkedAt} · ${record.attribution ? `${record.attribution.firstName} ${record.attribution.lastName} (self-declared)` : 'Unknown auditor'}`; dialog.append(row);
+    }
+    const label = document.createElement('label'); label.textContent = 'New decision ';
+    const choice = document.createElement('select'); choice.id = 'conflictDecision';
+    const options = conflict.kind === 'finding-verification' ? [['verified-fixed','Verified fixed'],['withdrawn','Withdraw confirmation']] : conflict.kind === 'keyboard-assessment' ? [['not-reviewed','Not reviewed'],['pass','Pass'],['fail','Fail']] : [['not-tested','Not tested'],['pass','Pass'],['fail','Fail'],...(!conflict.checkId.startsWith('scope-') ? [['not-applicable','Not Applicable']] : [])];
+    for (const [value, text] of [['','Choose a new decision'], ...options]) { const option = document.createElement('option'); option.value = value; option.textContent = text; choice.append(option); }
+    label.append(choice); dialog.append(label);
+    const naLabel = document.createElement('label'); naLabel.style.marginBlock = '12px'; naLabel.hidden = true;
+    const na = document.createElement('input'); na.type = 'checkbox'; na.id = 'conflictNotApplicable';
+    naLabel.append(na, document.createTextNode(conflict.kind === 'element' ? ' I confirm Not Applicable for this element and criterion only.' : ' I have confirmed this check is Not Applicable in the evaluated scope.')); dialog.append(naLabel);
+    const message = document.createElement('p'); message.id = 'conflictResolutionStatus'; message.setAttribute('role', 'alert'); dialog.append(message);
+    const confirm = document.createElement('button'); confirm.id = 'confirmReviewResolution'; confirm.textContent = 'Confirm new decision'; confirm.disabled = true;
+    const cancel = document.createElement('button'); cancel.textContent = 'Cancel'; cancel.id = 'cancelReviewResolution'; dialog.append(confirm, cancel);
+    const update = () => { naLabel.hidden = choice.value !== 'not-applicable'; confirm.disabled = !choice.value || choice.value === 'not-applicable' && !na.checked; };
+    choice.onchange = () => { na.checked = false; update(); }; na.onchange = update;
+    const dismiss = () => { dialog.close(); dialog.remove(); if (!disposed) resolveReviewButton.focus({ preventScroll: true }); };
+    cancel.onclick = dismiss; dialog.addEventListener('cancel', event => { event.preventDefault(); if (!resolvingReview) dismiss(); });
+    confirm.onclick = async () => {
+      if (resolvingReview || globalThis.__accessLensScanLock) { message.textContent = 'Wait for the current scan or test to finish.'; return; }
+      if (snapshot !== exportReport || context.filename !== exportFilename || context.address !== location.href) { message.textContent = 'The page or scan changed. Cancel and save again to load the current conflict.'; return; }
+      resolvingReview = true; globalThis.__accessLensScanLock = true;
+      const controls = [$('#scan'), $('#export'), viewSelect, stateSlot], disabled = controls.map(control => control.disabled);
+      controls.forEach(control => { control.disabled = true; }); [choice, na, confirm, cancel].forEach(control => { control.disabled = true; });
+      message.textContent = 'Recording a new confirmation…';
+      try {
+        const response = await accessLensFeatures.sendRuntime({ type: 'access-lens-review-resolve', report: snapshot, filename: context.filename, conflict,
+          status: choice.value, notApplicableConfirmed: na.checked, metadata: await saveMetadata(snapshot) });
+        if (disposed || snapshot !== exportReport || context.filename !== exportFilename) return;
+        if (!response?.confirmedReport) { setReviewConflict(response, snapshot, context.filename); message.textContent = response?.error || 'The new confirmation was not recorded. Check Settings and retry.'; return; }
+        const confirmed = response.confirmedReport;
+        if (confirmed.scanId !== snapshot.scanId || confirmed.scannedAt !== snapshot.scannedAt) throw new Error();
+        for (const [id, record] of Object.entries(confirmed.manualChecks || {})) activeSession.checklist[id] = accessLensWorkflow.mergeReview(activeSession.checklist[id], record);
+        snapshot.manualChecks = activeSession.checklist;
+        if (confirmed.findingVerifications) {
+          activeSession.findingVerifications = accessLensWorkflow.mergeVerifications(activeSession.findingVerifications, confirmed.findingVerifications);
+          snapshot.findingVerifications = activeSession.findingVerifications;
+        }
+        if (confirmed.keyboardTest) snapshot.keyboardTest = confirmed.keyboardTest;
+        if (response.review?.checklist) for (const [id, record] of Object.entries(response.review.checklist)) activeSession.checklist[id] = accessLensWorkflow.mergeReview(activeSession.checklist[id], record);
+        if (response.review?.findingVerifications) snapshot.findingVerifications = activeSession.findingVerifications = accessLensWorkflow.mergeVerifications(snapshot.findingVerifications, response.review.findingVerifications);
+        if (response.review?.keyboardTest) snapshot.keyboardTest = response.review.keyboardTest;
+        snapshot.wcagCoverage = accessLensWorkflow.coverage(snapshot, scanPolicy.staleDays);
+        setReviewConflict(response, snapshot, context.filename);
+        saveStatus.textContent = `New confirmation preserved with its own attribution and timestamp. ${response.error || (response.saved ? 'JSON saved.' : 'Evidence retained locally.')}`;
+        retry.hidden = !response.error;
+        dismiss(); render(); updateSummary();
+        await remember(); await refreshSitemap(true);
+      } catch { if (!disposed) message.textContent = 'Could not complete confirmation. Check local evidence history and retry saving.'; }
+      finally {
+        resolvingReview = false; globalThis.__accessLensScanLock = false;
+        if (!disposed) controls.forEach((control, index) => { control.disabled = disabled[index]; });
+        [choice, na, cancel].forEach(control => { control.disabled = false; }); update();
+        if (!disposed && !dialog.isConnected) (resolveReviewButton.hidden ? $('#export') : resolveReviewButton).focus({ preventScroll: true });
+      }
+    };
+    root.append(dialog); dialog.showModal(); choice.focus();
+  }
   async function saveReport(automatic = false, decisionsChanged = false) {
     if (!exportReport) return;
     exportReport.wcagCoverage = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays);
@@ -1270,17 +1393,14 @@
     retry.hidden = true;
     try {
       if (extensionContext && !globalThis.chrome?.runtime?.id) throw new Error('EXTENSION_CONTEXT_UNAVAILABLE');
-      const metadata = { ...manualAttempt, ...(await accessLensFeatures.scanMetadata(snapshot, scanPolicy.staleDays)),
-        state: snapshot.pageState.key,
-        violations: snapshot.results.violations.reduce((sum, rule) => sum + rule.nodes.length, 0),
-        review: snapshot.results.incomplete.reduce((sum, rule) => sum + rule.nodes.length, 0),
-        manualFailures: Object.values(snapshot.manualChecks || {}).filter(check => check.status === 'fail' || check.elementReviews?.some(review => review.scanId === snapshot.scanId && review.status === 'fail')).length + (snapshot.keyboardTest?.assessment?.status === 'fail' ? 1 : 0) };
+      const metadata = await saveMetadata(snapshot);
       // Direct script injection is used by the browser tests; installed extensions use the worker.
       const response = globalThis.chrome?.runtime?.id
         ? await accessLensFeatures.sendRuntime({ type: 'access-lens-save', report: snapshot, filename, automatic, decisionsChanged, metadata })
         : automatic ? { skipped: true } : { download: true };
       if (disposed) return;
       if (!response) throw new Error();
+      setReviewConflict(response, snapshot, filename);
       if (response.review && snapshot === exportReport && filename === exportFilename) {
         for (const [id, check] of Object.entries(response.review.checklist || {})) activeSession.checklist[id] = accessLensWorkflow.mergeReview(activeSession.checklist[id], check);
         snapshot.manualChecks = activeSession.checklist;
@@ -1326,10 +1446,11 @@
     }
   }
   $('#export').onclick=()=>saveReport();
-  function close() { scanController?.abort(); spacingController?.abort(); keyboardController?.abort(); if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {}); disposed=true; statusObserver.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll',position,true); window.removeEventListener('resize',position); window.removeEventListener('pagehide',onPageHide); host.remove(); delete globalThis.__accessLens; }
+  function close() { cancelControlDiscovery(); scanController?.abort(); spacingController?.abort(); keyboardController?.abort(); if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {}); disposed=true; statusObserver.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll',position,true); window.removeEventListener('resize',position); window.removeEventListener('pagehide',onPageHide); host.remove(); delete globalThis.__accessLens; }
   $('[aria-label="Close analyzer"]').onclick=close; globalThis.__accessLens=() => { if (scanController) cancelScan(); else close(); };
   window.addEventListener('scroll',position,true); window.addEventListener('resize',position);
   const onPageHide = async () => {
+    cancelControlDiscovery();
     scanController?.abort();
     spacingController?.abort();
     keyboardController?.abort();

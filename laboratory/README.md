@@ -21,9 +21,9 @@ The dashboard labels unrun scenarios as expectations, recomputes comparisons aga
 
 ## Current scope
 
-- 59 isolated scenarios, including image buttons, graphical controls, keyboard focus, timing, a two-page process and local multimedia; fixture version 12.
-- 31 automated expectation comparisons, including review candidates and rule-level non-applicability; twenty-eight dedicated human evaluations remain outstanding. Nine additional automated review-candidate cases also have blank human review entries; matching their scanner expectations does not complete that review.
-- All 55 criteria have explicit dispositions. Twenty-three currently have partial/manual fixture links; 32 still need dedicated cases. Existing scanner regression tests provide additional behavior coverage but are not silently counted as complete laboratory coverage.
+- 72 isolated scenarios, including image buttons, graphical controls, keyboard focus, timing, a two-page process and local multimedia; fixture version 15.
+- 31 automated expectation comparisons, including review candidates and rule-level non-applicability; forty-one dedicated human evaluations remain outstanding. Nine additional automated review-candidate cases also have blank human review entries; matching their scanner expectations does not complete that review.
+- All 55 criteria have explicit dispositions. Twenty-seven currently have partial/manual fixture links; 28 still need dedicated cases. Existing scanner regression tests provide additional behavior coverage but are not silently counted as complete laboratory coverage.
 - Passing a rule's element check does not pass a complete WCAG criterion. Inapplicable rule output does not establish page-wide non-applicability.
 - The gradient scenario deliberately uses the no-capture profile and expects an incomplete measurement; screenshot-enabled contrast remains covered by the existing separate contrast tests.
 - The unannounced dynamic status fixture is a known failing example. The automated test confirms the criterion stays incomplete; it never claims that a screen-reader review ran.
@@ -97,3 +97,19 @@ The default browser-only suite checks the status-region DOM and retained trigger
 Fixture version 11 adds default-page-language and user input-purpose examples. A valid language token does not establish that it matches the content; a field for someone else’s email is not automatically a current-user input-purpose failure. These contextual cases remain manual. Normative context and interpretation: [W3C Language of Page](https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html) and [W3C Identify Input Purpose](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html). New blank manual template entries are not completed reviews.
 
 Fixture version 12 uses Spanish alongside English for language-of-parts cases: marked, missing, explicitly wrong, syntactically invalid and proper-name exception examples. Pronunciation checks remain unperformed human reviews; validate markup independently of speech. The page-language mismatch example now declares Spanish consistently with this choice. [W3C Language of Parts](https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html) documents the relevant exceptions and speech-evaluation limitations.
+
+### Dragging alternatives
+
+Three manual scenarios compare drag-only movement, an equivalent Move button, and a keyboard-only alternative. Browser checks exercise actual drag/drop, button and keyboard movement, reset and reload. Keyboard access alone does not establish the required single-pointer alternative. These desktop observations do not verify physical touch behavior or complete the manual assessment. See [W3C dragging guidance](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).
+
+### Desktop gesture and motion simulations
+
+The user selected desktop simulations first on November 22. Path-based navigation and two-pointer zoom each have examples with and without an equivalent button. Tests use mouse movement for the horizontal path and synthetic touch PointerEvents for spreading; cancellation and reset are checked. See [W3C pointer-gesture guidance](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html).
+
+Three motion cases isolate missing equivalent UI, missing disable setting, and both controls present. A separate instrumentation panel starts synthetic orientation input; it is outside the evaluated example and does not count as its alternative UI. Real sensor events are ignored and no sensor permission is requested. Tests check repeated-event suppression, disable/re-enable, independent button operation and reset/reload. See [W3C motion-actuation guidance](https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html).
+
+Browser event simulation does not verify physical touch, sensor APIs, permission prompts or device/browser compatibility. All 50 human-review entries remain unperformed. Physical-device follow-ups are tracked separately in WORK-FOLLOW-UPS.md.
+
+### Pointer cancellation
+
+Three manual examples distinguish a committed down-event action, native click/release activation, and a temporary press preview reversed on release. Browser tests inspect state while the button is still held, release outside to abort, cancellation, keyboard activation and preview blur cleanup. Reset is outside the evaluated example; it is not an application undo. See [W3C pointer-cancellation guidance](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html). Physical touch and criterion-wide review remain unperformed.

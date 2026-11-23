@@ -283,3 +283,9 @@ In Changes, a located violation that is no longer detected can be marked Verifie
 Settings can export or archive a self-contained compact evidence bundle. Repeated technical data is stored once inside the file, with original review states and events preserved. Verified folder archival releases only the included local staging copies after reading the bundle back and checking its integrity. Normal scan exports and existing individual archives remain supported. See [compact evidence format](COMPACT-EVIDENCE-CONTRACT.md).
 
 Needs Attention hides fresh, explicitly confirmed Not Applicable element rows in Manual review. Show All restores them. Stale decisions, earlier-scan decisions and matching automated failures remain visible; exports retain the complete evidence.
+
+### Optional deeper control discovery
+
+After scanning, choose **Additional checks → Discover additional controls** to inspect registered interaction listeners without activating controls. This is separate from normal/browsing scans and does not require enabling keyboard traversal. The browser may display its debugging banner; close DevTools and stop keyboard testing before starting. **Cancel control discovery** preserves an interrupted result and the completed scan.
+
+Discovery is bounded to 500 rendered elements, 100 candidates and a 15-second inspection window. Open shadow roots are included; document/window delegation, frames, closed roots and hidden states remain unresolved. Candidates require human review. New evidence can require criterion/element revalidation and full-page scope review. The worker preserves immutable evidence even if the inspector closes; automatic cleanup remains disabled. See [discovery behavior and limitations](CONTROL-DISCOVERY-PROPOSAL.md).

@@ -1,6 +1,6 @@
 # Access Lens — Resume Notes
 
-**Last updated:** November 21, 2026 (America/Chicago). The original pause was November 19; the user has resumed development.
+**Last updated:** November 22, 2026 (America/Chicago). The original pause was November 19; the user has resumed development.
 **Workspace:** `C:\Development\wcag-analyzer`
 
 **November 20 update:** Local NVDA integration passed three real-NVDA tests in two consecutive complete runs. The user then selected eSpeak rate 30; that slower rate has not yet been tested. See `NVDA-SETUP.md`. The user subsequently resumed the main plan, and cooperative Cancel scan is implemented. Browser verification is recorded in the main development log.
@@ -69,7 +69,7 @@ The user resumed this work on November 20. `npm run test:nvda` now passes real h
 
 ## Workspace and tracking
 
-The earlier laboratory, auditor, filtering and performance work was committed before the November 20 NVDA task (the workspace was clean at its start). The newer NVDA, cancellation, inventory and applicability changes remain uncommitted. Do not reset, clean or overwrite them. The extension build is under ignored `dist/access-lens`; browser tests do not prove native permission prompts, independent filesystem writers or application integration.
+The workspace was clean at the start of the November 22 continuation, confirming the prior work was committed by the user. Changes made during the November 22 continuation remain uncommitted. Do not reset, clean or overwrite user work. The extension build is under ignored `dist/access-lens`; browser tests do not prove native permission prompts, independent filesystem writers or application integration.
 
 Primary tracker: `DEVELOPMENT-PLAN.md`. Evidence details: `EVIDENCE-CONTRACT.md`. Workplace dependencies: `WORK-FOLLOW-UPS.md`. Laboratory guide: `laboratory/README.md`.
 
@@ -98,3 +98,43 @@ Added six language/input-purpose fixtures and two contextual boundary tests. Upd
 ## Spanish language-of-parts continuation
 
 Added five fixture-version-12 cases: es-marked Spanish passage, missing change, wrong en value, invalid token, and contextual proper-name exception. Default page mismatch now uses es. NVDA protocol covers English/Spanish reading with actual settings/observations and independent markup inspection; no speech results were invented. Updated manifest, reciprocal coverage and blank template: 59 scenarios, 31 automated comparisons, 28 dedicated manual cases, 37 unperformed human records, 23 linked criteria, 32 criteria without fixtures. All 75 laboratory tests and the extension build passed. No question is pending and no work-side details are needed.
+
+## November 22 input-purpose applicability continuation
+
+The workspace was clean before this continuation. Added an explicit-confirmation-only input-absence hint for 1.3.5 with conservative native/declared/editable field and opaque-scope guards. Generalized trusted hint instructions and source-specific provenance validation, including criterion pairing in normalization and restored choices. New hints never set Not Applicable automatically or clear failures. Tests cover open-shadow fields, sampling limits, unknown sources, confirmation, compact/event preservation and rescanning with a newly added field. Eleven focused checks and thirty-eight applicability/compact/history tests passed; build passed. All 276 browser tests passed before the final source-scan freshness adjustment. Twenty-five focused freshness/coverage/report/filter checks and twenty-six final applicability/report/compact checks passed afterward; build passed. Source-bound confirmations from older scans require revalidation regardless of timestamp, and saved reports preserve the source identity when recalculating status. Malformed optional hint objects/scopes are ignored. No user question is pending; the extension remains independent of all work-side details.
+
+## November 22 observed element coverage continuation
+
+Added uniqueCandidateTargets, uniqueObservedTargets and unlocatedCandidateChecks while retaining uniqueLocatedTargets as the existing rule-only count. The Manual view distinguishes rule and candidate targets and their deduplicated observed union. Saved projections retain validated structural locators only, mark unsupported ones unavailable and flag list clipping. Saved JSON/readable reports expose derived coverage; original snapshots/archives and criterion status rules are unchanged. All 280 browser tests and the extension build passed. Complete relevant-element enumeration remains explicitly unresolved. No user question is pending; continue extension-only work.
+
+## November 22 dragging laboratory continuation
+
+Added fixture-version-13 drag-only, equivalent Move-button, and keyboard-only alternatives for 2.5.7. Actual browser drag/drop, button and keyboard movement, reset and reload passed focused checks; the positive example was visually inspected. The laboratory now has 62 cases: 31 automated comparisons, 31 dedicated manual cases, nine additional review-candidate cases, and 40 unperformed manual records. Twenty-four criteria have fixture links; 31 still need dedicated examples. Keyboard movement alone does not establish a single-pointer alternative. Physical touch and human evaluation remain unperformed. Before implementing touch-gesture and motion cases, the pending user choice is desktop simulations first versus including physical-device testing now.
+
+Final verification for this continuation: all **284 browser tests passed**, including **79 laboratory tests**. The extension build and whitespace checks passed. No NVDA or physical-device tests ran. The touch/motion environment question remains pending.
+
+## November 22 desktop simulation continuation
+
+The user selected desktop simulations first, resolving the touch/motion environment question. Added four 2.5.1 gesture fixtures and three 2.5.4 motion fixtures: path/multipoint alternatives, equivalent motion control and disabling responses. Synthetic events do not establish real device compatibility; motion ignores trusted sensor events and requests no sensor permission. Instrumentation is explicitly outside the evaluated example. Fixture version 14 has 69 cases, 31 automated comparisons, 38 dedicated manual cases, nine additional review candidates, 47 unperformed human records and 26 linked criteria (29 without fixtures). Five focused tests passed; positive examples were visually inspected. Physical testing is deferred in WORK-FOLLOW-UPS.md. Complete laboratory verification is in progress; no question is pending.
+
+## November 22 pointer cancellation continuation
+
+Version 14 passed all 89 laboratory tests and the extension build. Continued with three 2.5.2 cancellation cases; six focused tests passed. Version 15 has 72 cases, 31 automated comparisons, 41 dedicated manual cases, nine additional review candidates, 50 unperformed human records, 27 linked criteria and 28 without fixtures. Press-state, outside release, preview reversal/cancel/blur, native keyboard activation and reload are verified by browser tests; no physical touch or human review ran. Final expanded laboratory verification pending.
+
+Final verification: all **93 version-15 laboratory tests passed**; build and whitespace checks passed. Earlier full browser suite passed 284 tests before these laboratory-only additions; it was not rerun as a full suite afterward. No NVDA or physical-device tests ran. The generated laboratory-run.json contains 72 cases (31 matched comparisons and 41 manual-outstanding cases). Human records remain unperformed.
+
+Next decision: CONTROL-DISCOVERY-PROPOSAL.md describes an optional user-started debugger-based listener inspection action versus retaining passive discovery. A local synthetic Chrome CDP check found direct click listeners, but document delegation did not identify its intended target. No handlers were called and no source metadata persisted. Proposed output is structural targets and constrained interaction hints only. User choice is pending; the extension feature and schema are unchanged. Normal scans would remain passive under either option.
+
+## November 22 optional discovery continuation
+
+The user approved the optional deeper-discovery action. Implemented control-discovery-background.js and Additional checks start/cancel controls. Worker preserves initial/result variants, strips protocol data to structural targets and four boolean listener hints, validates source scan/fields and records compact history events. Limits: 500 rendered elements, 5,000 visited, 100 candidates, 15-second inspection window. No handlers/input are invoked. Normal scans stay passive; delegation/frames/closed roots/hidden states remain unresolved. Keyboard cleanup now reserves ownership through detach and failed attachment does not detach another owner. Seventeen focused tests passed before final event-ledger assertions were added; full browser verification in progress. No product question remains pending.
+
+Final optional-discovery verification: the complete browser suite passed **309 tests**. After final ledger, early-navigation and cleanup refinements, **52 targeted discovery/history/compact/keyboard tests passed** independently. The expanded suite now contains 310 tests; no 310-test full run is claimed. A first overlapping follow-up lost the server when the main suite finished; its independent rerun passed. Build and whitespace checks passed. No NVDA or physical-device checks ran. Native Chrome/Edge debugging-banner behavior remains in WORK-FOLLOW-UPS.md. No question is pending.
+
+## November 22 same-scan concurrency continuation
+
+Fixed loss of independent same-scan decisions/optional evidence when the queue coalesced overlapping submissions or an older panel saved over a newer optional result. The helper preserves actor snapshots, criterion/element decisions, finding confirmations and later keyboard/text-spacing/listener results. It is restricted to matching scan UUID/page/state/original timestamp and respects configured staleness; separate scans are not combined. Original reports are staged before merge. Equal-time contradictory statuses now fail visibly with REVIEW_CONFLICT and preserve the old queue/file plus incoming evidence.
+
+Initial 44 tests and 25 focused concurrency/discovery/verification/restoration tests passed. A new held-write regression verifies only one active writer and combined final evidence. The full 316-test browser suite is in progress. No NVDA/physical-device checks ran. Pending user choice after verification: resolve conflicts by a new explicit auditor confirmation (recommended) or by selecting an existing decision with its original actor/time. No resolution UI has been implemented.
+
+Final concurrency verification: **all 316 browser tests passed**, including six new concurrency regressions. Build and whitespace checks passed. The plan and EVIDENCE-COLLABORATION.md describe the implemented local safeguard and its limits. The conflict-resolution question has been submitted and remains pending: new explicit auditor confirmation with its own actor/time (recommended) versus selecting an existing decision with its original attribution/time. Until resolved, equal-time contradictions stop visibly; both sources remain preserved and no automatic winner is selected.

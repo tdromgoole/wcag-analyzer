@@ -372,18 +372,27 @@
       "title": "Pointer Gestures",
       "level": "A",
       "reference": "https://www.w3.org/TR/WCAG22/#pointer-gestures",
-      "disposition": "not-yet-covered",
-      "caseIds": [],
-      "reason": "No dedicated laboratory case yet; existing scanner tests may cover individual behaviors."
+      "disposition": "manual-only",
+      "caseIds": [
+        "gestures-path-only",
+        "gestures-path-buttons",
+        "gestures-multipoint-only",
+        "gestures-multipoint-buttons"
+      ],
+      "reason": "Examples cover only the stated fixture conditions, not all criterion requirements."
     },
     {
       "id": "2.5.2",
       "title": "Pointer Cancellation",
       "level": "A",
       "reference": "https://www.w3.org/TR/WCAG22/#pointer-cancellation",
-      "disposition": "not-yet-covered",
-      "caseIds": [],
-      "reason": "No dedicated laboratory case yet; existing scanner tests may cover individual behaviors."
+      "disposition": "manual-only",
+      "caseIds": [
+        "pointer-down-action",
+        "pointer-release-action",
+        "pointer-up-reversal"
+      ],
+      "reason": "Examples cover only the stated fixture conditions, not all criterion requirements."
     },
     {
       "id": "2.5.3",
@@ -399,18 +408,26 @@
       "title": "Motion Actuation",
       "level": "A",
       "reference": "https://www.w3.org/TR/WCAG22/#motion-actuation",
-      "disposition": "not-yet-covered",
-      "caseIds": [],
-      "reason": "No dedicated laboratory case yet; existing scanner tests may cover individual behaviors."
+      "disposition": "manual-only",
+      "caseIds": [
+        "motion-no-alternative",
+        "motion-no-disable",
+        "motion-controls"
+      ],
+      "reason": "Examples cover only the stated fixture conditions, not all criterion requirements."
     },
     {
       "id": "2.5.7",
       "title": "Dragging Movements",
       "level": "AA",
       "reference": "https://www.w3.org/TR/WCAG22/#dragging-movements",
-      "disposition": "not-yet-covered",
-      "caseIds": [],
-      "reason": "No dedicated laboratory case yet; existing scanner tests may cover individual behaviors."
+      "disposition": "manual-only",
+      "caseIds": [
+        "dragging-no-alternative",
+        "dragging-pointer-alternative",
+        "dragging-keyboard-only"
+      ],
+      "reason": "Examples cover only the stated fixture conditions, not all criterion requirements."
     },
     {
       "id": "2.5.8",

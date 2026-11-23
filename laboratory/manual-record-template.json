@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "reportType": "laboratory-manual-review",
-  "fixtureVersion": "12",
+  "fixtureVersion": "15",
   "environment": {
     "windowsVersion": null,
     "browserName": null,
@@ -270,6 +270,97 @@
     },
     {
       "caseId": "parts-name-exception",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "dragging-no-alternative",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "dragging-pointer-alternative",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "dragging-keyboard-only",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "gestures-path-only",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "gestures-path-buttons",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "gestures-multipoint-only",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "gestures-multipoint-buttons",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "motion-no-alternative",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "motion-no-disable",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "motion-controls",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "pointer-down-action",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "pointer-release-action",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "pointer-up-reversal",
       "status": "not-tested",
       "checkedAt": null,
       "observations": [],

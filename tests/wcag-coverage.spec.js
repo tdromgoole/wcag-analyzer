@@ -72,7 +72,7 @@ test('element coverage distinguishes repeated checks, unique targets, missing lo
     const coverage = accessLensWorkflow.coverage(report);
     return { criterion: coverage.criteria.find(item => item.id === '1.3.5'), absent: coverage.criteria.find(item => item.id === '1.2.2'), unchanged: before === JSON.stringify(report) };
   });
-  expect(result.criterion.elementCoverage).toEqual({ ruleElementChecks: { violations: 0, incomplete: 1, passes: 2, inapplicable: 0 }, uniqueLocatedTargets: 1,
+  expect(result.criterion.elementCoverage).toEqual({ ruleElementChecks: { violations: 0, incomplete: 1, passes: 2, inapplicable: 0 }, uniqueLocatedTargets: 1, uniqueCandidateTargets: 1, uniqueObservedTargets: 1, unlocatedCandidateChecks: 0,
     unlocatedRuleElementChecks: 1, unavailableNodeLists: 1, additionalCandidateChecks: 1, candidateEnumerationLimited: true,
     relevantElementEnumeration: 'not-established', completeAutomatedCoverage: false });
   expect(result.criterion.status).toBe('fail');
@@ -160,4 +160,15 @@ test('limited element evidence requires scope review after that evidence before 
   expect(result.renewedCriterionOnly.status).toBe('scope-limited');
   expect(result.unreviewed.status).toBe('needs-review');
   expect(result.failed.status).toBe('fail');
+});
+
+test('coverage separates rule targets, candidate targets and their deduplicated observed union',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const one=['input:nth-child(1)'],two=['input:nth-child(2)'],three=['input:nth-child(3)'];
+  const report={scannedAt:new Date().toISOString(),results:{passes:[{id:'synthetic',tags:['wcag1412'],nodes:[{target:one},{target:one}]}]},supplementalChecks:{recordedAt:new Date().toISOString(),checks:[{id:'candidate',criteria:['1.4.12'],observations:[{target:one},{target:two},{target:two},{target:[],locatorAvailable:false}],truncated:false}]},textSpacingTest:{criteria:['1.4.12'],finishedAt:new Date().toISOString(),status:'completed-for-scope',observations:[{target:two}],overrideProblems:[{target:three},{target:[],locatorAvailable:false}]}};
+  const before=JSON.stringify(report),coverage=accessLensWorkflow.coverage(report).criteria.find(item=>item.id==='1.4.12');
+  return {elements:coverage.elementCoverage,status:coverage.status,unchanged:before===JSON.stringify(report)};
+ });
+ expect(result.elements).toMatchObject({uniqueLocatedTargets:1,uniqueCandidateTargets:3,uniqueObservedTargets:3,unlocatedCandidateChecks:2,additionalCandidateChecks:7});
+ expect(result.elements.ruleElementChecks.passes).toBe(2);expect(result.elements.completeAutomatedCoverage).toBe(false);expect(result.status).toBe('needs-review');expect(result.unchanged).toBe(true);
 });
