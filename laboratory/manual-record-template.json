@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "reportType": "laboratory-manual-review",
-  "fixtureVersion": "15",
+  "fixtureVersion": "25",
   "environment": {
     "windowsVersion": null,
     "browserName": null,
@@ -361,6 +361,517 @@
     },
     {
       "caseId": "pointer-up-reversal",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "titles-misleading",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "titles-view-updated",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "titles-view-stale",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "bypass-missing",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "bypass-broken",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "hover-complete",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "hover-non-dismissible",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "hover-non-hoverable",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "hover-expires",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "hover-static",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sensory-shape-only",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sensory-named-controls",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sensory-no-instructions",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "orientation-landscape-only",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "orientation-both-orientations",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "context-focus-auto",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "context-focus-request",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "context-input-auto",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "context-input-apply",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "context-input-warned",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sequence-visual-only",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sequence-source-order",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sequence-independent-cards",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "color-color-only",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "color-visible-status",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "color-aria-only",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "color-decorative",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "resize-clipped",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "resize-flexible",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "text-image",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "text-live",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "text-logo",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "shortcut-global",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "shortcut-toggle",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "shortcut-focused",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "updates-unstoppable",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "updates-pausable",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "updates-static",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "headings-misleading",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "headings-descriptive",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "label-icon",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "instructions-missing",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "instructions-provided",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "deletion-immediate",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "deletion-review",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "deletion-undo",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "auth-puzzle",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "auth-alternative",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "auth-password",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sets-ways-fail",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sets-ways-pass",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sets-navigation-fail",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sets-navigation-pass",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sets-identification-fail",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sets-identification-pass",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sets-help-fail",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sets-help-pass",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "prerecorded-audio-missing",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "prerecorded-audio-alternative",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "prerecorded-video-missing",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "prerecorded-video-alternative",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "description-missing",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "description-text-alternative",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "description-text-not-description",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "description-described",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "live-captions-missing",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "live-captions-provided",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "autoplay-no-controls",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "autoplay-controls",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "autoplay-muted",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "flash-analysis-two",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "flash-analysis-four",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "flash-analysis-static",
       "status": "not-tested",
       "checkedAt": null,
       "observations": [],

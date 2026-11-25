@@ -77,3 +77,22 @@ The informational inventory now computes sibling positions, element locators and
 The same two-observation synthetic profile retained identical formatted report sizes within each before/after pair. Controlled ordinary-DOM inventories also serialized identically before and after attribute/sibling changes. These are preliminary measurements, not production guarantees.
 
 Source inspection additionally found a locator bug: direct same-tag siblings under an open shadow root previously shared a selector because sibling counting used parentElement. Counting parentNode children now gives them distinct nth-of-type paths. A regression verifies raw and sanitized locators resolve to the correct elements and that later snapshots refresh their metadata without modifying earlier evidence. This correctness change intentionally differs from the old ambiguous shadow locators; historical reports are not rewritten.
+
+
+## November 24 stage refresh
+
+Saved synthetic observations are in benchmark-results/2026-11-24-scan.json and benchmark-results/2026-11-24-contrast.json. Scan benchmark v2 times the synchronous supplemental snapshot inside export and separately reports export construction excluding that call. The wrapper is restored in a finally block and is benchmark-only. Both utilities ran serially, outside browser/NVDA test runs, with Chrome 157.0.8103.80 and the existing 70-rule pipeline.
+
+| Stage | Small (95 elements) | Medium (615) | Large (2,415) |
+|---|---:|---:|---:|
+| Engine/available second pass | 18.9–52.4 ms | 70.8–75.9 ms | 243.2–250.2 ms |
+| Inventory | 4.5–4.7 ms | 6.0–6.1 ms | 9.2–10.1 ms |
+| Export including supplemental | 2.4–6.2 ms | 17.2–18.1 ms | 111.6–125.6 ms |
+| Supplemental snapshot inside export | 0.8–2.5 ms | 6.7–7.0 ms | 26.2–26.6 ms |
+| Export excluding supplemental | 1.6–3.7 ms | 10.5–11.1 ms | 85.4–99.0 ms |
+| Preservation | 13.8–18.4 ms | 58.3–68.7 ms | 227.9–239.6 ms |
+| Pipeline total | 41.8–83.7 ms | 167.8–172.1 ms | 636.5–646.6 ms |
+
+On this large profile, engine and preservation dominate; repeated supplementary collection is a smaller measured cost. This identifies stages for deeper profiling, not individual hot functions or application percentiles. Current report sizes are 527,530 / 2,833,605 / 10,674,412 formatted bytes; expanded evidence differs from the November 19 workload, so these numbers are not a controlled before/after optimization claim.
+
+Rendered image-backed contrast took 166.7–219.5 ms in two runs with identical complete diagnostics and 156,981 sampled pixels per run. No samples, diagnostic detail or historical evidence were removed. Native folder prompts, application routes, device latency and human workflows remain outside this profile.

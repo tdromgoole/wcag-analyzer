@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test('supplementary evidence finds review candidates without exposing content or asserting failures', async ({ page }) => {
   await page.setContent(`<style>@keyframes PRIVATE_ANIMATION { from { opacity: .5 } to { opacity: 1 } }</style>
-    <main><table><tr><td>PRIVATE_CELL</td></tr></table><p style="width:40px;height:10px;overflow:hidden;white-space:nowrap">PRIVATE_TEXT long text</p>
+    <main><span role="tooltip" id="PRIVATE_TOOLTIP">PRIVATE_HELP</span><a aria-describedby="PRIVATE_TOOLTIP" href="#PRIVATE_MISSING">PRIVATE_LINK</a><table><tr><td>PRIVATE_CELL</td></tr></table><p style="width:40px;height:10px;overflow:hidden;white-space:nowrap">PRIVATE_TEXT long text</p>
     <p style="position:absolute;left:2000px">Overflow</p><button id="PRIVATE_ID" tabindex="3">Button</button>
     <video width="100" height="50"></video><audio autoplay></audio><input type="email" name="PRIVATE_NAME" value="PRIVATE_VALUE">
     <div style="animation:PRIVATE_ANIMATION 10s infinite;background:linear-gradient(black,white)">Animated</div><custom-private-name></custom-private-name></main>`);
@@ -18,7 +18,7 @@ test('supplementary evidence finds review candidates without exposing content or
     host.attachShadow({ mode: 'open' }).innerHTML = '<button tabindex="99">Inspector excluded</button>'; document.body.append(host);
   });
   const evidence = await page.evaluate(() => accessLensChecks.snapshot());
-  expect(evidence.checks).toHaveLength(12);
+  expect(evidence.checks).toHaveLength(14);
   for (const check of evidence.checks) {
     expect(check.status).toBe('needs-review');
     expect(check.observations.length).toBeGreaterThan(0);
@@ -79,7 +79,7 @@ test('inspector exports supplemental evidence and revalidates human reviews afte
   await ui.locator('[data-check="1.4.12"]').selectOption('pass');
   await expect(ui.locator('.criterion-evidence[data-criterion="1.4.12"]')).toContainText('pass');
   await ui.locator('#viewSelect').selectOption('Additional checks');
-  await expect(ui.locator('#additionalSummary')).toContainText('12 evidence checks');
+  await expect(ui.locator('#additionalSummary')).toContainText('14 evidence checks');
   await ui.locator('#runTextSpacing').click();
   await expect(ui.locator('.supplemental[data-check="text-spacing"]')).toHaveCount(1);
   await expect(ui.locator('#export')).toBeEnabled();
@@ -89,7 +89,7 @@ test('inspector exports supplemental evidence and revalidates human reviews afte
   const pending = page.waitForEvent('download'); await ui.locator('#export').click();
   let data = ''; for await (const chunk of await (await pending).createReadStream()) data += chunk;
   const report = JSON.parse(data);
-  expect(report.supplementalChecks.checks).toHaveLength(12);
+  expect(report.supplementalChecks.checks).toHaveLength(14);
   expect(report.textSpacingTest.reviewRequired).toBe(true);
   expect(report.wcagCoverage.criteria.find(c => c.id === '1.4.12').status).toBe('needs-revalidation');
   expect(report.wcagCoverage.reviewComplete).toBe(false);

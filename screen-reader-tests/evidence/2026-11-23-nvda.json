@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "1.0",
+  "reportType": "synthetic-laboratory-nvda-verification",
+  "verificationId": "2a0a9d5b-3e58-42fc-99e8-2090e43171bc",
+  "recordedAt": "2026-11-23T17:37:37.037Z",
+  "fixtureVersion": "15",
+  "configuration": {
+    "synth": "espeak",
+    "voice": "en",
+    "requestedRate": 30,
+    "manualFocusModeEnabled": true,
+    "userAskedToFocusFixture": true
+  },
+  "setupNotes": [
+    "Native focus is checked against the launched browser PID and exact title, then NVDA spoken title.",
+    "The bounded manual-focus wait was not entered in the negative sequence; manual setup was permitted and the user was asked to focus Chrome.",
+    "This record does not claim unattended execution or human usability verification."
+  ],
+  "runs": [
+    {
+      "sourceReport": "test-results/nvda-status-success-2026-11-23.json",
+      "sourceSha256": "2208176b7195bb56796e5dbb1a47c0b6049e6772f9828898201e9d2d8ec54867",
+      "startedAt": "2026-11-23T17:33:57.988Z",
+      "durationMs": 48447.549999999996,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": [
+        {
+          "attachmentType": "bounded-status-observations",
+          "evidenceType": "real-nvda-automation-attempt",
+          "fixtureVersion": "15",
+          "nvdaVersion": "2026.3",
+          "nvdaAssetVersion": "0.2.1-2026.3",
+          "browser": "nvda-chrome",
+          "browserVersion": "157.0.8103.80",
+          "guidepupVersion": "0.40.0",
+          "windowsVersion": "10.0.26300",
+          "observedAt": "2026-11-23T17:34:45.583Z",
+          "observations": [
+            {
+              "caseId": "dynamic-announced-status",
+              "expectedStatus": true,
+              "statusObserved": true,
+              "observedSpeechSnippets": [
+                "Task completed"
+              ],
+              "requestedMs": 5000,
+              "observationMs": 5013.980399999999,
+              "captureMs": 6292.027099999999,
+              "focusSamples": 20,
+              "activation": "playwright-native-keyboard",
+              "completeWindow": true,
+              "postCaptureFocusProbe": true,
+              "manualFocusUsed": false
+            },
+            {
+              "caseId": "dynamic-unannounced-status",
+              "expectedStatus": false,
+              "statusObserved": false,
+              "observedSpeechSnippets": [],
+              "requestedMs": 5000,
+              "observationMs": 5006.912500000002,
+              "captureMs": 6288.320899999999,
+              "focusSamples": 21,
+              "activation": "playwright-native-keyboard",
+              "completeWindow": true,
+              "postCaptureFocusProbe": true,
+              "manualFocusUsed": false
+            },
+            {
+              "caseId": "dynamic-announced-status",
+              "expectedStatus": true,
+              "statusObserved": true,
+              "observedSpeechSnippets": [
+                "Task completed"
+              ],
+              "requestedMs": 5000,
+              "observationMs": 5001.596900000004,
+              "captureMs": 6281.589799999994,
+              "focusSamples": 21,
+              "activation": "playwright-native-keyboard",
+              "completeWindow": true,
+              "postCaptureFocusProbe": true,
+              "manualFocusUsed": false
+            }
+          ],
+          "limitations": [
+            "Bounded synthetic observation only; healthy controls are required.",
+            "Not a claim of silence outside the recorded window or human WCAG verification."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceReport": "test-results/nvda-pilots-success-2026-11-23.json",
+      "sourceSha256": "784c34aa1e4e9a71726910f90f863b490bd98536e33d385eaaea4d8d43f342be",
+      "startedAt": "2026-11-23T17:35:52.792Z",
+      "durationMs": 38075.021,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": [
+        {
+          "attachmentType": "real-nvda-evidence",
+          "evidenceType": "real-nvda-automation",
+          "caseId": "images-described",
+          "observedSpeechSnippets": [
+            "Image with a contextual alternative"
+          ],
+          "expectedMatches": 1,
+          "nvdaVersion": "2026.3",
+          "nvdaFileVersion": "2026.3.0.58174",
+          "nvdaAssetVersion": "0.2.1-2026.3",
+          "guidepupVersion": "0.40.0",
+          "browser": "nvda-chrome",
+          "browserVersion": "157.0.8103.80",
+          "windowsVersion": "10.0.26300",
+          "observedAt": "2026-11-23T17:36:00.516Z",
+          "fixtureVersion": "15",
+          "relay": "loopback-only",
+          "observations": {},
+          "limitations": [
+            "Synthetic fixture assertions only; not whole-criterion or human-review certification."
+          ]
+        },
+        {
+          "attachmentType": "real-nvda-evidence",
+          "evidenceType": "real-nvda-automation",
+          "caseId": "dynamic-announced-status",
+          "observedSpeechSnippets": [
+            "Task completed"
+          ],
+          "expectedMatches": 1,
+          "nvdaVersion": "2026.3",
+          "nvdaFileVersion": "2026.3.0.58174",
+          "nvdaAssetVersion": "0.2.1-2026.3",
+          "guidepupVersion": "0.40.0",
+          "browser": "nvda-chrome",
+          "browserVersion": "157.0.8103.80",
+          "windowsVersion": "10.0.26300",
+          "observedAt": "2026-11-23T17:36:09.400Z",
+          "fixtureVersion": "15",
+          "relay": "loopback-only",
+          "observations": {},
+          "limitations": [
+            "Synthetic fixture assertions only; not whole-criterion or human-review certification."
+          ]
+        },
+        {
+          "attachmentType": "real-nvda-evidence",
+          "evidenceType": "real-nvda-automation",
+          "caseId": "modal-managed-focus",
+          "observedSpeechSnippets": [
+            "Trail details",
+            "dialog",
+            "Trail name",
+            "Open trail dialog"
+          ],
+          "expectedMatches": 4,
+          "nvdaVersion": "2026.3",
+          "nvdaFileVersion": "2026.3.0.58174",
+          "nvdaAssetVersion": "0.2.1-2026.3",
+          "guidepupVersion": "0.40.0",
+          "browser": "nvda-chrome",
+          "browserVersion": "157.0.8103.80",
+          "windowsVersion": "10.0.26300",
+          "observedAt": "2026-11-23T17:36:29.787Z",
+          "fixtureVersion": "15",
+          "relay": "loopback-only",
+          "observations": {
+            "nativeCloseButton": true,
+            "escapeKeyPresses": 2
+          },
+          "limitations": [
+            "Synthetic fixture assertions only; not whole-criterion or human-review certification."
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Historical synthetic fixture evidence; rerun to verify later versions.",
+    "Negative speech absence applies only within the recorded observation/capture windows and requires positive controls.",
+    "Human reviews, Edge compatibility, workplace setup and complete WCAG conformance remain unverified.",
+    "Source Playwright reports are generated ignored artifacts; this sanitized summary preserves the selected observations, not raw desktop speech."
+  ]
+}

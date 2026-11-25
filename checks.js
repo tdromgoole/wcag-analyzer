@@ -35,6 +35,34 @@ globalThis.accessLensChecks = {
       horizontal: ['hidden','clip'].includes(style.overflowX) && x > 1,
       vertical: ['hidden','clip'].includes(style.overflowY) && y > 1, excessX: x, excessY: y };
   },
+  fragmentReview(el) {
+    if (!el.matches('a[href],area[href]')) return null;
+    try {
+      const destination = new URL(el.getAttribute('href'), document.baseURI), current = new URL(document.URL);
+      const hash = destination.hash; destination.hash = ''; current.hash = '';
+      // Other documents, top links, route-style hashes and text-fragment-only
+      // navigation are not evidence of a missing in-document destination.
+      if (destination.href !== current.href || !hash || /^#[!/]/.test(hash)) return null;
+      const encoded = hash.slice(1).split(':~:')[0];
+      if (!encoded) return null;
+      const resolves = fragment => document.getElementById(fragment) ||
+        [...document.getElementsByName(fragment)].some(node => node.localName === 'a');
+      // HTML tries the literal fragment before percent-decoding. Invalid UTF-8
+      // is decoded with replacement, rather than making every '%' link fail.
+      if (resolves(encoded)) return null;
+      const input = new TextEncoder().encode(encoded), bytes = [];
+      for (let index = 0; index < input.length; index++) {
+        const hex = String.fromCharCode(input[index + 1] || 0, input[index + 2] || 0);
+        if (input[index] === 37 && /^[0-9a-f]{2}$/i.test(hex)) { bytes.push(Number.parseInt(hex,16)); index += 2; }
+        else bytes.push(input[index]);
+      }
+      let fragment, fragmentDecodingFailed = false;
+      try { fragment = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(new Uint8Array(bytes)); }
+      catch { fragmentDecodingFailed = true; fragment = new TextDecoder('utf-8', { ignoreBOM: true }).decode(new Uint8Array(bytes)); }
+      if (resolves(fragment) || fragment.toLowerCase() === 'top') return null;
+      return { sameDocumentFragment: true, fragmentTargetPresent: false, fragmentDecodingFailed };
+    } catch { return null; } // Invalid/external URL syntax is outside this check.
+  },
   snapshot() {
     const sampled = this.elements();
     const definitions = [
@@ -49,7 +77,9 @@ globalThis.accessLensChecks = {
       ['media-alternatives','Native media requiring alternative-content review',['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5']],
       ['visual-content','Images and graphics requiring contextual review',['1.1.1','1.4.5','1.4.11']],
       ['form-review','Form fields requiring contextual review',['3.2.2','3.3.1','3.3.2','3.3.3','3.3.4','3.3.7','3.3.8']],
-      ['table-relationships','Tables and grids requiring relationship review',['1.3.1','1.3.2']]
+      ['table-relationships','Tables and grids requiring relationship review',['1.3.1','1.3.2']],
+      ['fragment-navigation','Fragment links requiring bypass review',['2.4.1']],
+      ['tooltip-content','Declared tooltips requiring hover/focus review',['1.4.13']]
     ];
     const checks = definitions.map(([id,name,criteria]) => ({ id, name, criteria, reviewRequired: true, observations: [], truncated: false }));
     const add = (id, el, measurements) => {
@@ -60,6 +90,15 @@ globalThis.accessLensChecks = {
     for (const el of sampled.elements) {
       const style = getComputedStyle(el), rect = el.getBoundingClientRect();
       const rendered = rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden';
+      const tooltipRole = (el.getAttribute('role') || '').trim().split(/\s+/).includes('tooltip');
+      const scope = el.getRootNode(), tooltipDescription = el.getAttribute('aria-describedby') || '';
+      const referenceIds = tooltipDescription.slice(0,4000).trim().split(/\s+/).filter(Boolean);
+      const referencesLimited = tooltipDescription.length > 4000 || referenceIds.length > 20;
+      if (referencesLimited) checks.find(item=>item.id==='tooltip-content').truncated = true;
+      const tooltipReferences = [...new Set(referenceIds.slice(0,20).map(id => scope.getElementById?.(id))
+        .filter(node => node && (node.getAttribute('role') || '').trim().split(/\s+/).includes('tooltip')))];
+      if (tooltipRole || tooltipReferences.length) add('tooltip-content', el, { tooltipRole, tooltipTriggerReference: tooltipReferences.length > 0,
+        singleTooltipReference: !referencesLimited && tooltipReferences.length === 1, rendered });
       if (['audio','video'].includes(el.localName)) add('media-alternatives', el, {
         audioElement: el.localName === 'audio', videoElement: el.localName === 'video', rendered,
         nativeControls: el.controls, muted: el.muted, autoplay: el.autoplay,
@@ -68,6 +107,8 @@ globalThis.accessLensChecks = {
       });
       if (['video','audio'].includes(el.localName) && el.autoplay && !el.controls) add('autoplay-media', el, { muted: el.muted, paused: el.paused, loop: el.loop, durationSeconds: Number.isFinite(el.duration) ? el.duration : null });
       if (!rendered) continue;
+      const fragmentReview = this.fragmentReview(el);
+      if (fragmentReview) add('fragment-navigation', el, fragmentReview);
       const roles = (el.getAttribute('role') || '').trim().toLowerCase().split(/\s+/);
       if (el.localName === 'table' || roles.some(role => ['table','grid','treegrid'].includes(role))) add('table-relationships', el, {
         nativeTable: el.localName === 'table', declaredTableRole: roles.includes('table'), declaredGridRole: roles.some(role=>['grid','treegrid'].includes(role)),
@@ -134,7 +175,7 @@ globalThis.accessLensChecks = {
     if (!uncertainMedia && !observedInputs) applicabilitySuggestions.push({id:'input-absence',criteria:['1.3.5'],reasonCode:'no-input-fields-observed',
       requiresAuditorConfirmation:true,scope:'sampled-document-and-open-shadow-roots'});
     return { recordedAt: new Date().toISOString(), status: sampled.truncated ? 'limited' : 'completed-for-scope', sampledElements: sampled.elements.length, truncated: sampled.truncated, viewport, checks, applicabilitySuggestions,
-      limitations: ['Evidence only, not a criterion pass/fail. Exceptions and equivalent controls require human review.', 'Current viewport and rendered state only; overflow is not a 320 CSS pixel reflow test.', 'Captions may be external or unnecessary; autoplay may be blocked, muted, short, or have custom controls.', 'Email/telephone fields may collect someone else\'s information; animation duration alone does not establish moving content.', 'Keyboard candidates identify rendered native controls, declared interactive roles, explicit tab stops, editable regions, detectable click handlers and pointer cursor cues; keyboard operation, focus and traps require human testing. Listener-only interactions without these cues and inherited inert states across shadow boundaries may be missed.', 'Native media candidates include hidden or non-rendered audio/video; track presence does not establish loaded, accurate or sufficient alternatives. Live/prerecorded status, audio tracks, transcripts, descriptions, exceptions and embedded/scripted media require human evaluation.', 'Visual candidates include rendered image/graphic elements, image roles and CSS backgrounds; decorative status, alternative quality, images of text and meaningful non-text contrast require human judgment. Background URLs and alternative strings are not recorded; pseudo-element graphics and other drawing techniques may be missed.', 'Form candidates record the current field state only; purpose, instructions, error quality, suggestions, context changes, authentication and complete-process exceptions require human review. No values are read for export and no fields are filled, validated or submitted by this discovery check. Custom widgets and hidden states may be missed.', 'Table/grid candidates record structural presence only. Layout versus data purpose, correct header associations, meaningful reading order and interactive grid behavior require human review; descendant markers may belong to nested tables and do not establish correct relationships.', 'Embedded frames and closed shadow roots are excluded. Up to 5000 elements and 100 observations per check.'] };
+      limitations: ['Evidence only, not a criterion pass/fail. Exceptions and equivalent controls require human review.', 'Current viewport and rendered state only; overflow is not a 320 CSS pixel reflow test.', 'Captions may be external or unnecessary; autoplay may be blocked, muted, short, or have custom controls.', 'Email/telephone fields may collect someone else\'s information; animation duration alone does not establish moving content.', 'Keyboard candidates identify rendered native controls, declared interactive roles, explicit tab stops, editable regions, detectable click handlers and pointer cursor cues; keyboard operation, focus and traps require human testing. Listener-only interactions without these cues and inherited inert states across shadow boundaries may be missed.', 'Native media candidates include hidden or non-rendered audio/video; track presence does not establish loaded, accurate or sufficient alternatives. Live/prerecorded status, audio tracks, transcripts, descriptions, exceptions and embedded/scripted media require human evaluation.', 'Visual candidates include rendered image/graphic elements, image roles and CSS backgrounds; decorative status, alternative quality, images of text and meaningful non-text contrast require human judgment. Background URLs and alternative strings are not recorded; pseudo-element graphics and other drawing techniques may be missed.', 'Form candidates record the current field state only; purpose, instructions, error quality, suggestions, context changes, authentication and complete-process exceptions require human review. No values are read for export and no fields are filled, validated or submitted by this discovery check. Custom widgets and hidden states may be missed.', 'Table/grid candidates record structural presence only. Layout versus data purpose, correct header associations, meaningful reading order and interactive grid behavior require human review; descendant markers may belong to nested tables and do not establish correct relationships.', 'Fragment-link candidates indicate a missing current-document destination only; they may be script-driven or unrelated to bypass. Other bypass mechanisms, dynamic targets, hidden states and actual focus movement require human review. Existing targets do not prove a working skip link. Hash routes, other-document links and text-fragment-only navigation are excluded.', 'Declared tooltip candidates include hidden tooltip roles and associated description triggers. They do not establish that hover/focus causes visibility, that the content is dismissible/hoverable/persistent, or that every custom popup was found. Native title tooltips are outside this check.', 'Embedded frames and closed shadow roots are excluded. Up to 5000 elements and 100 observations per check.'] };
   },
   async textSpacing({ settle = () => new Promise(resolve => setTimeout(resolve, 100)), signal } = {}) {
     const sampled = this.elements(), originals = [], findings = [], overrides = [];

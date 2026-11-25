@@ -1,6 +1,95 @@
 // Bounded write-ahead queue of content-free reports. No raw scan results are accepted.
 (() => {
   const locks = new Map();
+  // Supported object fields are context-specific. A known name elsewhere is
+  // not permission to add it to an unrelated diagnostic or review object.
+  const scalar = value => value == null || ['string','number','boolean'].includes(typeof value);
+  const number = value => value == null || typeof value === 'number' && Number.isFinite(value);
+  const object = (keys, children = {}) => Object.assign(Object.fromEntries(keys.split(' ').filter(Boolean).map(key => [key, scalar])), children);
+  const array = item => ({ array: item });
+  const map = (keys, item) => ({ map: keys, item });
+  const strings = array(value => typeof value === 'string');
+  const target = strings, targets = array(target);
+  const counts = object('violations incomplete passes inapplicable', Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key, number])));
+  const attribution = object('auditorId firstName lastName identityType authenticated');
+  const assessment = object('status checkedAt runId', { attribution });
+  const applicability = object('suggestionId reasonCode scanId');
+  const suggestion = object('id reasonCode requiresAuditorConfirmation scope', { criteria: strings });
+  const elementReview = object('reviewId scanId status checkedAt notApplicableReason', { attribution, target });
+  const manual = object('status checkedAt', { attribution, applicabilityDecision: applicability, elementReviews: array(elementReview) });
+  const reviewKeys = /^(?:1\.1\.1|1\.2\.1|1\.2\.2|1\.2\.3|1\.2\.4|1\.2\.5|1\.3\.1|1\.3\.2|1\.3\.3|1\.3\.4|1\.3\.5|1\.4\.1|1\.4\.2|1\.4\.3|1\.4\.4|1\.4\.5|1\.4\.10|1\.4\.11|1\.4\.12|1\.4\.13|2\.1\.1|2\.1\.2|2\.1\.4|2\.2\.1|2\.2\.2|2\.3\.1|2\.4\.1|2\.4\.2|2\.4\.3|2\.4\.4|2\.4\.5|2\.4\.6|2\.4\.7|2\.4\.11|2\.5\.1|2\.5\.2|2\.5\.3|2\.5\.4|2\.5\.7|2\.5\.8|3\.1\.1|3\.1\.2|3\.2\.1|3\.2\.2|3\.2\.3|3\.2\.4|3\.2\.6|3\.3\.1|3\.3\.2|3\.3\.3|3\.3\.4|3\.3\.7|3\.3\.8|4\.1\.2|4\.1\.3|keyboard|focus|dialogs|zoom|reader|content|scope-(?:pages|processes|support|interference|set))$/;
+  const statusKeys = /^(?:pass|fail|not-tested|not-applicable|needs-review|needs-revalidation|scope-limited)$/;
+  const reasons = /^(?:link-context-unsupported|link-cue-unverified|no-handler|module-unavailable|capture-unavailable|page-unavailable|engine-exception|unsupported-check|text-run-limit|unsupported-element|generated-text|animated-content|input-geometry|unsupported-css|insufficient-sample-area|off-screen|obscured|limit-reached|element-removed|inline-style-changed|computed-style-changed|text-hide-blocked|text-layout-changed|changed-during-scan|mixed-background|shadow-dependent|handler-failed|resolved)$/;
+  const numeric = keys => object(keys, Object.fromEntries(keys.split(' ').map(key => [key, number])));
+  const debug = object('schemaVersion method foregroundSource samplingBounds textShadowSuppressed fgColor', {
+    ...numeric('expectedContrastRatio minimumContrastRatio maximumContrastRatio sampledPixels belowThresholdPixels edgeBandBelowThresholdPixels interiorBelowThresholdPixels minimumInteriorRatio edgeBandCssPixels screenshotScaleX screenshotScaleY'),
+    regions: array(numeric('index width height pixelWidth pixelHeight leftInsetCss topInsetCss rightInsetCss bottomInsetCss')),
+    histogram: array(object('color', numeric('count ratio'))),
+    worstSamples: array(object('color nearRegionEdge', numeric('region x y ratio')))
+  });
+  const check = object('id impact reviewReason engineReviewCode', {
+    measurements: object('fgColor bgColor', numeric('contrastRatio fontSize fontWeight expectedContrastRatio')),
+    contrastDebug: debug,
+    linkDistinction: object('method contextType limited hoverFocusVerified', numeric('staticTextStyles minimumLinkToTextRatio requiredLinkToTextRatio')),
+    occlusion: object('relation blockerTag', numeric('region')),
+    textRunSummary: object('limited', { ...numeric('total passed failed unresolved'), unresolvedReasons: map(reasons, number) }),
+    automaticBackground: object('method', numeric('minimumContrastRatio maximumContrastRatio sampledPixels textRegions'))
+  });
+  const reference = object('present valid', { count: number, targets });
+  const node = object('locatorAvailable elementType labelPresent labelReferencePresent descriptionReferencePresent altPresent role focusable disabled impact alternativeText', {
+    target, states: map(/^aria-(?:hidden|expanded|selected|checked|disabled|required|invalid|busy|pressed|modal|multiselectable|readonly)$/, scalar),
+    measurements: numeric('width height fontSize fontWeight lineHeight outlineWidth'),
+    relationships: object('', { parent: target, labels: targets, labelledBy: reference, describedBy: reference, controls: reference, owns: reference }),
+    secondPass: object('engine initialEngine initialStatus status attempted reason explanation'), any: array(check), all: array(check), none: array(check)
+  });
+  const rule = object('id impact help description', { tags: strings, guidance: object('fix example verify'), nodes: array(node) });
+  const buckets = object('', Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key,array(rule)])));
+  const observationMeasurements = object('rendered nativeControls muted autoplay audioElement videoElement captionsTrackPresent descriptionsTrackPresent paused loop nativeTable declaredTableRole declaredGridRole descendantHeaderCells descendantCaption descendantHeaderReferences rowCountAttributePresent columnCountAttributePresent nativeField editableRegion required disabled readOnly invalidIndicated nativeConstraintInvalid errorReferencePresent descriptionReferencePresent autocompleteAttributePresent imageElement graphicElement imageRole backgroundPresent alternativeAttributePresent emptyAlternative ariaHiddenAttribute presentationalRole nativeInteractive declaredInteractiveRole explicitTabStop editable pointerHandler pointerCursor inert horizontal vertical emailField telephoneField infinite clickListener pointerListener touchListener keyboardListener sameDocumentFragment fragmentTargetPresent fragmentDecodingFailed tooltipRole tooltipTriggerReference singleTooltipReference popupVisible triggerFocused triggerConnected actionAttempted phase', numeric('durationSeconds left right viewportWidth excessX excessY tabIndex durationMs iterations beforeExcessX beforeExcessY afterExcessX afterExcessY'));
+  const observation = object('locatorAvailable', { target, measurements: observationMeasurements });
+  const supplementalCheck = object('id name reviewRequired truncated status runId scanId recordedAt finishedAt reason inspectedElements delegatedListeners framesPresent completeEnumeration windowMs initialPopupVisible selectionSource', { criteria: strings, target, popupTarget:target, observations: array(observation), attribution });
+  const keyboard = object('id status startedAt finishedAt scannedAt freshTraversalAfter pageStateKey mode stepsPerDirection reason reviewRequired', {
+    limitations: strings, repeatedFocus: array(number), assessment,
+    entries: array(object('step elapsedMs key direction boundary documentFocused', { target, flags: strings,
+      rectangle: numeric('x y width height'), indicator: object('outlineStyle boxShadowPresent', numeric('outlineWidth')) }))
+  });
+  const ruleIDs = object('', Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key,strings])));
+  const elementCoverage = object('candidateEnumerationLimited relevantElementEnumeration completeAutomatedCoverage', {
+    ...numeric('uniqueLocatedTargets uniqueCandidateTargets uniqueObservedTargets unlocatedCandidateChecks unlocatedRuleElementChecks unavailableNodeLists additionalCandidateChecks'), ruleElementChecks: counts
+  });
+  const issue = object('rule impact key', { target });
+  const verification = object('verificationId findingId sourceScanId sourceScannedAt verificationScanId rule status checkedAt', { target, attribution });
+  const schema = object('schemaVersion pagePath scanId scannedAt', {
+    attribution, privacy: object('mode alternativeTextIncluded structuralLocatorsOnly pagePathIncluded queryAndFragmentIncluded legacyAlternativeTextRemoved'),
+    tool: object('name version', { engine: object('name version') }), scope: object('description standard', { limitations: strings }),
+    summary: object('', Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key,numeric('rules elements')]))),
+    completeness: object('status scanCompleted closedShadowRoots manualInteractionTestingRequired assetPreloadStatus mediaMetadataUnavailable domSettledBeforeScan domChangedDuringScan', { ...numeric('excludedFrames sameOriginFrames hiddenTabPanels openShadowRoots durationMs'), limitations: strings }),
+    contrastAnalysis: object('status pageSweep interrupted', numeric('candidates resolved viewports')),
+    scanPasses: object('', { first: object('engine', { elements: counts }), second: object('engine', numeric('considered attempted passed failed unresolved unsupported handlerFailures continuations')), limitations: strings }),
+    supplementalChecks: object('recordedAt status truncated', { sampledElements: number, viewport: numeric('width height documentWidth'), checks: array(supplementalCheck), applicabilitySuggestions: array(suggestion), limitations: strings }),
+    pageIdentity: object('hashRouteUsed routeValuesExported pageKey', { queryKeysUsed: number }),
+    pageState: object('key', numeric('slot dialogs selectedTabs expandedControls')),
+    inventory: object('', Object.fromEntries(['features','alerts','structure','aria','order'].map(key => [key,array(object('id help', { nodes: array(node) }))]))),
+    results: buckets, manualChecks: map(reviewKeys, manual), keyboardTest: keyboard, findingVerifications: array(verification),
+    comparison: object('previousScan previousScanId', { new: array(issue), remaining: array(issue), noLongerDetected: array(issue) }),
+    textSpacingTest: object('id name startedAt finishedAt status reviewRequired sampledElements truncated', { criteria: strings, observations: array(observation), overrideProblems: array(observation), settings: numeric('lineHeight paragraphSpacingEm letterSpacingEm wordSpacingEm'), limitations: strings }),
+    wcagCoverage: object('standard level total reviewComplete conformanceEstablished scope', {
+      counts: map(statusKeys, number), scopeChecks: array({ ...manual, ...object('id name instruction') }),
+      keyboardEvidence: object('runId status recordedSteps reviewRequired reviewStatus', { assessment, relatedCriteria: strings }),
+      criteria: array(object('id level name instruction reference method status', { rules: ruleIDs,
+        supplemental: array(object('check recordedAt', { candidates: number })), elementCoverage, manual, applicabilitySuggestion: suggestion }))
+    })
+  });
+  function supportedFields(value, shape, depth = 0) {
+    if (depth > 60) return false;
+    if (value == null) return true; // Optional historical fields remain optional.
+    if (typeof shape === 'function') return shape(value);
+    if (shape.array) return Array.isArray(value) && value.every(item => supportedFields(item, shape.array, depth + 1));
+    if (typeof value !== 'object' || Array.isArray(value)) return false;
+    return Object.entries(value).every(([key, child]) => shape.map
+      ? shape.map.test(key) && supportedFields(child, shape.item, depth + 1)
+      : Object.hasOwn(shape, key) && supportedFields(child, shape[key], depth + 1));
+  }
+
   Object.assign(accessLensSettings, {
     async archivedFindingReports(filename, settings) {
       const sources = { folderSelected: Boolean(settings.directory), archiveFound: false, scannedFiles: 0, matchingSnapshots: 0, bytesRead: 0, invalid: 0, unreadable: 0, limited: false };
@@ -39,6 +128,40 @@
         } catch { sources.invalid++; }
       }
       return {reports,sources};
+    },
+    async tooltipPairSuggestions(filename, currentReport, includeArchive = false) {
+      if(!/^access-lens-[a-f0-9]{64}\.json$/.test(filename || ''))throw this.failure('UNSAFE_EVIDENCE');
+      const current=this.normalizeEvidence(currentReport), scannedAt=Date.parse(current.scannedAt);
+      if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(current.scanId || '') || !Number.isFinite(scannedAt) || scannedAt>Date.now())throw this.failure('UNSAFE_EVIDENCE');
+      const local=[];
+      // Verify copies directly: this read-only feature must not migrate staging.
+      for(const [id,entry]of Object.entries((await this.read('evidence-snapshots')).entries || {})){
+        if(entry.filename!==filename)continue;
+        const identity=await this.snapshotIdentity(entry.report,filename);
+        if(entry.id!==id || identity.id!==id)throw this.failure('HISTORY_CONFLICT');
+        local.push(identity.snapshot);
+      }
+      const archive=includeArchive?await this.archivedFindingReports(filename,await this.read()):null;
+      const pairs=new Map();
+      // Suggestions are structural choices only, never restored observations or decisions.
+      for(const report of [...local,...(archive?.reports || [])]){
+        if(report.scanId===current.scanId || report.pagePath!==current.pagePath || report.pageState?.key!==current.pageState?.key ||
+          report.pageIdentity?.pageKey!==current.pageIdentity?.pageKey || !Number.isFinite(Date.parse(report.scannedAt)) || Date.parse(report.scannedAt)>=scannedAt)continue;
+        for(const value of report.supplementalChecks?.checks || []){
+          if(value.id!=='tooltip-interaction' || value.selectionSource!=='auditor-selected-pair')continue;
+          const check=accessLensTooltipInteraction(value);
+          if(check.scanId!==report.scanId || !check.observations.length || Date.parse(check.recordedAt)<Date.parse(report.scannedAt) || Date.parse(check.finishedAt)>scannedAt)continue;
+          const item={target:check.target,popupTarget:check.popupTarget,sourceScanId:report.scanId,sourceRunId:check.runId,recordedAt:new Date(check.recordedAt).toISOString(),finishedAt:new Date(check.finishedAt).toISOString()};
+          const key=JSON.stringify([item.target,item.popupTarget]), previous=pairs.get(key);
+          // Ties choose a reproducible historical example of the identical pair,
+          // not a current run winner. Different popup paths remain separate choices.
+          if(!previous || Date.parse(item.finishedAt)>Date.parse(previous.finishedAt) || item.finishedAt===previous.finishedAt &&
+            (Date.parse(item.recordedAt)>Date.parse(previous.recordedAt) || item.recordedAt===previous.recordedAt && item.sourceRunId<previous.sourceRunId))pairs.set(key,item);
+        }
+      }
+      const items=[...pairs.values()].sort((a,b)=>Date.parse(b.finishedAt)-Date.parse(a.finishedAt) || JSON.stringify([a.target,a.popupTarget]).localeCompare(JSON.stringify([b.target,b.popupTarget])));
+      return {items:items.slice(0,100),limited:items.length>100 || Boolean(archive?.sources.limited),scope:archive?.sources.folderSelected?'local-and-selected-folder-archive':'local',
+        ...(archive?{archiveSources:archive.sources}:{}),requiresConfirmation:true};
     },
     async findingCandidates(reports, limit = 100) {
       const findings = [], seen = new Set();
@@ -90,6 +213,11 @@
       });
       return queue.entries;
     },
+    validateEvidenceFields(report) {
+      if (!report || typeof report !== 'object' || Array.isArray(report) || !supportedFields(report, schema)) throw this.failure('UNSAFE_EVIDENCE');
+      if((report.supplementalChecks?.checks || []).some(check=>!check || Object.hasOwn(check,'selectionSource') && (check.id!=='tooltip-interaction' || !['declared-association','auditor-selected-pair'].includes(check.selectionSource))))throw this.failure('UNSAFE_EVIDENCE');
+      return report;
+    },
     // Preserve distinct submissions independently of the mutable current queue.
     normalizeEvidence(report) {
       // Supported legacy exports differ by verbatim image alternatives. Remove
@@ -99,6 +227,7 @@
       roots.add('attribution');
       roots.add('findingVerifications');
       if (!report || Object.keys(report).some(key => !roots.has(key))) throw this.failure('UNSAFE_EVIDENCE');
+      this.validateEvidenceFields(report);
       const copy = JSON.parse(JSON.stringify(report));
       if (Array.isArray(copy.supplementalChecks?.checks)) {
         const discovered = copy.supplementalChecks.checks.filter(check => check?.id === 'listener-interaction');
@@ -107,6 +236,12 @@
           try { Object.assign(check, accessLensListenerDiscovery(check)); if (check.scanId !== copy.scanId) throw new Error(); }
           catch { throw this.failure('UNSAFE_EVIDENCE'); }
         }
+      }
+      const tooltipChecks = (copy.supplementalChecks?.checks || []).filter(check => check?.id === 'tooltip-interaction');
+      if (tooltipChecks.length > 100 || new Set(tooltipChecks.map(check=>JSON.stringify([check.scanId,check.target]))).size !== tooltipChecks.length || new Set(tooltipChecks.map(check=>check.runId)).size !== tooltipChecks.length) throw this.failure('UNSAFE_EVIDENCE');
+      for (const check of tooltipChecks) {
+        try { Object.assign(check, accessLensTooltipInteraction(check)); if (check.scanId !== copy.scanId) throw new Error(); }
+        catch { throw this.failure('UNSAFE_EVIDENCE'); }
       }
       const forbidden = new Set(['html','text','attributes','value','failureSummary','message','relatedNodes','rawHTML','dataUrl','screenshot','credentials','sourceMetadata','applicationBuild','commitHash']);
       let removed = false;
@@ -131,6 +266,11 @@
           }
           if (key === 'attribution') {
             try { value[key] = value[key] == null ? null : accessLensAttribution(value[key]); }
+            catch { throw this.failure('UNSAFE_EVIDENCE'); }
+            continue;
+          }
+          if (key === 'freshTraversalAfter') {
+            try { value[key] = accessLensFreshTraversalAfter(value); }
             catch { throw this.failure('UNSAFE_EVIDENCE'); }
             continue;
           }
@@ -200,6 +340,10 @@
         occurredAt: timestamp(check.finishedAt), runId: check.runId, startedAt: check.recordedAt, status: check.status, reason: check.reason,
         inspectedElements: check.inspectedElements, candidates: check.observations.length, truncated: check.truncated,
         delegatedListeners: check.delegatedListeners, framesPresent: check.framesPresent, completeEnumeration: false, attribution: check.attribution });
+      for (const check of report.supplementalChecks?.checks || []) if (check.id === 'tooltip-interaction') events.push({ ...base,
+        eventId: entry.id + ':tooltip-interaction:' + check.runId, eventType: 'tooltip-interaction-evidence-preserved',
+        occurredAt: timestamp(check.finishedAt), runId: check.runId, startedAt: check.recordedAt, status: check.status, reason: check.reason,
+        target: check.target, popupTarget: check.popupTarget, ...(check.selectionSource?{selectionSource:check.selectionSource}:{}), observations: check.observations.length, windowMs: check.windowMs, completeEnumeration: false, attribution: check.attribution });
       for (const verification of report.findingVerifications || []) events.push({ ...base,
         eventId: `${entry.id}:verification:${verification.verificationId}`, eventType: 'finding-verification-evidence-preserved',
         occurredAt: timestamp(verification.checkedAt), ...verification });
@@ -367,7 +511,8 @@
             if (entries[filename]?.token === entry.token) delete entries[filename];
             return { entries };
           });
-          return { saved: true, ...(mergedReview ? { review: { checklist: entry.report.manualChecks || {}, keyboardTest: entry.report.keyboardTest,
+          const tooltipChecks=(entry.report.supplementalChecks?.checks || []).filter(check=>check.id==='tooltip-interaction');
+          return { saved: true, ...(mergedReview || tooltipChecks.length ? { review: { checklist: entry.report.manualChecks || {}, keyboardTest: entry.report.keyboardTest, ...(tooltipChecks.length?{tooltipChecks}:{}),
             ...(entry.report.findingVerifications ? { findingVerifications: entry.report.findingVerifications } : {}) } } : {}) };
         } catch (error) { return { ...this.saveError(error), queued: true }; }
       });
@@ -376,8 +521,9 @@
     },
     async saveRecoverable(report, automatic, filename, metadata, forceQueue = false, reviewOnly = false, resolutionGuard) {
       const settings = await this.read();
-      if (globalThis.accessLensWorkflow?.coverage) report.wcagCoverage = accessLensWorkflow.coverage(report, settings.staleDays);
       try {
+        this.validateEvidenceFields(report);
+        if (globalThis.accessLensWorkflow?.coverage) report.wcagCoverage = accessLensWorkflow.coverage(report, settings.staleDays);
         report = this.normalizeEvidence(report);
         // Complete preservation before authorizing a download or skipping disk
         // auto-save. A canceled/overwritten browser download cannot erase it.

@@ -56,13 +56,14 @@
   stateLabel.append(stateSlot); $('.stats').before(stateLabel);
   stateSlot.onchange = () => scan();
   const workflowStatus = document.createElement('div'); workflowStatus.className = 'meta'; stateLabel.after(workflowStatus);
+  const historyConflictNotice = document.createElement('p'); historyConflictNotice.id = 'historyConflictNotice'; historyConflictNotice.className = 'meta'; historyConflictNotice.hidden = true; historyConflictNotice.setAttribute('role', 'status');
   const scanDetails = document.createElement('details'); scanDetails.id = 'scanDetails';
   const scanSummary = document.createElement('summary');
   const scanStatus = document.createElement('span'); scanStatus.setAttribute('role', 'status');
   scanSummary.append(scanStatus, document.createTextNode('Scan & save details'));
   scanDetails.append(scanSummary);
   $('.stats').before(scanDetails);
-  scanDetails.append($('#meta'), saveStatus, saveDetail, stateLabel, workflowStatus, pauseButton);
+  scanDetails.append($('#meta'), saveStatus, saveDetail, stateLabel, workflowStatus, historyConflictNotice, pauseButton);
   retry.style.cssText = 'margin:0 12px 6px;padding:5px 9px;align-self:flex-start;border:1px solid #c7d0df;border-radius:5px;background:white;color:#233b5d;font-size:12px';
   scanDetails.after(retry);
   let reviewConflict = null, resolvingReview = false;
@@ -71,11 +72,13 @@
   resolveReviewButton.onclick = openReviewConflict;
   const statusObserver = new MutationObserver(() => {
     const message = saveStatus.textContent;
-    scanStatus.textContent = /Could not/.test(message) ? 'Save failed · ' : /queued/i.test(message) ? 'Queued · ' : /saved/i.test(message) ? 'Saved · ' : /download/i.test(message) ? 'Download requested · ' : '';
-    scanSummary.title = message;
-    scanDetails.dataset.attention = String(/Could not|queued/i.test(message));
+    const conflicts = !historyConflictNotice.hidden;
+    scanStatus.textContent = conflicts ? 'Review conflicts · ' : /Could not/.test(message) ? 'Save failed · ' : /queued/i.test(message) ? 'Queued · ' : /saved/i.test(message) ? 'Saved · ' : /download/i.test(message) ? 'Download requested · ' : '';
+    scanSummary.title = message + (conflicts ? ' ' + historyConflictNotice.textContent : '');
+    scanDetails.dataset.attention = String(conflicts || /Could not|queued/i.test(message));
   });
   statusObserver.observe(saveStatus, { childList: true, subtree: true, characterData: true });
+  statusObserver.observe(historyConflictNotice, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
   $('.eyebrow').remove(); $('header p').remove();
   $('footer').textContent = 'Automated checks still need manual review.';
   const sessions = new Map();
@@ -120,7 +123,35 @@
     } catch { sitemapError = 'Could not load or update the sitemap. Retry Refresh sitemap.'; }
   }
   let activeSession, comparison = null, currentBaseline;
+  function freshKeyboardRequired() {
+    const run = exportReport?.keyboardTest;
+    const boundaries = [activeSession?.keyboardRunConflict?.startedAt, run?.freshTraversalAfter,
+      ...(activeSession?.reviewConflicts || []).filter(item => item.kind === 'keyboard-run').map(item => item.startedAt)].map(Date.parse).filter(Number.isFinite);
+    return boundaries.length && !(run?.status === 'completed' && Date.parse(run.startedAt) > Math.max(...boundaries));
+  }
+  function refreshHistoryConflicts() {
+    const active = (activeSession?.reviewConflicts || []).filter(conflict => {
+      const time = Math.max(...conflict.decisions.map(record => Date.parse(record.checkedAt)).filter(Number.isFinite), Date.parse(conflict.startedAt) || 0);
+      let record;
+      if (conflict.kind === 'criterion') record = exportReport?.manualChecks?.[conflict.checkId];
+      if (conflict.kind === 'element') record = conflict.scanId === exportReport?.scanId
+        ? exportReport.manualChecks?.[conflict.checkId]?.elementReviews?.find(item => item.scanId === conflict.scanId && JSON.stringify(item.target) === JSON.stringify(conflict.target))
+        : exportReport?.manualChecks?.[conflict.checkId];
+      if (conflict.kind === 'finding-verification') record = exportReport?.findingVerifications?.find(item => item.findingId === conflict.findingId);
+      if (conflict.kind === 'keyboard-assessment') {
+        if (Date.parse(exportReport?.keyboardTest?.startedAt) > Date.parse(conflict.startedAt)) return false;
+        record = exportReport?.keyboardTest?.id === conflict.runId || conflict.legacySubject ? exportReport?.keyboardTest?.assessment : null;
+      }
+      if (conflict.kind === 'keyboard-run') return !(exportReport?.keyboardTest?.status === 'completed' && Date.parse(exportReport.keyboardTest.startedAt) > time);
+      return !(Date.parse(record?.checkedAt) > time);
+    });
+    const omitted = activeSession?.reviewConflictsTruncated ? Math.max(1, (activeSession.reviewConflictCount || 0) - (activeSession.reviewConflicts?.length || 0)) : 0;
+    historyConflictNotice.hidden = !active.length && !omitted && !freshKeyboardRequired();
+    historyConflictNotice.textContent = active.length || omitted ? `${active.length + omitted} prior review conflict(s) require fresh or refreshed review; no approval was inferred. ${active.slice(0,3).map(conflict => `${conflict.checkId || conflict.kind}: ${[...new Set(conflict.decisions.map(record=>record.status))].join(' / ')}`).join('; ')}. ${omitted ? `${omitted} additional prior conflicts are not listed; reopen the inspector after reviewing to recompute the remaining conflicts. ` : ''}Original decisions remain in evidence history.` : '';
+    if (freshKeyboardRequired()) historyConflictNotice.textContent += ' Complete a fresh keyboard traversal; selecting or reassessing earlier transcripts cannot resolve the ambiguity.';
+  }
   async function remember() {
+    refreshHistoryConflicts();
     if (!activeSession || !exportReport) return;
     activeSession.baseline = currentBaseline;
     sessions.set(exportFilename, activeSession);
@@ -241,6 +272,7 @@
     });
   }
   function inspect(node) { selected = node; const el = resolve(node.target); el?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'}); root.querySelectorAll('.node,.icon').forEach(b => b.classList.toggle('selected', b._node === node)); root.querySelector('.element-detail')?.remove(); const detail=document.createElement('div');detail.className='element-detail';detail.innerHTML=`<strong>Selected element</strong><p>${escape(node.text || node.target.join(' → '))}</p><code>${escape(node.html)}</code>`;$('.results').prepend(detail);position(); }
+  let tooltipController = null, tooltipToken, tooltipTarget = '', tooltipPair = null, tooltipPairDialog = null;
   let keyboardController = null, keyboardError = '', keyboardToken, spacingController = null, checksError = '', discoveryRunning = false;
   let keyboardPathVisible = true, keyboardPathDirection = 'forward';
   function drawKeyboardPath(overlay) {
@@ -288,10 +320,10 @@
     return response;
   }
   async function runKeyboard(steps) {
-    if (keyboardController || spacingController || discoveryRunning || !exportReport) return;
+    if (keyboardController || spacingController || discoveryRunning || tooltipController || !exportReport) return;
     const snapshot = exportReport, filename = exportFilename;
     keyboardError = '';
-    let token, stop, ready;
+    let token, stop, ready, freshRunId, freshTraversalAfter;
     const controller = new AbortController(); keyboardController = controller;
     const originalFocus = root.activeElement || document.activeElement;
     const originalHtmlTabIndex = document.documentElement.getAttribute('tabindex');
@@ -301,7 +333,7 @@
     };
     try {
       if (!globalThis.accessLensKeyboard || !globalThis.chrome?.runtime?.id) throw new Error('Keyboard testing requires the installed extension. Reload it and refresh the webpage.');
-      ({ token } = await keyboardMessage('begin', {}, filename));
+      ({ token, freshRunId, freshTraversalAfter } = await keyboardMessage('begin', {}, filename));
       keyboardToken = token;
       if (!token) throw new Error('Keyboard driver unavailable. Enable keyboard testing in Settings.');
       $('#scan').disabled = true; $('#export').disabled = true; viewSelect.disabled = true;
@@ -329,7 +361,7 @@
       await keyboardMessage('ready', { token }, filename);
       ready.remove(); ready = null;
       document.documentElement.setAttribute('tabindex', '-1'); document.documentElement.focus({ preventScroll: true });
-      const run = { id: crypto.randomUUID(), startedAt: new Date().toISOString(), scannedAt: snapshot.scannedAt,
+      const run = { id: freshRunId || crypto.randomUUID(), ...(freshTraversalAfter ? { freshTraversalAfter } : {}), startedAt: new Date().toISOString(), scannedAt: snapshot.scannedAt,
         pageStateKey: snapshot.pageState.key, mode: 'tab-traversal', status: 'running', reviewRequired: true,
         limitations: ['Only bounded forward/reverse tab traversal; controls were not activated.', 'Flags and repeated focus require human interpretation; no keyboard criterion is automatically passed.', 'Frames stop the run and require separate review. Closed shadow roots are not inspected.', 'Focus indicator styles are evidence only; visual clarity and logical order need human review.'] };
       snapshot.keyboardTest = run;
@@ -368,6 +400,7 @@
     }
   }
   function renderKeyboard(results) {
+    if (freshKeyboardRequired()) { const warning = document.createElement('p'); warning.id = 'keyboardFreshRequired'; warning.setAttribute('role', 'status'); warning.textContent = 'Complete a fresh keyboard traversal to replace ambiguous earlier runs. Interrupted attempts remain incomplete. Then review the new transcript separately.'; results.append(warning); }
     const help = document.createElement('details'); help.className = 'view-help'; help.open = !exportReport.keyboardTest;
     const helpTitle = document.createElement('summary'); helpTitle.textContent = 'How to run and review the keyboard test'; help.append(helpTitle);
     const note = document.createElement('p');
@@ -405,19 +438,28 @@
     const assessmentLabel = document.createElement('label'); assessmentLabel.style.display = 'block'; assessmentLabel.textContent = 'Human assessment of this keyboard run ';
     const assessment = document.createElement('select'); assessment.id = 'keyboardAssessment';
     for (const [value,label] of [['not-reviewed','Not reviewed'],['pass','Pass'],['fail','Fail']]) { const option = document.createElement('option'); option.value = value; option.textContent = label; assessment.append(option); }
+    assessment.disabled = Boolean(freshKeyboardRequired());
     assessment.value = run.assessment?.status || 'not-reviewed'; assessmentLabel.append(assessment); results.append(assessmentLabel);
     const assessmentStatus = document.createElement('p'); assessmentStatus.id = 'keyboardAssessmentStatus'; assessmentStatus.setAttribute('role', 'status');
     assessmentStatus.textContent = run.assessment?.checkedAt ? `Assessment: ${run.assessment.status}, recorded ${run.assessment.checkedAt}. Applies to this run only.` : 'Review the recorded steps, then mark Pass or Fail. This does not fill in the WCAG criterion checklist.'; results.append(assessmentStatus);
     assessment.onchange = async () => {
+      if (freshKeyboardRequired()) { assessment.value = 'not-reviewed'; return; }
       let attribution;
       try { attribution = await auditorAttribution(); }
       catch { assessment.value = run.assessment?.status || 'not-reviewed'; assessmentStatus.textContent = 'Auditor settings could not be read. The assessment was not recorded; open Settings and retry.'; return; }
+      const previousAssessment = run.assessment;
       run.assessment = { status: assessment.value, checkedAt: new Date().toISOString(), runId: run.id, attribution };
       assessment.disabled = true;
       let recoveryError = false;
       if (globalThis.chrome?.runtime?.id) {
         try { const saved = await keyboardMessage('assessment', { runId: run.id, status: assessment.value }); run.assessment = saved.assessment || run.assessment; }
-        catch { recoveryError = true; }
+        catch (error) {
+          if (error.code === 'FRESH_TRAVERSAL_REQUIRED') {
+            if (previousAssessment) run.assessment = previousAssessment; else delete run.assessment;
+            assessment.value = run.assessment?.status || 'not-reviewed'; assessment.disabled = true; assessmentStatus.textContent = error.message; return;
+          }
+          recoveryError = true;
+        }
       }
       exportReport.wcagCoverage = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays);
       await refreshSitemap(true); await saveReport(true, true);
@@ -437,8 +479,146 @@
     results.append(transcript);
     const limitations = document.createElement('p'); limitations.textContent = run.limitations.join(' '); results.append(limitations);
   }
+  async function tooltipMessage(action, payload = {}, filename = exportFilename) {
+    const response = await accessLensFeatures.sendRuntime({type:'access-lens-tooltip',action,filename,...payload});
+    if (!response || response.error) throw new Error(response?.error || 'Tooltip test unavailable.');
+    return response;
+  }
+  function validTooltipPair(pair) {
+    return pair && pair.scanId===exportReport?.scanId && pair.trigger.isConnected && pair.popup.isConnected &&
+      JSON.stringify(accessLensChecks.target(pair.trigger))===JSON.stringify(pair.target) &&
+      JSON.stringify(accessLensChecks.target(pair.popup))===JSON.stringify(pair.popupTarget);
+  }
+  function chooseTooltipPair() {
+    if(!exportReport || tooltipPairDialog || tooltipController || keyboardController || spacingController || discoveryRunning || globalThis.__accessLensScanLock)return;
+    const source=exportReport, filename=exportFilename, inventory=accessLensChecks.elements(), previous=root.activeElement;
+    const forbidden=new Set(['html','body','iframe','frame','script','style','noscript','template','head','meta','link','title']);
+    const rendered=node=>{const box=node.getBoundingClientRect();if(!box.width || !box.height)return false;for(let current=node;current;current=current.parentElement || current.getRootNode().host){const style=getComputedStyle(current);if(['hidden','collapse'].includes(style.visibility) || style.display==='none' || style.contentVisibility==='hidden' || Number.parseFloat(style.opacity)===0)return false;}return true;};
+    const entries=inventory.elements.filter(node=>!forbidden.has(node.localName)).map(node=>({node,target:accessLensChecks.target(node)}))
+      .filter(entry=>entry.target.length<=30 && entry.target.every(part=>part.length<=4000));
+    const dialog=document.createElement('dialog');dialog.id='tooltipPairDialog';dialog.setAttribute('aria-labelledby','tooltipPairTitle');dialog.style.cssText='pointer-events:auto;width:min(700px,calc(100vw - 48px));max-height:80vh;overflow:auto;background:#172b48;color:white;padding:20px;border:2px solid white;font:14px system-ui';
+    const title=document.createElement('h2');title.id='tooltipPairTitle';title.textContent='Choose custom tooltip pair';
+    const help=document.createElement('p');help.id='tooltipPairHelp';help.textContent='Select the trigger and popup by structural path. Trigger choices are rendered; hidden popup elements are included. Selecting does not activate page elements or prove their relationship. Up to 5,000 document/open-shadow elements are inspected; frames and closed roots are excluded.'+(inventory.truncated?' Element limit reached; some choices are unavailable.':'');dialog.setAttribute('aria-describedby',help.id);dialog.append(title,help);
+    const suggestionLabel=document.createElement('label'),suggestionSelect=document.createElement('select');suggestionSelect.id='tooltipPairSuggestion';suggestionLabel.htmlFor=suggestionSelect.id;suggestionLabel.textContent='Previous custom pair suggestions';suggestionSelect.style.cssText='display:block;width:100%;margin:4px 0';
+    const suggestionStatus=document.createElement('p');suggestionStatus.id='tooltipPairSuggestionStatus';suggestionStatus.setAttribute('role','status');
+    const archiveButton=document.createElement('button');archiveButton.id='loadTooltipPairArchive';archiveButton.textContent='Include selected-folder archives';
+    const refreshButton=document.createElement('button');refreshButton.id='refreshTooltipPairSuggestions';refreshButton.textContent='Refresh local suggestions';
+    const suggestionHelp=document.createElement('p');suggestionHelp.textContent='Historical paths only, from earlier custom-pair runs with recorded observations for this page/state. Paths may now identify different content. Review both elements and confirm again. Prior findings, observations and approvals are not restored. Different historical popups may be listed for one trigger.';
+    dialog.append(suggestionLabel,suggestionSelect,suggestionStatus,suggestionHelp,refreshButton,archiveButton);
+    let suggestions=[],suggestionRequest=0;
+    const selectors=[],filters=[],fills=[];
+    for(const [kind,name]of [['trigger','Trigger'],['popup','Popup']]){
+      const filterLabel=document.createElement('label'),filter=document.createElement('input');filter.type='search';filter.style.cssText='display:block;width:100%;margin:4px 0 8px';filter.id='tooltipPair'+name+'Filter';filterLabel.htmlFor=filter.id;filterLabel.textContent=name+' path filter';
+      const label=document.createElement('label'),select=document.createElement('select');select.id='tooltipPair'+name;label.htmlFor=select.id;label.textContent=name+' element';label.style.display='block';select.style.cssText='display:block;width:100%;margin:4px 0';
+      const count=document.createElement('p');count.setAttribute('role','status');
+      const fill=()=>{const selected=select.value;select.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='Choose '+kind;select.append(empty);const matches=entries.filter(entry=>(kind!=='trigger' || rendered(entry.node)) && entry.target.join(' → ').toLowerCase().includes(filter.value.trim().toLowerCase()));
+        const shown=matches.slice(0,200);for(const entry of shown){const option=document.createElement('option');option.value=String(entries.indexOf(entry));option.textContent=entry.target.join(' → ');select.append(option);}if([...select.options].some(option=>option.value===selected))select.value=selected;
+        count.textContent=matches.length+' matching elements; '+shown.length+' shown.'+(matches.length>200?' Refine the path filter to see other elements.':'');};
+      filter.oninput=()=>{confirmation.checked=false;suggestionSelect.value='';fill();update();};select.onchange=()=>{confirmation.checked=false;suggestionSelect.value='';update();};fill();selectors.push(select);filters.push(filter);fills.push(fill);dialog.append(filterLabel,filter,label,select,count);
+    }
+    const confirmationLabel=document.createElement('label'),confirmation=document.createElement('input');confirmation.type='checkbox';confirmation.id='tooltipPairConfirmed';confirmationLabel.append(confirmation,document.createTextNode(' I confirm these are the trigger and popup I intend to test.'));
+    const use=document.createElement('button');use.id='useTooltipPair';use.textContent='Use selected pair';use.disabled=true;
+    const cancel=document.createElement('button');cancel.textContent='Cancel selection';cancel.onclick=()=>dialog.close();
+    const error=document.createElement('p');error.setAttribute('role','alert');
+    function update(){use.disabled=!confirmation.checked || selectors.some(select=>!select.value) || selectors[0].value===selectors[1].value;}
+    function currentPairEntries(item){
+      const trigger=entries.find(entry=>JSON.stringify(entry.target)===JSON.stringify(item.target));
+      const popup=entries.find(entry=>JSON.stringify(entry.target)===JSON.stringify(item.popupTarget));
+      return trigger?.node.isConnected && popup?.node.isConnected && rendered(trigger.node) &&
+        JSON.stringify(accessLensChecks.target(trigger.node))===JSON.stringify(item.target) && JSON.stringify(accessLensChecks.target(popup.node))===JSON.stringify(item.popupTarget)?[trigger,popup]:null;
+    }
+    suggestionSelect.onchange=()=>{
+      confirmation.checked=false;update();if(suggestionSelect.value==='')return;
+      const item=suggestions[Number(suggestionSelect.value)], pair=item && currentPairEntries(item);
+      if(!pair){suggestionStatus.textContent='Those paths are unavailable or changed. Choose both elements manually.';suggestionSelect.value='';return;}
+      for(let index=0;index<2;index++){filters[index].value=pair[index].target.join(' → ');fills[index]();selectors[index].value=String(entries.indexOf(pair[index]));}
+      suggestionStatus.textContent='Historical paths loaded for review. Last observed '+item.finishedAt+'. Confirm this current pair before using it.';update();
+    };
+    async function loadSuggestions(includeArchive=false){
+      const request=++suggestionRequest;suggestionSelect.disabled=true;refreshButton.disabled=true;archiveButton.disabled=true;
+      suggestionStatus.textContent='Loading historical pair suggestions…';
+      try{
+        const result=await tooltipMessage('suggestions',{report:source,includeArchive},filename);
+        if(disposed || !dialog.open || source!==exportReport || tooltipPairDialog!==dialog || request!==suggestionRequest)return;
+        if(result.requiresConfirmation!==true || !Array.isArray(result.items) || result.items.length>100)throw new Error();
+        suggestions=result.items.map(item=>{
+          if(!item || Object.keys(item).some(key=>!['target','popupTarget','sourceScanId','sourceRunId','recordedAt','finishedAt'].includes(key)) || item.sourceScanId===source.scanId ||
+            !Number.isFinite(Date.parse(item.finishedAt)) || Date.parse(item.finishedAt)>Date.parse(source.scannedAt) || Date.parse(item.finishedAt)<Date.parse(item.recordedAt))throw new Error();
+          const fields={reviewId:item.sourceRunId,scanId:item.sourceScanId,status:'not-tested',checkedAt:item.recordedAt,attribution:null};
+          const target=accessLensElementReviews([{...fields,target:item.target}])[0].target,popupTarget=accessLensElementReviews([{...fields,target:item.popupTarget}])[0].target;
+          if(JSON.stringify(target)===JSON.stringify(popupTarget))throw new Error();return {...item,target,popupTarget};
+        });
+        suggestionSelect.replaceChildren();const none=document.createElement('option');none.value='';none.textContent='Choose a historical pair to review';suggestionSelect.append(none);
+        let unavailable=0;for(const [index,item]of suggestions.entries()){
+          const option=document.createElement('option');option.value=String(index);option.disabled=!currentPairEntries(item);if(option.disabled)unavailable++;
+          option.textContent=(option.disabled?'Unavailable now: ':'')+item.target.join(' → ')+' / '+item.popupTarget.join(' → ')+' · '+item.finishedAt;suggestionSelect.append(option);
+        }
+        const archive=result.archiveSources;
+        suggestionStatus.textContent=suggestions.length+' historical pair suggestion(s); '+unavailable+' unavailable in the current element inventory. '+
+          (result.scope==='local-and-selected-folder-archive'?'Searched local evidence and selected-folder archives. ':'Searched local preserved evidence only. ')+
+          (archive && !archive.folderSelected?'No evidence folder selected. ':archive && !archive.archiveFound?'No selected-folder archive was found. ':'')+
+          (result.limited?'Scope limit reached; older pairs may be omitted. ':'')+(archive && (archive.invalid || archive.unreadable)?'Some archive files were invalid or unreadable; results are partial. ':'')+
+          'Choose a suggestion, then review and confirm both current elements.';
+      }catch{
+        if(!disposed && source===exportReport && tooltipPairDialog===dialog && request===suggestionRequest){suggestions=[];suggestionSelect.replaceChildren();suggestionStatus.textContent='Suggestions could not be read. Choose both elements manually, or restore evidence-folder access and retry. Historical evidence was not changed.';}
+      }finally{if(tooltipPairDialog===dialog && request===suggestionRequest){suggestionSelect.disabled=!suggestions.length;refreshButton.disabled=false;archiveButton.disabled=false;}}
+    }
+    refreshButton.onclick=()=>loadSuggestions();archiveButton.onclick=()=>loadSuggestions(true);
+    confirmation.onchange=update;
+    use.onclick=()=>{const trigger=entries[Number(selectors[0].value)],popup=entries[Number(selectors[1].value)];
+      const pair={scanId:source.scanId,trigger:trigger.node,popup:popup.node,target:trigger.target,popupTarget:popup.target};
+      if(source!==exportReport || !validTooltipPair(pair)){error.textContent='The page or selection changed. Cancel and choose the pair again.';use.disabled=true;return;}
+      tooltipPair=pair;tooltipTarget=JSON.stringify(pair.target);dialog.close();render();root.querySelector('#runTooltip')?.focus();};
+    dialog.append(confirmationLabel,error,use,cancel);root.append(dialog);tooltipPairDialog=dialog;
+    dialog.addEventListener('close',()=>{dialog.remove();if(tooltipPairDialog===dialog)tooltipPairDialog=null;if(!disposed && previous?.isConnected)previous.focus({preventScroll:true});},{once:true});dialog.showModal();selectors[0].focus();loadSuggestions();
+  }
+  async function runTooltip() {
+    if (!exportReport || !tooltipTarget || tooltipController || keyboardController || spacingController || discoveryRunning || globalThis.__accessLensScanLock) return;
+    if(tooltipPair && !validTooltipPair(tooltipPair)){tooltipPair=null;tooltipTarget='';checksError='The custom pair changed. Select both elements again.';render();return;}
+    const pair=tooltipPair;
+    const snapshot=exportReport, filename=exportFilename, address=location.href, originalFocus=root.activeElement || document.activeElement;
+    const scroll={x:scrollX,y:scrollY}, visibility=$('aside').style.visibility, measuring=globalThis.__accessLensMeasuring;
+    const controller=new AbortController(); tooltipController=controller; checksError='';
+    globalThis.__accessLensScanLock=true; globalThis.__accessLensMeasuring=true;
+    let ready, stop, preparationTimedOut=false;
+    $('#scan').disabled=true;$('#export').disabled=true;viewSelect.disabled=true;stateSlot.disabled=true;
+    try {
+      const response=await tooltipMessage('begin',{target:JSON.parse(tooltipTarget),report:snapshot,...(pair?{selectionSource:'auditor-selected-pair',popupTarget:pair.popupTarget,pairConfirmed:true}:{})},filename);tooltipToken=response.token;
+      if (!tooltipToken || controller.signal.aborted || disposed) return;
+      $('aside').inert=true;$('aside').style.visibility='hidden';$('#overlay').replaceChildren();
+      ready=document.createElement('div');ready.id='tooltipReady';ready.setAttribute('role','dialog');ready.setAttribute('aria-label','Prepare active tooltip test');ready.style.cssText='pointer-events:auto;position:fixed;right:12px;top:70px;width:min(350px,calc(100vw - 64px));box-sizing:border-box;padding:16px;background:#172b48;color:white;border:2px solid white;font:14px system-ui';
+      const instructions=document.createElement('p');instructions.id='tooltipInstructions';instructions.textContent=(pair?'Auditor-selected pair: the extension has not inferred an association. ':'')+'Keep the debugging banner open. This tests one selected trigger with pointer movement, keyboard focus and Escape. Keep this tab active and avoid other input. It samples visibility before and after two three-second waits; application handlers may run. Focus and scroll restoration cannot undo application changes.';
+      const begin=document.createElement('button');begin.id='beginTooltip';begin.textContent='Begin selected tooltip test';begin.setAttribute('aria-describedby','tooltipInstructions');
+      const cancel=document.createElement('button');cancel.textContent='Cancel preparation';cancel.onclick=()=>controller.abort();ready.append(instructions,begin,cancel);root.append(ready);begin.focus();
+      const proceed=await new Promise(resolve=>{
+        const finish=value=>{clearTimeout(timer);controller.signal.removeEventListener('abort',abort);begin.onclick=null;resolve(value);};
+        const abort=()=>finish(false),timer=setTimeout(()=>{preparationTimedOut=true;finish(false);},85000);
+        begin.onclick=()=>finish(true);controller.signal.addEventListener('abort',abort,{once:true});if(controller.signal.aborted)abort();
+      });
+      if(!proceed || disposed){if(preparationTimedOut)checksError='Tooltip preparation timed out. Prepare again when ready.';return;}ready.remove();ready=null;
+      stop=document.createElement('button');stop.id='stopTooltip';stop.textContent='Stop tooltip test';stop.style.cssText='pointer-events:auto;position:fixed;right:12px;top:12px;padding:12px;background:#172b48;color:white;border:2px solid white;font:14px system-ui';root.append(stop);
+      const cancelRun=()=>{tooltipMessage('cancel',{token:tooltipToken},filename).catch(()=>{});};
+      controller.signal.addEventListener('abort',cancelRun,{once:true});stop.onclick=()=>controller.abort();
+      try {
+        const result=await tooltipMessage('run',{token:tooltipToken},filename);
+        const check=accessLensTooltipInteraction(result.check);
+        if(!disposed && snapshot===exportReport && address===location.href && check.scanId===snapshot.scanId) {
+          snapshot.supplementalChecks.checks=accessLensWithTooltipInteraction(snapshot.supplementalChecks.checks,check);
+          await refreshSitemap(true);await saveReport(true,true);
+        }
+      } finally {controller.signal.removeEventListener('abort',cancelRun);}
+    } catch(error) {checksError=error.message;}
+    finally {
+      if(tooltipToken)await tooltipMessage('cancel',{token:tooltipToken,...(preparationTimedOut?{reason:'time-limit'}:{})},filename).catch(()=>{});
+      tooltipToken=null;ready?.remove();stop?.remove();tooltipController=null;globalThis.__accessLensScanLock=false;
+      if(measuring===undefined)delete globalThis.__accessLensMeasuring;else globalThis.__accessLensMeasuring=measuring;
+      if(!disposed){$('aside').inert=false;$('aside').style.visibility=visibility;$('#scan').disabled=false;$('#export').disabled=false;viewSelect.disabled=false;stateSlot.disabled=false;
+        if(address===location.href){scrollTo(scroll.x,scroll.y);if(originalFocus?.isConnected)originalFocus.focus({preventScroll:true});}
+        render();root.querySelector('#runTooltip')?.focus({preventScroll:true});}
+    }
+  }
   async function runSpacing() {
-    if (!exportReport || spacingController || keyboardController || discoveryRunning) return;
+    if (!exportReport || spacingController || keyboardController || discoveryRunning || tooltipController) return;
     if (globalThis.__accessLensScanLock) { checksError = 'Another scan is running. Wait for it to finish, then retry.'; render(); return; }
     const snapshot = exportReport;
     spacingController = new AbortController(); checksError = '';
@@ -457,7 +637,7 @@
     }
   }
   async function runControlDiscovery() {
-    if (!exportReport || discoveryRunning || keyboardController || spacingController) return;
+    if (!exportReport || discoveryRunning || keyboardController || spacingController || tooltipController) return;
     if (globalThis.__accessLensScanLock) { checksError = 'Another scan is running. Wait for it to finish.'; render(); return; }
     const snapshot = exportReport, filename = exportFilename;
     discoveryRunning = true; checksError = ''; globalThis.__accessLensScanLock = true;
@@ -487,7 +667,7 @@
     const note = document.createElement('p'); note.textContent = 'Additional automated evidence for human review. Candidates are not confirmed WCAG failures; no detected indicators is not a pass. Findings cover the current viewport and page state.'; help.append(note);
     if (!globalThis.accessLensChecks) { const unavailable = document.createElement('p'); unavailable.textContent = 'Reload the latest extension and refresh this page to enable these checks.'; results.append(unavailable); return; }
     const spacing = document.createElement('button'); spacing.id = 'runTextSpacing'; spacing.textContent = 'Run text-spacing stress test'; spacing.onclick = runSpacing; results.append(spacing);
-    spacing.disabled = discoveryRunning;
+    spacing.disabled = discoveryRunning || Boolean(tooltipController);
     const discover = document.createElement('button'); discover.id = 'runControlDiscovery'; discover.textContent = 'Discover additional controls'; discover.disabled = discoveryRunning; discover.onclick = runControlDiscovery; results.append(discover);
     if (discoveryRunning) {
       const cancel = document.createElement('button'); cancel.id = 'cancelControlDiscovery'; cancel.textContent = 'Cancel control discovery'; cancel.onclick = cancelControlDiscovery; results.append(cancel);
@@ -497,16 +677,34 @@
     const description = document.createElement('p'); description.textContent = 'Temporarily applies WCAG text-spacing values, measures new/worse clipping, and restores the original styles. The page may briefly reflow. Related manual assessments need revalidation after new evidence.'; help.append(description);
     if (checksError) { const error = document.createElement('p'); error.setAttribute('role', 'alert'); error.textContent = checksError; results.append(error); }
     const snapshot = exportReport.supplementalChecks;
+    const tooltipHelp=document.createElement('p');tooltipHelp.textContent='Passive tooltip discovery lists declared tooltips and description triggers, including hidden states. An active test moves the pointer, focuses one selected trigger and sends Escape; it does not click or type. Review actual visibility and focus observations manually. Locate the trigger first, keep the tab active and use Stop to cancel. Application handlers may run; restoring focus/scroll cannot undo their changes.';results.append(tooltipHelp);
+    const tooltipLabel=document.createElement('label');tooltipLabel.textContent='Active tooltip trigger ';
+    const tooltipSelect=document.createElement('select');tooltipSelect.id='tooltipTrigger';
+    const none=document.createElement('option');none.value='';none.textContent='Choose one rendered trigger';tooltipSelect.append(none);
+    const tooltipCandidates=(snapshot?.checks.find(item=>item.id==='tooltip-content')?.observations || []).filter(item=>item.measurements.tooltipTriggerReference && item.measurements.singleTooltipReference && item.measurements.rendered);
+    tooltipCandidates.forEach((item,index)=>{const option=document.createElement('option');option.value=JSON.stringify(item.target);option.textContent='Trigger '+(index+1)+': '+item.target.join(' → ');tooltipSelect.append(option);});
+    if(tooltipPair && !validTooltipPair(tooltipPair)){tooltipPair=null;tooltipTarget='';}
+    if(tooltipPair){const option=document.createElement('option');option.dataset.customPair='true';option.value=JSON.stringify(tooltipPair.target);option.textContent='Auditor-selected pair: '+tooltipPair.target.join(' → ');tooltipSelect.prepend(option);}
+    if(!tooltipPair && !tooltipCandidates.some(item=>JSON.stringify(item.target)===tooltipTarget))tooltipTarget='';tooltipSelect.value=tooltipTarget;
+    const tooltipRun=document.createElement('button');tooltipRun.id='runTooltip';tooltipRun.textContent='Prepare active tooltip test';tooltipRun.disabled=!tooltipTarget || !globalThis.chrome?.runtime?.id || discoveryRunning || Boolean(tooltipController);
+    tooltipSelect.onchange=()=>{if(tooltipPair && tooltipSelect.selectedOptions[0]?.dataset.customPair!=='true'){tooltipPair=null;tooltipSelect.querySelector('option[data-custom-pair]')?.remove();root.querySelector('#tooltipPairSummary')?.remove();}tooltipTarget=tooltipSelect.value;tooltipRun.disabled=!tooltipTarget || !globalThis.chrome?.runtime?.id || discoveryRunning || Boolean(tooltipController || keyboardController || spacingController);};tooltipRun.onclick=runTooltip;
+    tooltipLabel.append(tooltipSelect);results.append(tooltipLabel,tooltipRun);
+    const choosePair=document.createElement('button');choosePair.id='chooseTooltipPair';choosePair.textContent='Choose custom trigger and popup';choosePair.disabled=!globalThis.chrome?.runtime?.id || Boolean(tooltipController || keyboardController || spacingController) || discoveryRunning;choosePair.onclick=chooseTooltipPair;results.append(choosePair);
+    if(tooltipPair){const pairing=document.createElement('p');pairing.id='tooltipPairSummary';pairing.textContent='Auditor-selected popup: '+tooltipPair.popupTarget.join(' → ')+'. Pairing is attribution, not a verified relationship or criterion decision.';results.append(pairing);}
     const summary = document.createElement('p'); summary.id = 'additionalSummary';
-    summary.textContent = snapshot ? `${snapshot.checks.length} evidence checks recorded at ${snapshot.recordedAt}. Viewport: ${snapshot.viewport.width} x ${snapshot.viewport.height} CSS pixels; document width: ${snapshot.viewport.documentWidth}. ${snapshot.truncated ? 'Element limit reached; scope is limited.' : ''}` : 'No supplemental evidence was recorded. Scan again.';
+    summary.textContent = snapshot ? `${snapshot.checks.length} evidence checks; passive snapshot recorded at ${snapshot.recordedAt}. Active runs show their own times. Viewport: ${snapshot.viewport.width} x ${snapshot.viewport.height} CSS pixels; document width: ${snapshot.viewport.documentWidth}. ${snapshot.truncated ? 'Element limit reached; scope is limited.' : ''}` : 'No supplemental evidence was recorded. Scan again.';
     results.append(summary);
     const records = [...(exportReport.textSpacingTest ? [exportReport.textSpacingTest] : []), ...(snapshot?.checks || [])];
     for (const check of records) {
-      const card = document.createElement('details'); card.className = 'rule supplemental'; card.dataset.check = check.id;
-      const heading = document.createElement('summary'); heading.textContent = `${check.name}: ${check.observations.length}${check.truncated ? '+' : ''} review candidate(s)`; card.append(heading);
+      const card = document.createElement('details'); card.className = 'rule supplemental'; card.dataset.check = check.id;if(check.id==='tooltip-interaction')card.dataset.trigger=JSON.stringify(check.target);
+      const heading = document.createElement('summary'); heading.textContent = `${check.name}${check.id==='tooltip-interaction'?' — '+check.target.join(' → ')+' ('+check.status+')':''}: ${check.observations.length}${check.truncated ? '+' : ''} review candidate(s)`; card.append(heading);
       const scope = document.createElement('p'); scope.textContent = `${check.status}. Related criteria: ${check.criteria.join(', ')}. Human review required.`; card.append(scope);
       if (check.id === 'listener-interaction') {
         const detail = document.createElement('p'); detail.textContent = `Finished ${check.finishedAt}. Inspected ${check.inspectedElements} element(s). ${check.delegatedListeners ? 'Document/window listeners leave delegated controls unresolved. ' : ''}${check.framesPresent ? 'Frames excluded. ' : ''}${check.status === 'interrupted' ? `Interrupted (${check.reason.replaceAll('-', ' ')}); only recorded candidates were inspected. ` : ''}Complete element enumeration is not established. No input was sent.`; card.append(detail);
+      }
+      if (check.id === 'tooltip-interaction') { const detail=document.createElement('p');detail.textContent=(check.selectionSource==='auditor-selected-pair'?'Auditor-selected trigger/popup pair. ':check.selectionSource==='declared-association'?'Declared tooltip association. ':'Selection provenance not recorded (legacy). ')+'Latest active result for trigger '+check.target.join(' → ')+'. This records bounded hover/focus/Escape observations for one trigger. A completed observation sequence is not a WCAG Pass. Started '+check.recordedAt+'; last recorded '+check.finishedAt+'. Initial popup visibility: '+check.initialPopupVisible+'. Status: '+check.status+' ('+check.reason+'). Other controls, delays, exceptions and visual judgment remain manual.';card.append(detail); }
+      if (check.id === 'fragment-navigation') {
+        const detail = document.createElement('p'); detail.textContent = 'These same-document fragment links have no resolved destination in the current document. Review whether each is a skip link, script-driven control or another kind of link; verify keyboard focus and alternative bypass mechanisms. This is a manual review candidate, not a confirmed WCAG failure. Existing targets do not prove successful bypass.'; card.append(detail);
       }
       if (check.id === 'text-spacing') {
         const timing = document.createElement('p'); timing.textContent = `Tested ${check.finishedAt}. ${check.overrideProblems.length} element(s) did not match all requested spacing values. Styles restored. ${check.limitations.join(' ')}`; card.append(timing);
@@ -574,6 +772,7 @@
   }
   function render() {
     if (!report) return;
+    refreshHistoryConflicts();
     attentionRuleCache = new WeakMap();
     attentionElements = new Set([...report.results.violations, ...report.results.incomplete, ...report.inventory.alerts]
       .flatMap(rule => rule.nodes.map(node => resolve(node.target))).filter(Boolean));
@@ -583,6 +782,18 @@
     viewSelect.value = view;
     $('#viewTitle').textContent = view==='Details' ? categories[category] : view;
     const results = $('.results'); results.replaceChildren();
+    if (exportReport?.completeness?.excludedFrames > 0) {
+      const frames = document.createElement('details'); frames.id = 'frameAuditGuidance'; frames.className = 'inspection-note';
+      const heading = document.createElement('summary'); heading.textContent = exportReport.completeness.excludedFrames + ' excluded frame(s) — separate audits required'; frames.append(heading);
+      for (const text of [
+        'This scan excludes embedded frames, including same-origin frames. Keep the parent audit and any frame audits separate.',
+        'Where a frame has an independently openable page, open it yourself and scan its relevant states separately. A standalone scan does not verify how the frame behaves when embedded; review sizing, focus, keyboard entry/exit and interactions in the parent page.',
+        'For inline (srcdoc), sandboxed, inaccessible or otherwise unopenable frame content, record the remaining manual review and uncertainty. Do not treat excluded content as freshly verified. Separate frame scans do not clear this parent scope warning.'
+      ]) { const paragraph = document.createElement('p'); paragraph.textContent = text; frames.append(paragraph); }
+      const review = document.createElement('button'); review.id = 'reviewFrameScope'; review.textContent = 'Review full-page scope';
+      review.onclick = () => { view = 'Manual'; selected = null; render(); root.querySelector('[data-check="scope-pages"]')?.focus(); };
+      frames.append(review); results.append(frames);
+    }
     if (attentionOnly && !['Changes', 'Manual', 'Keyboard test', 'Additional checks', 'Sitemap', 'Site report'].includes(view)) {
       const note = document.createElement('p'); note.id = 'findingFilterNote'; note.className = 'inspection-note';
       note.textContent = 'Showing detected issues and review candidates. Show All includes informational inventories and passed checks. Counts above remain totals; manual WCAG review is still required.';
@@ -627,6 +838,13 @@
           const title = document.createElement('summary'); title.textContent = `${new URL(page.pagePath).pathname} · ${page.status} · ${page.states.length} state(s)`; card.append(title);
           for (const state of page.states) {
             const p = document.createElement('p'); p.textContent = `State ${state.filename.slice(12, 24)} · ${state.scannedAt}: ${state.automated.violations} automated issues, ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass, ${state.manual.fail} fail, ${state.manual.notApplicable} not applicable, ${state.manual.notTested} not tested, ${state.manual.needsRevalidation} need revalidation.${state.keyboard ? ' Keyboard assessment: ' + state.keyboard.reviewStatus + '.' : ''}${state.stale ? ' Stale scan.' : ''}${state.limited ? ' Limited scope.' : ''}`; card.append(p);
+            if(state.tooltipInteractions?.length || state.tooltipRunConflicts?.length){
+              const tooltipList=document.createElement('details');tooltipList.className='saved-tooltip-results';
+              const heading=document.createElement('summary');heading.textContent='Active tooltip results: '+(state.tooltipInteractions?.length || 0)+' trigger(s)';tooltipList.append(heading);
+              for(const check of state.tooltipInteractions || []){const row=document.createElement('p');row.textContent=check.target.join(' → ')+' · '+check.status+' · '+check.finishedAt;tooltipList.append(row);}
+              if(state.tooltipRunConflicts?.length){const warning=document.createElement('p');warning.textContent=state.tooltipRunConflicts.length+' trigger(s) have ambiguous equal-time observations; run fresh tests. Original records remain historical.';tooltipList.append(warning);}
+              card.append(tooltipList);
+            }
             const decisions = document.createElement('ul');
             for (const [id, check] of Object.entries(state.manualChecks)) { const item = document.createElement('li'); item.textContent = `${id}: ${check.status} · reviewed ${check.checkedAt}${state.manualReview[id]?.needsRevalidation ? ' · needs revalidation' : ''}`; decisions.append(item); } card.append(decisions);
           }
@@ -1186,6 +1404,7 @@
   }
   async function scan() {
     if ($('#scan').disabled) return;
+    tooltipPairDialog?.close();tooltipPair=null;
     const controller = new AbortController(); scanController = controller;
     const previous = { report, exportReport, exportFilename, currentBaseline, activeSession, comparison, scanPolicy, manualAttempt,
       identity: globalThis.accessLensIdentity, stateSlot: completedStateSlot, meta: $('#meta').textContent, workflow: workflowStatus.textContent };
@@ -1239,6 +1458,8 @@
           const previous = await accessLensFeatures.sendRuntime({ type: 'access-lens-history', filename: exportFilename });
           if (previous?.error) throw new Error();
           activeSession = { baseline: previous.baseline, checklist: previous.checklist || {},
+            ...(previous.keyboardRunConflict ? { keyboardRunConflict: previous.keyboardRunConflict } : {}),
+            ...(previous.reviewConflicts ? { reviewConflicts: previous.reviewConflicts, reviewConflictCount: previous.reviewConflictCount, reviewConflictsTruncated: previous.reviewConflictsTruncated } : {}),
             ...(previous.historicalFindings ? { historicalFindings: previous.historicalFindings } : {}),
             ...(previous.findingVerifications ? { findingVerifications: previous.findingVerifications } : {}) };
           if (previous.keyboardTest) exportReport.keyboardTest = previous.keyboardTest;
@@ -1247,11 +1468,22 @@
       comparison = accessLensWorkflow.compare(activeSession?.baseline, currentBaseline);
       activeSession ||= { checklist: {} };
       exportReport.manualChecks = activeSession.checklist;
+      refreshHistoryConflicts();
       if (activeSession.findingVerifications?.length) exportReport.findingVerifications = activeSession.findingVerifications;
       if (globalThis.accessLensKeyboard && globalThis.chrome?.runtime?.id) {
         try {
           const previousKeyboard = await keyboardMessage('latest');
-          if (previousKeyboard.run && (!exportReport.keyboardTest || Date.parse(previousKeyboard.run.startedAt) >= Date.parse(exportReport.keyboardTest.startedAt))) exportReport.keyboardTest = previousKeyboard.run;
+          if (previousKeyboard.freshTraversalRequiredAfter) activeSession.keyboardRunConflict = { kind: 'keyboard-run', startedAt: previousKeyboard.freshTraversalRequiredAfter, requiredAction: 'fresh-traversal' };
+          let recovered = previousKeyboard.run;
+          if (freshKeyboardRequired() && recovered && recovered.status !== 'completed') { recovered = { ...recovered }; delete recovered.assessment; }
+          for (const conflict of activeSession.reviewConflicts || []) {
+            if (conflict.kind === 'keyboard-run' && Date.parse(recovered?.startedAt) <= Date.parse(conflict.startedAt)) recovered = null;
+            if (conflict.kind === 'keyboard-assessment' && recovered && (recovered.id === conflict.runId || conflict.legacySubject && recovered.startedAt === conflict.startedAt) &&
+              !(Date.parse(recovered.assessment?.checkedAt) > Math.max(...conflict.decisions.map(record => Date.parse(record.checkedAt)).filter(Number.isFinite)))) {
+              recovered = { ...recovered }; delete recovered.assessment;
+            }
+          }
+          if (recovered && (!exportReport.keyboardTest || Date.parse(recovered.startedAt) >= Date.parse(exportReport.keyboardTest.startedAt))) exportReport.keyboardTest = recovered;
         } catch { /* Scanning is available even if keyboard recovery is unavailable. */ }
       }
       controller.signal.throwIfAborted();
@@ -1369,6 +1601,7 @@
         if (response.review?.checklist) for (const [id, record] of Object.entries(response.review.checklist)) activeSession.checklist[id] = accessLensWorkflow.mergeReview(activeSession.checklist[id], record);
         if (response.review?.findingVerifications) snapshot.findingVerifications = activeSession.findingVerifications = accessLensWorkflow.mergeVerifications(snapshot.findingVerifications, response.review.findingVerifications);
         if (response.review?.keyboardTest) snapshot.keyboardTest = response.review.keyboardTest;
+        applySavedTooltipChecks(snapshot,response.review?.tooltipChecks);
         snapshot.wcagCoverage = accessLensWorkflow.coverage(snapshot, scanPolicy.staleDays);
         setReviewConflict(response, snapshot, context.filename);
         saveStatus.textContent = `New confirmation preserved with its own attribution and timestamp. ${response.error || (response.saved ? 'JSON saved.' : 'Evidence retained locally.')}`;
@@ -1384,6 +1617,12 @@
       }
     };
     root.append(dialog); dialog.showModal(); choice.focus();
+  }
+  function applySavedTooltipChecks(snapshot, checks) {
+    if(!checks?.length)return;
+    const runs=checks.map(accessLensTooltipInteraction);
+    if(runs.some(check=>check.scanId!==snapshot.scanId))throw new Error('Saved tooltip evidence belongs to another scan.');
+    snapshot.supplementalChecks={...(snapshot.supplementalChecks || {}),checks:[...(snapshot.supplementalChecks?.checks || []).filter(check=>check.id!=='tooltip-interaction'),...accessLensMergeTooltipInteractions((snapshot.supplementalChecks?.checks || []).filter(check=>check.id==='tooltip-interaction'),runs)]};
   }
   async function saveReport(automatic = false, decisionsChanged = false) {
     if (!exportReport) return;
@@ -1409,8 +1648,9 @@
           snapshot.findingVerifications = activeSession.findingVerifications;
         }
         if (response.review.keyboardTest && (!snapshot.keyboardTest || Date.parse(response.review.keyboardTest.startedAt) >= Date.parse(snapshot.keyboardTest.startedAt))) snapshot.keyboardTest = response.review.keyboardTest;
+        applySavedTooltipChecks(snapshot,response.review.tooltipChecks);
         snapshot.wcagCoverage = accessLensWorkflow.coverage(snapshot, scanPolicy.staleDays);
-        if (view === 'Manual' || view === 'Keyboard test') render();
+        if (view === 'Manual' || view === 'Keyboard test' || view === 'Additional checks') render();
       }
       if (response.queued) {
         saveStatus.textContent = `JSON queued locally for retry. ${response.error || 'Restore folder access in Settings.'}`;
@@ -1446,12 +1686,13 @@
     }
   }
   $('#export').onclick=()=>saveReport();
-  function close() { cancelControlDiscovery(); scanController?.abort(); spacingController?.abort(); keyboardController?.abort(); if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {}); disposed=true; statusObserver.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll',position,true); window.removeEventListener('resize',position); window.removeEventListener('pagehide',onPageHide); host.remove(); delete globalThis.__accessLens; }
+  function close() { tooltipPairDialog?.close();cancelControlDiscovery(); tooltipController?.abort(); scanController?.abort(); spacingController?.abort(); keyboardController?.abort(); if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {}); disposed=true; statusObserver.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll',position,true); window.removeEventListener('resize',position); window.removeEventListener('pagehide',onPageHide); host.remove(); delete globalThis.__accessLens; }
   $('[aria-label="Close analyzer"]').onclick=close; globalThis.__accessLens=() => { if (scanController) cancelScan(); else close(); };
   window.addEventListener('scroll',position,true); window.addEventListener('resize',position);
   const onPageHide = async () => {
     cancelControlDiscovery();
     scanController?.abort();
+    tooltipController?.abort();
     spacingController?.abort();
     keyboardController?.abort();
     if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {});

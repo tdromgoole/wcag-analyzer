@@ -46,6 +46,7 @@ globalThis.accessLensControlDiscoveryDriver = {
       return { ok: true };
     }
     if (message.action !== 'run') return { error: 'Unsupported discovery action.' };
+      if (globalThis.accessLensTooltipDriver?.session) return { error: 'Tooltip testing is running. Stop it first.' };
     if (this.session || globalThis.accessLensKeyboardDriver?.session) return { error: 'Another debugger test is running. Stop it before discovery.' };
     const session = { tabId: sender.tab.id, documentId: sender.documentId, attached: false, group: `access-lens-discovery-${crypto.randomUUID()}` };
     session.interrupted = new Promise(resolve => { session.interrupt = () => resolve({ interrupted: true }); });
@@ -69,6 +70,7 @@ globalThis.accessLensControlDiscoveryDriver = {
       const settings = await accessLensSettings.read();
       if (accessLensFeatures.policy(settings, sender.url).excluded) return { error: 'This page is excluded in Settings.' };
       if (!await chrome.permissions.contains({ permissions: ['debugger'] })) return { error: 'Browser debugger access is unavailable.' };
+      if (globalThis.accessLensTooltipDriver?.session) return { error: 'Tooltip testing is running. Stop it first.' };
       report = accessLensSettings.normalizeEvidence(message.report);
       const address = new URL(sender.url); address.username = ''; address.password = ''; address.search = ''; address.hash = '';
       if (report.pagePath !== address.href || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(report.scanId || '') || !Array.isArray(report.supplementalChecks?.checks)) return { error: 'Scan this page again before discovery.' };

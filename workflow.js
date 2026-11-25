@@ -40,6 +40,89 @@ globalThis.accessLensWorkflow = {
     }
     return { ...newest, elementReviews: accessLensElementReviews([...records.values()]) };
   },
+  readReviewEvidence(sources, currentScanId) {
+    // Derived read projection only. Never create a replacement human decision
+    // to break a tie, and never mutate the preserved source records.
+    const reviewConflicts = [], blockedChecks = new Set();
+    let reviewConflictCount = 0;
+    const disclose = (subject, records) => {
+      reviewConflictCount++;
+      if (subject.checkId) blockedChecks.add(subject.checkId);
+      if (reviewConflicts.length >= 100) return;
+      const decisions = new Map();
+      for (const record of records) {
+        const item = { status: record.status, checkedAt: Number.isFinite(Date.parse(record.checkedAt)) ? new Date(record.checkedAt).toISOString() : null,
+          attribution: globalThis.accessLensAttribution ? accessLensAttribution(record.attribution) : null };
+        decisions.set(JSON.stringify(item), item);
+      }
+      const ordered = [...decisions.values()].sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+      reviewConflicts.push({ ...subject, decisions: ordered.slice(0, 10), decisionCount: ordered.length, decisionsTruncated: ordered.length > 10 });
+    };
+    const latest = (records, subject, active = true) => {
+      const dated = records.filter(record => Number.isFinite(Date.parse(record?.checkedAt)));
+      if (!dated.length) return undefined;
+      const time = Math.max(...dated.map(record => Date.parse(record.checkedAt)));
+      const candidates = dated.filter(record => Date.parse(record.checkedAt) === time);
+      if (new Set(candidates.map(record => record.status)).size > 1) {
+        if (active) disclose(subject, candidates);
+        return undefined;
+      }
+      const key = record => JSON.stringify([record.status, record.checkedAt, record.attribution || null, record.applicabilityDecision || null]);
+      return candidates.slice().sort((a,b) => key(a).localeCompare(key(b)))[0];
+    };
+    const checklist = {};
+    for (const [id] of this.checklist) {
+      const candidates = sources.map(source => source.checklist?.[id]).filter(Boolean);
+      const selected = latest(candidates, { kind: 'criterion', checkId: id });
+      const elements = new Map();
+      for (const candidate of candidates) for (const record of candidate.elementReviews || []) {
+        const key = JSON.stringify([record.scanId, record.target]);
+        const list = elements.get(key) || []; list.push(record); elements.set(key, list);
+      }
+      const elementReviews = [];
+      for (const records of elements.values()) {
+        const subject = records[0];
+        const chosen = latest(records, { kind: 'element', checkId: id, scanId: subject.scanId, target: subject.target }, !currentScanId || subject.scanId === currentScanId);
+        if (chosen) elementReviews.push(chosen);
+      }
+      if (selected && !blockedChecks.has(id)) checklist[id] = { ...selected,
+        ...(candidates.some(record => record.elementReviews) ? { elementReviews } : {}) };
+    }
+    const findings = new Map();
+    for (const source of sources) for (const record of source.findingVerifications || []) {
+      const list = findings.get(record.findingId) || []; list.push(record); findings.set(record.findingId, list);
+    }
+    const findingVerifications = [];
+    for (const [findingId, records] of findings) {
+      const selected = latest(records, { kind: 'finding-verification', findingId });
+      if (selected) findingVerifications.push(selected);
+    }
+    let keyboardTest, keyboardRunConflict;
+    const runs = sources.map(source => source.keyboardTest).filter(run => run && Number.isFinite(Date.parse(run.startedAt)));
+    if (runs.length) {
+      const groups = new Map();
+      for (const run of runs) { const key = Date.parse(run.startedAt), group = groups.get(key) || []; group.push(run); groups.set(key, group); }
+      const tied = [...groups].filter(([, group]) => new Set(group.map(run => run.id)).size > 1).sort((a,b) => b[0]-a[0])[0];
+      const boundaries = runs.map(run => Date.parse(run.freshTraversalAfter)).filter(Number.isFinite);
+      const boundary = Math.max(tied?.[0] ?? -Infinity, ...boundaries);
+      if (Number.isFinite(boundary) && !runs.some(run => run.status === 'completed' && Date.parse(run.startedAt) > boundary)) {
+        keyboardRunConflict = { kind: 'keyboard-run', startedAt: new Date(boundary).toISOString(), requiredAction: 'fresh-traversal',
+          ...(tied ? { runCount: new Set(tied[1].map(run => run.id)).size } : { priorAmbiguity: true }) };
+        disclose(keyboardRunConflict, (tied?.[1] || runs).map(run => run.assessment || { status: 'not-reviewed' }));
+      }
+      const started = Math.max(...runs.map(run => Date.parse(run.startedAt)));
+      const candidates = runs.filter(run => Date.parse(run.startedAt) === started);
+      if (new Set(candidates.map(run => run.id)).size === 1) {
+        keyboardTest = { ...candidates.slice().sort((a,b) => (Date.parse(b.finishedAt) || 0) - (Date.parse(a.finishedAt) || 0) || (b.entries?.length || 0) - (a.entries?.length || 0))[0] };
+        const runId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(keyboardTest.id) ? { runId: keyboardTest.id } : { legacySubject: true };
+        const assessment = latest(candidates.map(run => run.assessment).filter(Boolean), { kind: 'keyboard-assessment', startedAt: keyboardTest.startedAt, ...runId });
+        if (assessment && !keyboardRunConflict) keyboardTest.assessment = assessment; else delete keyboardTest.assessment;
+      }
+    }
+    return { checklist, findingVerifications, keyboardTest, reviewConflicts, reviewConflictCount,
+      reviewConflictsTruncated: reviewConflictCount > reviewConflicts.length, blockedChecks: [...blockedChecks],
+      ...(keyboardRunConflict ? { keyboardRunConflict } : {}) };
+  },
   async sitemap(address = location.href, discover = true) {
     const current = new URL(address);
     const addresses = new Map([[current.href, current]]);
@@ -289,9 +372,10 @@ globalThis.accessLensWorkflow = {
     const keyboard = report.keyboardTest;
     const assessment = keyboard?.assessment || { status: 'not-reviewed' };
     const keyboardChecked = Date.parse(assessment.checkedAt);
-    const keyboardReviewStatus = assessment.status === 'pass' &&
+    let keyboardReviewStatus = assessment.status === 'pass' &&
       (keyboard.scannedAt !== report.scannedAt || !Number.isFinite(keyboardChecked) || keyboardChecked < Date.parse(keyboard.finishedAt) || Date.now() - keyboardChecked > days * 86400000)
       ? 'needs-revalidation' : assessment.status;
+    if (keyboard?.freshTraversalAfter && keyboard.status !== 'completed' && assessment.status !== 'fail') keyboardReviewStatus = 'needs-review';
     return { standard: 'WCAG 2.2', level: 'AA', total: criteria.length, counts,
       reviewComplete: criteria.every(c => ['pass','not-applicable'].includes(c.status)) && scopeChecks.every(c => c.status === 'pass') && (!keyboard || keyboardReviewStatus === 'pass'), scopeChecks,
       conformanceEstablished: false,

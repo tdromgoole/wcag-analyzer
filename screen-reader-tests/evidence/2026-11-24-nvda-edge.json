@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "1.0",
+  "reportType": "synthetic-laboratory-nvda-verification",
+  "verificationId": "86e43485-b3a4-4cf6-a530-3a01feb9be39",
+  "recordedAt": "2026-11-24T06:46:14.032Z",
+  "fixtureVersion": "25",
+  "configuration": {
+    "synth": "espeak",
+    "voice": "en",
+    "requestedRate": 30,
+    "manualFocusModeEnabled": false,
+    "userAskedToFocusFixture": false
+  },
+  "runs": [
+    {
+      "sourceReport": "test-results/nvda-run.json",
+      "sourceSha256": "8e15aab275495b23bcc54fdc75af7f6fb5c4a43114ed25f7af9c17b8530c6a74",
+      "startedAt": "2026-11-24T06:42:31.568Z",
+      "durationMs": 87471.197,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "real NVDA reads the local laboratory heading",
+          "status": "passed",
+          "durationMs": 8445
+        },
+        {
+          "title": "real NVDA announces the positive status update after native keyboard activation",
+          "status": "passed",
+          "durationMs": 9902
+        },
+        {
+          "title": "real NVDA reports managed dialog entry and returned trigger focus",
+          "status": "passed",
+          "durationMs": 21427
+        },
+        {
+          "title": "real NVDA negative status observation requires working positive controls before and after",
+          "status": "passed",
+          "durationMs": 46455
+        }
+      ],
+      "evidence": [
+        {
+          "attachmentType": "real-nvda-evidence",
+          "evidenceType": "real-nvda-automation",
+          "caseId": "images-described",
+          "observedSpeechSnippets": [
+            "Image with a contextual alternative"
+          ],
+          "expectedMatches": 1,
+          "nvdaVersion": "2026.3",
+          "nvdaFileVersion": "2026.3.0.58174",
+          "nvdaAssetVersion": "0.2.1-2026.3",
+          "guidepupVersion": "0.40.0",
+          "browser": "nvda-edge",
+          "browserVersion": "158.0.4370.33",
+          "windowsVersion": "10.0.26300",
+          "observedAt": "2026-11-24T06:42:40.198Z",
+          "fixtureVersion": "25",
+          "relay": "loopback-only",
+          "observations": {},
+          "limitations": [
+            "Synthetic fixture assertions only; not whole-criterion or human-review certification."
+          ]
+        },
+        {
+          "attachmentType": "real-nvda-evidence",
+          "evidenceType": "real-nvda-automation",
+          "caseId": "dynamic-announced-status",
+          "observedSpeechSnippets": [
+            "Task completed"
+          ],
+          "expectedMatches": 1,
+          "nvdaVersion": "2026.3",
+          "nvdaFileVersion": "2026.3.0.58174",
+          "nvdaAssetVersion": "0.2.1-2026.3",
+          "guidepupVersion": "0.40.0",
+          "browser": "nvda-edge",
+          "browserVersion": "158.0.4370.33",
+          "windowsVersion": "10.0.26300",
+          "observedAt": "2026-11-24T06:42:49.763Z",
+          "fixtureVersion": "25",
+          "relay": "loopback-only",
+          "observations": {},
+          "limitations": [
+            "Synthetic fixture assertions only; not whole-criterion or human-review certification."
+          ]
+        },
+        {
+          "attachmentType": "real-nvda-evidence",
+          "evidenceType": "real-nvda-automation",
+          "caseId": "modal-managed-focus",
+          "observedSpeechSnippets": [
+            "Trail details",
+            "dialog",
+            "Trail name",
+            "Open trail dialog"
+          ],
+          "expectedMatches": 4,
+          "nvdaVersion": "2026.3",
+          "nvdaFileVersion": "2026.3.0.58174",
+          "nvdaAssetVersion": "0.2.1-2026.3",
+          "guidepupVersion": "0.40.0",
+          "browser": "nvda-edge",
+          "browserVersion": "158.0.4370.33",
+          "windowsVersion": "10.0.26300",
+          "observedAt": "2026-11-24T06:43:11.120Z",
+          "fixtureVersion": "25",
+          "relay": "loopback-only",
+          "observations": {
+            "nativeCloseButton": true,
+            "escapeKeyPresses": 2
+          },
+          "limitations": [
+            "Synthetic fixture assertions only; not whole-criterion or human-review certification."
+          ]
+        },
+        {
+          "attachmentType": "bounded-status-observations",
+          "evidenceType": "real-nvda-automation-attempt",
+          "fixtureVersion": "25",
+          "nvdaVersion": "2026.3",
+          "nvdaAssetVersion": "0.2.1-2026.3",
+          "browser": "nvda-edge",
+          "browserVersion": "158.0.4370.33",
+          "guidepupVersion": "0.40.0",
+          "windowsVersion": "10.0.26300",
+          "observedAt": "2026-11-24T06:43:57.571Z",
+          "observations": [
+            {
+              "caseId": "dynamic-announced-status",
+              "expectedStatus": true,
+              "statusObserved": true,
+              "observedSpeechSnippets": [
+                "Task completed"
+              ],
+              "requestedMs": 5000,
+              "observationMs": 5002.751700000001,
+              "captureMs": 6277.924500000001,
+              "focusSamples": 20,
+              "activation": "playwright-native-keyboard",
+              "completeWindow": true,
+              "postCaptureFocusProbe": true,
+              "manualFocusUsed": false
+            },
+            {
+              "caseId": "dynamic-unannounced-status",
+              "expectedStatus": false,
+              "statusObserved": false,
+              "observedSpeechSnippets": [],
+              "requestedMs": 5000,
+              "observationMs": 5003.288999999997,
+              "captureMs": 6277.8413,
+              "focusSamples": 20,
+              "activation": "playwright-native-keyboard",
+              "completeWindow": true,
+              "postCaptureFocusProbe": true,
+              "manualFocusUsed": false
+            },
+            {
+              "caseId": "dynamic-announced-status",
+              "expectedStatus": true,
+              "statusObserved": true,
+              "observedSpeechSnippets": [
+                "Task completed"
+              ],
+              "requestedMs": 5000,
+              "observationMs": 5003.619099999996,
+              "captureMs": 6277.505699999994,
+              "focusSamples": 20,
+              "activation": "playwright-native-keyboard",
+              "completeWindow": true,
+              "postCaptureFocusProbe": true,
+              "manualFocusUsed": false
+            }
+          ],
+          "limitations": [
+            "Bounded synthetic observation only; healthy controls are required.",
+            "Not a claim of silence outside the recorded window or human WCAG verification."
+          ]
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "nvdaProcesses": 0,
+    "relayListeners": 0
+  },
+  "humanReviewsUpdated": false,
+  "limitations": [
+    "Only the four executed synthetic Edge assertions are verified.",
+    "Bounded negative speech absence requires speaking positive controls.",
+    "Human usability, media quality, physical devices and whole-criterion conformance remain unverified."
+  ]
+}

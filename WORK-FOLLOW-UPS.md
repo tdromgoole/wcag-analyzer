@@ -1,5 +1,9 @@
 # Work Follow-ups — Accessibility Scanner
 
+**Answer worksheet:** [Remaining questions and recommended answers](REMAINING-QUESTIONS-AND-RECOMMENDATIONS.md) groups the outstanding decisions into 20 questions with recommendations, suggested owners and a copy/paste reply template. All Q01–Q20 recommendations were accepted on November 24; missing workplace facts, required organizational approvals and actual verification remain outstanding.
+
+**Current handoff — November 24, 2026:** Laboratory fixture version 25 has 151 scenarios, 41 scoped automated comparisons and 123 unperformed human-review entries. All 55 criteria are represented by scoped cases/worksheets, not verified as compliant. Earlier version/count references below are historical. The user requested that questions be held while independent development continues; unresolved decisions are recorded here rather than blocking that work.
+
 **Updated:** November 19, 2026  
 **Purpose:** Track information and decisions to resolve at work. Extension implementation progress stays in [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md).
 
@@ -155,3 +159,115 @@ The extension's compact bundle inspection is read-only. Database imports and SQL
 - [ ] Confirm no overlap with an active keyboard test, normal scans stay passive, and exported findings contain structural locators/boolean hints without handler/source metadata.
 
 Automated Chrome CDP tests exercise discovery and the inspector through a mocked extension API boundary. They do not certify native banner/permission UI or Edge compatibility.
+
+## Review-conflict dialog with NVDA
+
+- [ ] Verify the new-confirmation dialog in NVDA with Chrome and Edge separately: announced title/subject, both source decisions, labelled status choice and applicability checkbox, keyboard traversal, Escape cancellation and return focus.
+- [ ] Observe success, changed-context and failed-preservation messages; keep unperformed trials not-tested.
+
+Browser DOM/keyboard/focus tests and a rendered screenshot cover the synthetic dialog. They are not actual NVDA speech or human usability evidence.
+
+## Conflict-aware restored-review notices
+
+- [ ] With NVDA and Chrome/Edge, check the collapsed Review conflicts summary, expanded prior-status notice and read-only site report disclosure. Confirm that newer decisions/runs clear only the applicable warning, while omitted/truncated conflicts stay explicit.
+
+The browser-only regressions verify rendering, focus/recovery behavior and source preservation. The four earlier real-NVDA fixture checks do not certify this new inspector notice or report usability.
+
+
+## Page-title and bypass laboratory checks (fixture version 17)
+
+- [ ] With NVDA in Chrome and Edge separately, report titles for missing, descriptive and misleading examples. Compare each with the rendered task; do not treat nonempty title metadata as contextual correctness.
+- [ ] Compare titles before/after the explicit booking-view switch in updated and stale examples; Reset and repeat. Record actual speech and title behavior, not inferred output.
+- [ ] On both working-skip pages, verify the first focused link, visible focus, activation destination and next tab stop. Compare the broken destination and missing-mechanism cases; record the bundled engine's misleading bypass pass separately from human findings.
+- [ ] On the headings/landmarks pair, verify supported NVDA bypass navigation without a skip link. These observations are unperformed. Use the version-17 blank manual template; older native pilot results remain historical.
+
+- [ ] On fixture version 18, verify the new fragment-navigation review candidate for the broken skip link. Review actual keyboard/NVDA behavior and alternative mechanisms separately; a missing target in the sampled state is not an automatic WCAG failure. No fragment strings or link labels belong in exported technical evidence.
+
+
+## Separate embedded-frame audits
+
+- [ ] Where an embedded document can be opened independently, audit its relevant states separately. Check embedded layout, focus, keyboard entry/exit and parent interactions in context as well; standalone results do not verify these conditions.
+- [ ] Identify manual scope gaps for srcdoc, sandboxed, inaccessible and otherwise unopenable frames. Record uncertainty rather than treating excluded content as verified. The parent warning remains even after an explicit full-page scope decision.
+
+
+## Hover/focus help (fixture version 19)
+
+- [ ] With NVDA in Chrome and Edge separately, compare tooltip descriptions, dismissal without focus/pointer movement, pointer transfer and continued visibility. Include magnification/large-pointer review where applicable.
+- [ ] Confirm the deliberately non-dismissible popup actually obscures meaningful route instructions and does not qualify for the input-error/non-obscuring exceptions. Treat Reset as laboratory instrumentation.
+- [ ] Observe expiry while focus/hover stays active, and independently determine applicability of static help. All five human records remain unperformed; clock-controlled browser checks are not speech or human evaluation evidence.
+
+
+## Passive and active tooltip review (fixture version 20)
+
+- [ ] Verify declared tooltip/trigger candidates and native Begin/Stop/banner behavior in Chrome and Edge. Confirm no active input occurs during passive scans or preparation.
+- [ ] With actual NVDA, assess tooltip descriptions and control announcements, endpoint interpretation and the inspector workflow. Check real magnification/large-pointer conditions separately. The native Chrome regressions do not verify speech or whole-criterion conformance.
+- [ ] Review script-driven effects in an approved test state. Focus/scroll restoration cannot undo application handlers; choose a single expected trigger and keep other input out of the run. Preserve incomplete-run uncertainty and restore evidence access if checkpoint recovery is blocked.
+
+
+### Per-trigger tooltip verification — unperformed
+
+- [ ] In Chrome and Edge, test two declared tooltip triggers in the same scan, then retest one; verify both current cards, independent timestamps and the original attempts in history.
+- [ ] Save/reopen the evidence folder and exported JSON/HTML; verify the same per-trigger results without importing an older scan into the current scan.
+- [ ] Verify selection, preparation, Begin/Stop and multi-trigger result announcements with NVDA; automated browser checks do not substitute for this review.
+
+
+### Explicit custom-pair usability — unperformed
+
+- [ ] With NVDA and Chrome/Edge, choose/filter trigger and hidden popup paths, verify confirmation, Escape/cancel focus return, and Prepare/Begin/Stop instructions.
+- [ ] Verify paths-only identification is usable on representative pages, including the 200-match filter notice and 5,000-element traversal limit.
+- [ ] Confirm exported historical/site reports identify auditor-selected pairs without suggesting inferred relationships or WCAG approval.
+- [ ] Test custom popovers whose nodes are created or replaced during interaction manually; they remain outside the current stable-node probe.
+
+
+### Historical pair suggestions — unperformed usability checks
+
+- [ ] With NVDA/Chrome and NVDA/Edge, verify historical suggestion labels, unavailable choices and scope notices. Confirm loading a suggestion leaves confirmation unchecked and Prepare/Begin separate.
+- [ ] Verify path-only suggestions remain understandable after DOM/application changes; a matching path can refer to different content.
+- [ ] Verify local-only and explicit selected-folder archive searches, including missing permissions/folders and partial archive results. Confirm current scan observations and reviews remain unchanged until a new test/review is performed.
+
+
+## Laboratory version 21: sensory, orientation and context changes
+
+All ten version-21 human evaluations remain not-tested; they are included in the current version-22, 77-entry manual template.
+
+- [ ] With NVDA/Chrome and NVDA/Edge, compare shape-only instructions with named controls and actual route actions; assess non-applicability only inside the passive specimen.
+- [ ] Verify focus-only versus requested dialog opening, actual speech, Escape/Close return, and Reset/reload recovery.
+- [ ] Compare unadvised checkbox context changes, explicit Apply and advance advice. Evaluate the warning before use and record actual focus/context; programmatic linkage alone is not a verdict.
+- [ ] Record the approved physical mobile device/browser matrix for orientation testing; it is not yet standardized. Test portrait/landscape operation and retained task state on those devices, distinguishing author restrictions from user/system orientation settings. Desktop CSS viewport checks are simulations only.
+
+
+## Laboratory version 22: meaningful sequence and use of color
+
+- [ ] Compare actual NVDA browse reading with visual/source order in the dependent instruction pair. Verify independent cards permit more than one meaningful relative order.
+- [ ] Review color-only route statuses and visible status alternatives without relying on hue. Treat the ARIA-only example as a separate visual gap; spoken status does not supply a visible alternative.
+- [ ] Scope non-applicability only to the independent-card relationship or decorative borders; all seven new manual records remain not-tested.
+
+
+## Consolidated remaining human/workplace work — November 24
+
+- [ ] Perform and record actual NVDA/Chrome and NVDA/Edge human reviews in the version-25 manual template; 123 entries remain not-tested. Four automated real-NVDA assertions passed in Chrome and four in Edge on November 24, but do not complete human evaluation.
+- [ ] Confirm the physical device/browser matrix for orientation/reflow, real 200% browser resizing, magnification, voice-input and actual password-manager checks. Keep the device matrix unresolved until an approved target is supplied.
+- [ ] Review full media meaning, speech/visual description/caption synchronization, actual audibility and browser autoplay policy, and real live caption-service behavior. Generated local streams are controlled simulations.
+- [ ] Obtain qualified analysis of actual rendered flashing media when needed. Existing worksheets render no flashing stimulus and implement no general/red-flash classifier.
+- [ ] Review licensing/public-distribution requirements for optional synthetic voice/media assets before any publication; the extension build excludes the laboratory.
+- [ ] Resolve the existing agency records classification, approved archival/deletion policy, authorized application workflow/JSON field requirements, reporting owner, database platform and authorization integration. Those details remain external to this standalone extension.
+- [ ] Measure representative secured-application scans and actual selected-folder permission/save latency at work. Synthetic pipeline and pixel benchmarks have been refreshed; no production speed guarantee is inferred.
+
+No automatic retention cleanup, application database execution, source-change AI integration or public deployment was enabled. Original audit evidence and earlier human/automated records remain separate.
+
+
+## Public release owner decisions — held for later
+
+- [ ] Review the allowlisted ZIP and checksum from `npm run package`; approve the supported/tested scope and plain-language privacy/permission disclosure.
+- [ ] Supply the publisher/store destination and approve listing text, screenshots/icons and applicable license/publication requirements. No upload, signing, deployment or store submission has occurred.
+- [ ] Keep real application and human-review claims limited to actual evidence. The four-per-browser automated NVDA runs do not complete the 123 human records.
+
+
+## Recommendation acceptance — November 24, 2026
+
+The user accepted all Q01–Q20 recommendations in [the decision worksheet](REMAINING-QUESTIONS-AND-RECOMMENDATIONS.md). Treat the recommended approaches as selected preferences; do not repeat those design questions. Continue independent work where prerequisites are available. Missing organizational facts, policy approvals, named owners, environments and actual human verification remain outstanding; acceptance does not authorize external messaging, publication, application access or database execution. Automatic retention cleanup remains disabled, and unperformed reviews remain not-tested.
+
+
+## Closeout progress — November 24, 2026
+
+Added the read-only human-review validator and [its guide](MANUAL-REVIEW-VALIDATION.md): four focused tests passed; blank template validation reports 123 not-tested, zero passes and no verified human results. Manifest validation still reports 151 cases/55 criteria. No human evidence was fabricated or rewritten. Reconciled seven completed/scoped tracker entries (manual retention, implemented scanner regression validation, compact payload deduplication and four extension-side reporting contract requirements); external deployment and complete enumeration remain open. See [the closeout checklist](PLAN-CLOSEOUT.md) for actual human/environment requirements, workplace dependencies and deliberately bounded engineering scope. The previous 533-test combined run remains separate from these four new tests; no new full-suite total is claimed. Recommendations are accepted; missing facts and organizational authorization remain required for dependent work.

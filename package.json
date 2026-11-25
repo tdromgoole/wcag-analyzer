@@ -6,11 +6,16 @@
   "scripts": {
     "test": "playwright test",
     "lab": "node tests/server.js",
-    "test:lab": "playwright test tests/laboratory.spec.js",
+    "test:lab": "playwright test laboratory",
     "test:lab:stress": "playwright test --config playwright.stress.config.js",
-    "test:nvda": "playwright test --config playwright.nvda.config.js",
+    "test:nvda": "playwright test --config playwright.nvda.config.js --project=nvda-chrome",
     "pretest:nvda": "node scripts/prepare-nvda.js",
-    "build": "node scripts/build.js"
+    "build": "node scripts/build.js",
+    "validate:evidence": "node scripts/validate-evidence.js",
+    "pretest:nvda:edge": "node scripts/prepare-nvda.js",
+    "test:nvda:edge": "playwright test --config playwright.nvda.config.js --project=nvda-edge",
+    "package": "node scripts/package-extension.js",
+    "validate:manual": "node scripts/validate-manual-review.js"
   },
   "keywords": [],
   "author": "",

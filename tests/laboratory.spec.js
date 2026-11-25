@@ -4,6 +4,169 @@ const manifest = require('../laboratory/manifest.json');
 const coverage = require('../laboratory/coverage.json');
 const { validateManifest } = require('../laboratory/validate-manifest');
 
+test('hover help supports pointer transfer, bounded persistence and Escape without moving keyboard focus', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-23T12:00:00Z') });
+  await page.goto('http://127.0.0.1:4178/laboratory/fixtures/hover/complete.html');
+  await page.clock.pauseAt(new Date('2026-11-23T12:01:00Z'));
+  const trigger = page.locator('#trigger'), popup = page.locator('#popup');
+  await expect(popup).toBeHidden();
+  await trigger.hover(); await expect(popup).toBeVisible();
+  const box = await popup.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 12);
+  await expect(popup).toBeVisible();
+  await page.clock.fastForward(3000); await expect(popup).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(popup).toBeHidden();
+  await page.mouse.move(0, 0);
+  await page.getByRole('link', { name: 'Return to laboratory' }).focus();
+  await page.keyboard.press('Tab'); await expect(trigger).toBeFocused(); await expect(popup).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(trigger).toBeFocused(); await expect(popup).toBeHidden();
+  await page.clock.fastForward(3000); await expect(popup).toBeHidden();
+  await page.keyboard.press('Tab'); await expect(page.locator('#next')).toBeFocused();
+  await page.keyboard.press('Shift+Tab'); await expect(trigger).toBeFocused(); await expect(popup).toBeVisible();
+});
+
+test('non-dismissible hover example obscures meaningful content and ignores Escape while retaining focus', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4178/laboratory/fixtures/hover/non-dismissible.html');
+  await page.locator('#trigger').focus();
+  await expect(page.locator('#popup')).toBeVisible();
+  const boxes = await page.evaluate(() => {
+    const a = document.getElementById('popup').getBoundingClientRect(), b = document.getElementById('covered').getBoundingClientRect();
+    return { overlap: Math.max(0, Math.min(a.right,b.right)-Math.max(a.left,b.left)) * Math.max(0, Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)) };
+  });
+  expect(boxes.overlap).toBeGreaterThan(0);
+  await page.keyboard.press('Escape'); await expect(page.locator('#popup')).toBeVisible();
+  await expect(page.locator('#trigger')).toBeFocused();
+  await page.getByRole('button', { name: 'Reset scenario' }).click(); await expect(page.locator('#popup')).toBeHidden();
+});
+
+test('non-hoverable help disappears on pointer transfer independently of its keyboard focus behavior', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4178/laboratory/fixtures/hover/non-hoverable.html');
+  await page.locator('#trigger').hover(); await expect(page.locator('#popup')).toBeVisible();
+  await expect(page.locator('#trigger')).not.toBeFocused();
+  const box = await page.locator('#popup').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 12);
+  await expect(page.locator('#popup')).toBeHidden();
+  await page.mouse.move(0, 0); await page.locator('#trigger').focus();
+  await expect(page.locator('#popup')).toBeVisible();
+});
+
+test('expiring help disappears without removing focus while static help stays visible across interaction', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-23T12:00:00Z') });
+  await page.goto('http://127.0.0.1:4178/laboratory/fixtures/hover/expires.html');
+  await page.clock.pauseAt(new Date('2026-11-23T12:01:00Z'));
+  await page.locator('#trigger').focus(); await expect(page.locator('#popup')).toBeVisible();
+  await page.clock.fastForward(2400); await expect(page.locator('#popup')).toBeVisible();
+  await page.clock.fastForward(200); await expect(page.locator('#popup')).toBeHidden();
+  await expect(page.locator('#trigger')).toBeFocused();
+  await page.getByRole('button', { name: 'Reset scenario' }).click();
+  await page.locator('#trigger').focus(); await expect(page.locator('#popup')).toBeVisible();
+  await page.reload(); await expect(page.locator('#popup')).toBeHidden();
+  await page.goto('http://127.0.0.1:4178/laboratory/fixtures/hover/static.html');
+  await expect(page.locator('#popup')).toBeVisible();
+  await page.locator('#trigger').hover(); await page.locator('#trigger').focus();
+  await page.keyboard.press('Escape'); await page.keyboard.press('Tab');
+  await page.mouse.move(0, 0); await page.clock.fastForward(3000);
+  await expect(page.locator('#popup')).toBeVisible();
+  expect(manifest.cases.find(item => item.id === 'hover-static')).toMatchObject({ knownCondition: 'not-applicable', expected: { method: 'supplemental', outcome: 'manual', count: 0 } });
+});
+
+test('working skip links bypass the same repeated block on both related pages with native keyboard input', async ({ page }) => {
+  let repeated;
+  for (const suffix of ['', '-next']) {
+    await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/bypass/working${suffix}.html`);
+    const block = await page.locator('#repeated-navigation').innerHTML();
+    if (repeated) expect(block).toBe(repeated); else repeated = block;
+    await expect(page.locator('#repeated-navigation a')).toHaveCount(20);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#skip')).toBeFocused();
+    await expect(page.locator('#skip')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#primary')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#task-action')).toBeFocused();
+  }
+});
+
+test('broken skip links retain a human-review obligation despite the bypass engine presence heuristic', async ({ page }) => {
+  for (const suffix of ['', '-next']) {
+    await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/bypass/broken${suffix}.html`);
+    await expect(page.locator('h1,h2,h3,h4,h5,h6,main,nav,[role="main"],[role="heading"]')).toHaveCount(0);
+    await expect(page.locator('#missing-content')).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#skip')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#primary')).not.toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#repeated-navigation a').first()).toBeFocused();
+  }
+  for (const file of [require.resolve('axe-core/axe.min.js'), ...['workflow.js','features.js','checks.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
+  const observed = await page.evaluate(async () => {
+    const results = await accessLensFeatures.runAxe(document);
+    const coverage = accessLensWorkflow.coverage({ results, supplementalChecks: accessLensChecks.snapshot(), scannedAt: new Date().toISOString(), completeness: { status: 'completed-for-scope' } });
+    return { enginePass: results.passes.some(rule => rule.id === 'bypass'), criterion: coverage.criteria.find(item => item.id === '2.4.1').status };
+  });
+  expect(observed.enginePass).toBe(true);
+  expect(['not-tested','needs-review']).toContain(observed.criterion);
+  expect(manifest.cases.find(item => item.id === 'bypass-broken')).toMatchObject({ knownCondition: 'fail', expected: { method: 'supplemental', ruleId: 'fragment-navigation', count: 1 } });
+});
+
+test('missing and alternative bypass fixtures distinguish absence of a skip link from absence of all modeled mechanisms', async ({ page }) => {
+  for (const suffix of ['', '-next']) {
+    await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/bypass/missing${suffix}.html`);
+    await expect(page.locator('#skip,h1,h2,h3,h4,h5,h6,main,nav,[role="main"],[role="heading"]')).toHaveCount(0);
+    await expect(page.locator('#repeated-navigation a')).toHaveCount(20);
+    await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/bypass/landmarks${suffix}.html`);
+    await expect(page.locator('#skip')).toHaveCount(0);
+    await expect(page.getByRole('main')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Trail guide' })).toBeVisible();
+  }
+});
+
+test('title fixtures distinguish missing metadata from descriptive and misleading nonempty titles', async ({ page }) => {
+  const root = 'http://127.0.0.1:4178/laboratory/fixtures/titles/';
+  await page.goto(root + 'missing.html');
+  await expect(page.locator('head > title')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Trail booking' })).toBeVisible();
+  await page.goto(root + 'descriptive.html');
+  await expect(page).toHaveTitle('Trail booking — Cedar Loop laboratory');
+  await expect(page.getByRole('heading', { name: 'Trail booking' })).toBeVisible();
+  await page.goto(root + 'misleading.html');
+  await expect(page).toHaveTitle('Weather forecast — Coastal rain laboratory');
+  await expect(page.getByRole('heading', { name: 'Trail booking' })).toBeVisible();
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const result = await page.evaluate(async () => {
+    const scan = await axe.run(document, { runOnly: ['document-title'] });
+    return { passes: scan.passes.map(rule => rule.id), violations: scan.violations.map(rule => rule.id) };
+  });
+  expect(result).toEqual({ passes: ['document-title'], violations: [] });
+  // This is the deliberate human-review gap, not proof that this title fits.
+  expect(manifest.cases.find(item => item.id === 'titles-misleading')).toMatchObject({ knownCondition: 'fail', expected: { method: 'manual', count: null } });
+});
+
+for (const mode of ['updated', 'stale']) {
+  test(`title view fixture ${mode} changes content on request and restores its initial state`, async ({ page }) => {
+    const url = `http://127.0.0.1:4178/laboratory/fixtures/titles/${mode}.html`;
+    await page.goto(url);
+    await expect(page).toHaveTitle('Trail overview — Cedar Loop laboratory');
+    await expect(page.locator('#booking')).toBeHidden();
+    await page.getByRole('button', { name: 'Open booking view' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#overview')).toBeHidden();
+    await expect(page.locator('#booking-heading')).toBeFocused();
+    await expect(page).toHaveTitle(`${mode === 'updated' ? 'Trail booking' : 'Trail overview'} — Cedar Loop laboratory`);
+    await expect(page).toHaveURL(url);
+    await page.getByRole('button', { name: 'Reset scenario' }).click();
+    await expect(page).toHaveTitle('Trail overview — Cedar Loop laboratory');
+    await expect(page.locator('#open-booking')).toBeFocused();
+    await expect(page.locator('#booking')).toBeHidden();
+    await page.getByRole('button', { name: 'Open booking view' }).click();
+    await page.reload();
+    await expect(page).toHaveTitle('Trail overview — Cedar Loop laboratory');
+    await expect(page.locator('#booking')).toBeHidden();
+  });
+}
+
 test('laboratory manifest validates IDs, fixtures and all 55 honest criterion dispositions', () => {
   expect(validateManifest()).toEqual({ cases: manifest.cases.length, criteria: 55 });
   const duplicate = structuredClone(manifest); duplicate.cases.push(duplicate.cases[0]);
@@ -281,7 +444,7 @@ test('focus fixtures retain keyboard focus, expose their intended visual conditi
 });
 
 test('timing scenarios start on request, allow ten extensions when provided and reset cleanly', async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: new Date('2026-11-23T12:00:00Z') });
   for (const mode of ['fixed', 'extend']) {
     await page.goto(`http://127.0.0.1:4178/laboratory/fixtures/timing/${mode}.html`);
     const input = page.locator('#case-target');

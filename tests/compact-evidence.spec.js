@@ -102,3 +102,19 @@ test('read-only bundle inspection validates chosen files without changing local 
  await expect(page.locator('#bundleInspectionStatus')).toContainText('could not be validated');await expect(page.locator('#bundleInspectionResults li')).toHaveCount(0);
  expect(await page.evaluate(()=>accessLensSettings.retainedSnapshots())).toEqual(before.snapshots);
 });
+
+
+test('compact bundle retains interrupted fresh-traversal context without restoring an approval', async ({page}) => {
+ await load(page);
+ const result = await page.evaluate(async () => {
+  const filename = 'access-lens-' + 'a'.repeat(64) + '.json';
+  const run = { id: crypto.randomUUID(), startedAt: '2026-11-23T12:01:00Z', freshTraversalAfter: '2026-11-23T12:00:00Z', status: 'interrupted', entries: [] };
+  const report = { schemaVersion:'2.1', privacy:{mode:'content-free'}, pagePath:location.origin+'/fresh', scanId:crypto.randomUUID(), scannedAt:'2026-11-23T11:00:00Z', results:{violations:[],incomplete:[],passes:[],inapplicable:[]}, keyboardTest:run };
+  await accessLensSettings.retainSnapshot(report, filename);
+  const bundle = await accessLensSettings.compactEvidence(), expanded = await accessLensSettings.expandCompactBundle(bundle);
+  return { run: expanded[0].report.keyboardTest, read: accessLensWorkflow.readReviewEvidence([accessLensSettings.reviewChoices(expanded[0].report)]) };
+ });
+ expect(result.run.freshTraversalAfter).toBe('2026-11-23T12:00:00.000Z');
+ expect(result.read.keyboardRunConflict.requiredAction).toBe('fresh-traversal');
+ expect(result.read.keyboardTest.assessment).toBeUndefined();
+});

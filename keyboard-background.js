@@ -31,9 +31,16 @@ globalThis.accessLensKeyboardDriver = {
         stored.run.finishedAt = new Date().toISOString();
         await accessLensSettings.write(stored, 'keyboard-last-run');
       }
-      return { run: stored.filename === message.filename ? stored.run : null };
+      let run = stored.filename === message.filename ? stored.run : null;
+      const boundary = await accessLensSettings.requiredFreshTraversal?.(message.filename, run);
+      if (boundary && run) {
+        run = Date.parse(run.startedAt) > Date.parse(boundary) ? { ...run } : null;
+        if (run) delete run.assessment;
+      }
+      return { run, ...(boundary ? { freshTraversalRequiredAfter: boundary } : {}) };
     }
     if (message.action === 'begin') {
+      if (globalThis.accessLensTooltipDriver?.session) return { error: 'Tooltip testing is running. Stop it first.' };
       if (globalThis.accessLensControlDiscoveryDriver?.session) return { error: 'Control discovery is running. Stop it before keyboard testing.' };
       if (this.session) return { error: 'A keyboard test is already running. Stop it or wait for it to finish.' };
       if (!await chrome.permissions.contains({ permissions: ['debugger'] })) return { error: 'Open Settings and enable automated keyboard testing, then return here and start the test.' };
@@ -42,16 +49,21 @@ globalThis.accessLensKeyboardDriver = {
       const policy = accessLensFeatures.policy(settings, sender.url);
       if (policy.excluded) return { error: 'This page is excluded in Settings.' };
       if (this.session) return { error: 'A keyboard test is already running. Stop it or wait for it to finish.' };
+      const boundary = await accessLensSettings.requiredFreshTraversal?.(message.filename);
+      if (boundary && Date.now() <= Date.parse(boundary)) return { error: 'The clock must be later than the disputed runs before starting a fresh traversal.', code: 'FRESH_TRAVERSAL_REQUIRED' };
+      if (this.session) return { error: 'A keyboard test is already running. Stop it or wait for it to finish.' };
+      if (globalThis.accessLensTooltipDriver?.session) return { error: 'Tooltip testing is running. Stop it first.' };
       // Reserve before awaiting attach, preventing overlapping start requests.
       if (globalThis.accessLensControlDiscoveryDriver?.session) return { error: 'Control discovery is running. Stop it before keyboard testing.' };
       const session = { tabId: sender.tab.id, documentId: sender.documentId, filename: message.filename, token: crypto.randomUUID(), attached: false };
+      if (boundary) Object.assign(session, { freshTraversalAfter: boundary, freshRunId: crypto.randomUUID() });
       this.session = session;
       try {
         await chrome.debugger.attach({ tabId: session.tabId }, '1.3');
         session.attached = true;
         await chrome.debugger.sendCommand({ tabId: session.tabId }, 'Page.enable');
         session.timer = setTimeout(() => { if (this.session === session) this.end('time-limit').catch(() => {}); }, 90000);
-        return { token: session.token };
+        return { token: session.token, ...(boundary ? { freshTraversalAfter: boundary, freshRunId: session.freshRunId } : {}) };
       } catch {
         if (this.session === session) await this.end('driver-unavailable');
         return { error: 'Could not start keyboard testing. Close DevTools or another debugger and try again. The browser may restrict this page.' };
@@ -61,6 +73,7 @@ globalThis.accessLensKeyboardDriver = {
       if (!['not-reviewed','pass','fail'].includes(message.status)) return { error: 'Invalid keyboard assessment.' };
       const stored = await accessLensSettings.read('keyboard-last-run');
       if (stored.filename !== message.filename || stored.run?.id !== message.runId || stored.run.status === 'running') return { error: 'This run is no longer the latest recovery transcript. Export JSON to retain its assessment.' };
+      if (await accessLensSettings.requiredFreshTraversal?.(message.filename, stored.run)) return { error: 'Complete a fresh keyboard traversal before assessing this run.', code: 'FRESH_TRAVERSAL_REQUIRED' };
       stored.run.assessment = { status: message.status, checkedAt: new Date().toISOString(), runId: stored.run.id,
         attribution: await accessLensSettings.auditor?.() || null };
       await accessLensSettings.write(stored, 'keyboard-last-run');
@@ -86,6 +99,7 @@ globalThis.accessLensKeyboardDriver = {
     }
     if (message.action === 'checkpoint') {
       if (!message.run || !Array.isArray(message.run.entries) || message.run.entries.length > 201 || JSON.stringify(message.run).length > 500000) return { error: 'Keyboard transcript exceeded its limit.' };
+      if (session.freshTraversalAfter && (message.run.id !== session.freshRunId || message.run.freshTraversalAfter !== session.freshTraversalAfter || !(Date.parse(message.run.startedAt) > Date.parse(session.freshTraversalAfter)))) return { error: 'This session requires its newly identified traversal.', code: 'FRESH_TRAVERSAL_REQUIRED' };
       session.run = message.run;
       await accessLensSettings.write({ filename: session.filename, run: session.run }, 'keyboard-last-run');
       return { ok: true };

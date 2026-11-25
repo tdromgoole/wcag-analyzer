@@ -2,7 +2,8 @@
 
 > Architecture supplement to the [primary development plan and progress tracker](DEVELOPMENT-PLAN.md). Implementation work below maps to Phases 0–5 in that plan; later-phase features are not prerequisites for completing initial discovery. Track overall project progress in the primary plan.
 
-**Status:** Proposed addition to existing development plan  
+**Status:** Architecture foundation implemented; external work-app, records-policy and reporting dependencies remain open
+
 **Date:** November 19, 2026
 
 ## Objective
@@ -19,24 +20,24 @@ Check an item only when its work and relevant validation are complete. Record su
 
 Complete discovery before implementing changes.
 
-- [ ] Inspect the extension’s scanning, manual review, remediation, and export workflows.
-- [ ] Review existing JSON schemas, identifiers, and evidence storage.
-- [ ] Review the sitemap export and how it identifies pages and views.
+- [x] Inspect the extension’s scanning, manual review, remediation, and export workflows.
+- [x] Review existing JSON schemas, identifiers, and evidence storage.
+- [x] Review the sitemap export and how it identifies pages and views.
 - [ ] Review the GitLab workflow and existing AI development instructions.
-- [ ] Identify compatibility requirements, migration needs, and gaps.
-- [ ] Document findings and update the implementation sequence.
+- [x] Identify compatibility requirements, migration needs, and gaps.
+- [x] Document findings and update the implementation sequence.
 
 **Deliverable:** Architecture inventory and gap assessment.
 
 ## 2. Establish the Shared Data Contract
 
-- [ ] Define and document a versioned evidence contract.
-- [ ] Define stable identifiers for pages, scans, findings, criteria, auditors, and review events.
-- [ ] Define timestamp conventions and relationships between records.
-- [ ] Distinguish scan outcomes, manual review decisions, and current verification status.
-- [ ] Define how records are validated, migrated, and imported without duplication.
-- [ ] Support local JSON evidence independently of the future database.
-- [ ] Document how future reporting will reconstruct historical results.
+- [x] Define and document a versioned evidence contract.
+- [x] Define stable identifiers for pages, scans, findings, criteria, auditors, and review events.
+- [x] Define timestamp conventions and relationships between records.
+- [x] Distinguish scan outcomes, manual review decisions, and current verification status.
+- [x] Define how records are validated, migrated, and imported without duplication.
+- [x] Support local JSON evidence independently of the future database.
+- [x] Document how future reporting will reconstruct historical results.
 
 **Acceptance criteria:**
 
@@ -47,24 +48,24 @@ Complete discovery before implementing changes.
 
 ## 3. Define Privacy and Security Boundaries
 
-- [ ] Export sanitized accessibility findings only.
-- [ ] Preserve sanitized DOM ancestry paths for locating elements without IDs or classes.
-- [ ] Define an explicit allowlist of exportable fields.
-- [ ] Exclude page content, sensitive user data, application credentials, application build identifiers, and source metadata.
-- [ ] Review URLs, selectors, attributes, and diagnostic fields for potential sensitive data.
-- [ ] Preserve developer approval before applying AI-generated remediation.
-- [ ] Document the sanitization rules and verify representative exports.
+- [x] Export sanitized accessibility findings only.
+- [x] Preserve sanitized DOM ancestry paths for locating elements without IDs or classes.
+- [x] Define an explicit allowlist of exportable fields.
+- [x] Exclude page content, sensitive user data, application credentials, application build identifiers, and source metadata.
+- [x] Review URLs, selectors, attributes, and diagnostic fields for potential sensitive data.
+- [x] Preserve developer approval before applying AI-generated remediation.
+- [x] Document the sanitization rules and verify representative exports.
 
 **Acceptance criteria:** Exported evidence supports element identification and remediation without exposing prohibited information.
 
 ## 4. Add Auditor Attribution
 
-- [ ] Add first-name and last-name fields to the extension.
-- [ ] Remember auditor information locally.
-- [ ] Assign a stable local auditor identifier.
-- [ ] Associate scans and manual review decisions with auditor attribution, timestamps, and stable event identifiers.
-- [ ] Preserve attribution on historical events when locally stored names change.
-- [ ] Clearly distinguish manually entered attribution from authenticated identity.
+- [x] Add first-name and last-name fields to the extension.
+- [x] Remember auditor information locally.
+- [x] Assign a stable local auditor identifier.
+- [x] Associate scans and manual review decisions with auditor attribution, timestamps, and stable event identifiers.
+- [x] Preserve attribution on historical events when locally stored names change.
+- [x] Clearly distinguish manually entered attribution from authenticated identity.
 
 **Acceptance criteria:** Each scan and manual review decision retains the attribution recorded when the event occurred.
 
@@ -77,15 +78,17 @@ Investigate separating per-page evidence into two related record types before fi
 | History JSON | Compact historical evidence | Scans, review decisions, outcomes, remediation references, and re-verification events |
 | Remediation JSON | Detailed technical evidence for AI | Sanitized findings, element ancestry paths, and diagnostic details |
 
-- [ ] Evaluate separation against the existing schema and workflows.
-- [ ] Document the selected design and its tradeoffs.
-- [ ] Link history and technical findings through stable identifiers.
-- [ ] Preserve meaningful historical events.
-- [ ] Avoid duplicating large diagnostic payloads unnecessarily.
-- [ ] Define behavior for missing, conflicting, or repeated imports.
-- [ ] Preserve the distinction between historical evidence and current status.
+- [x] Evaluate separation against the existing schema and workflows.
+- [x] Document the selected design and its tradeoffs.
+- [x] Link history and technical findings through stable identifiers.
+- [x] Preserve meaningful historical events.
+- [x] Avoid duplicating large diagnostic payloads unnecessarily.
+- [x] Define behavior for missing, conflicting, or repeated imports.
+- [x] Preserve the distinction between historical evidence and current status.
 
 **Acceptance criteria:** Historical decisions remain traceable even when findings change, are resolved, or require re-verification.
+
+**Foundation verification:** See EVIDENCE-CONTRACT.md, COMPACT-EVIDENCE-CONTRACT.md, PRIVACY-ASSESSMENT.md, REPORTING-DATA-MODEL.md and the primary plan progress log. Checked design/specification items are not claims that an external database/PHP/AI workflow has been deployed. Privacy checks cover the supported generated/normalized evidence boundary; imported free-text metadata is not authenticated. Auditor names remain the explicit disclosed exception.
 
 ## 6. Implement AI-Triggered Re-verification
 
@@ -111,11 +114,13 @@ Investigate separating per-page evidence into two related record types before fi
 - [ ] Confirm the applicable Texas agency records-retention classification with the responsible records authority.
 - [ ] Document retention requirements for audit history and supporting technical evidence.
 - [ ] Preserve meaningful scans, decisions, remediation events, and re-verification events.
-- [ ] Avoid treating a fixed number of retained scans as sufficient.
-- [ ] Define archival procedures that preserve record relationships and readability.
+- [x] Avoid treating a fixed number of retained scans as sufficient.
+- [x] Define archival procedures that preserve record relationships and readability.
 - [ ] Establish an approved deletion policy before implementing automatic cleanup.
 
 **Acceptance criteria:** Automatic cleanup remains unimplemented until the applicable classification and archival/deletion policy are approved.
+
+**Retention boundary:** Staging limits block new preservation rather than authorizing deletion. Explicit verified archival is implemented; agency classification and approved deletion remain unresolved. No automatic cleanup is enabled.
 
 ## 8. Prepare Future Database-Backed Reporting
 
@@ -148,18 +153,22 @@ After the evidence format is stable, build an authorized PHP reporting module in
 
 ## Phase 0 Completion Criteria
 
-- [ ] Existing implementation and compatibility gaps are documented.
-- [ ] The shared, versioned data contract is documented and validated.
-- [ ] Privacy and sanitization rules are defined.
-- [ ] Auditor attribution and historical evidence behavior are specified.
-- [ ] The JSON storage design is selected and documented.
+- [x] Existing implementation and compatibility gaps are documented.
+- [x] The shared, versioned data contract is documented and validated.
+- [x] Privacy and sanitization rules are defined.
+- [x] Auditor attribution and historical evidence behavior are specified.
+- [x] The JSON storage design is selected and documented.
 - [ ] Re-verification rules preserve uncertainty and accurately represent tested coverage.
-- [ ] Retention decisions and unresolved dependencies are recorded.
-- [ ] Future importer and reporting requirements are defined.
-- [ ] Follow-on implementation work is sequenced with clear dependencies.
+- [x] Retention decisions and unresolved dependencies are recorded.
+- [x] Future importer and reporting requirements are defined.
+- [x] Follow-on implementation work is sequenced with clear dependencies.
 
 ## Progress Log
 
 | Date | Item / section | Update and supporting evidence | Blockers / next action |
 |---|---|---|---|
 | November 19, 2026 | Plan | Initial proposed plan recorded; implementation items remain open. | Begin repository discovery. |
+
+| November 24, 2026 | Foundation progress reconciliation | Checked already-implemented inspection, contract, approved export boundary, auditor attribution and history/compact archival design against the primary plan, documented contract and regression evidence. These checkmarks distinguish completed local design/implementation from external deployments. | Work-app GitLab/AI source-change integration, agency records approval, database/PHP authorization and human verification remain open in WORK-FOLLOW-UPS.md. |
+
+| November 24, 2026 | Portable verification and local package preparation | Added a read-only Node preflight using the existing typed/hash validators, verified synthetic scan/pixel stage measurements and an exact runtime-file ZIP/checksum with byte/entry tests. No work-app or database dependency was introduced. | SQL/PHP implementation, approved source-change integration and retention/publication authority remain external. |

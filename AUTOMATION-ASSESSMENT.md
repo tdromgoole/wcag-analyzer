@@ -34,14 +34,14 @@ Measured from the installed axe-core 4.14.0, the actual scanOptions() rule selec
 | 1.4.10 Reflow | None selected | horizontal-overflow, text-clipping | Test at 320 CSS pixels wide and 256 CSS pixels high as applicable, including 400% zoom. Verify content and functionality without two-dimensional scrolling except permitted content. |
 | 1.4.11 Non-text Contrast | None selected | visual-content (manual candidate discovery) | Measure essential control boundaries, states, focus indicators, and graphical information against adjacent colors. Verify 3:1 where required and review exceptions. |
 | 1.4.12 Text Spacing | avoid-inline-spacing | text-spacing (on demand) | Apply line height 1.5, paragraph spacing 2, letter spacing .12, and word spacing .16 times font size without changing other styles. Verify no content or function is lost. |
-| 1.4.13 Content on Hover or Focus | None selected | None mapped | Trigger all hover/focus popups. Verify dismissibility, pointer hoverability, and persistence as required, including keyboard operation and exceptions. |
+| 1.4.13 Content on Hover or Focus | None selected | tooltip-content (passive candidates), tooltip-interaction (explicit native observations) | Trigger all hover/focus popups. Verify dismissibility, pointer hoverability, and persistence as required, including keyboard operation and exceptions. |
 | 2.1.1 Keyboard | frame-focusable-content, scrollable-region-focusable, server-side-image-map | keyboard-interaction (manual candidate discovery) | Complete all tasks using keyboard only. Test custom widgets, menus, dialogs, media, and each interactive state; review the path-dependent input exception. |
 | 2.1.2 No Keyboard Trap | None selected | keyboard-interaction (manual candidate discovery) | Enter and leave every component using the keyboard. Verify focus can escape and any nonstandard exit method is explained. |
 | 2.1.4 Character Key Shortcuts | None selected | None mapped | Test single-character shortcuts, including with speech input. Verify they can be disabled/remapped or operate only when the relevant component has focus. |
 | 2.2.1 Timing Adjustable | meta-refresh | None mapped | Exercise sessions and timed tasks. Verify users can turn off, adjust, or extend time limits unless a normative exception applies. |
 | 2.2.2 Pause, Stop, Hide | blink, marquee | autoplay-media, long-animation | Review moving, blinking, scrolling, and auto-updating information. Verify required pause, stop, hide, or update-frequency controls and exceptions. |
 | 2.3.1 Three Flashes or Below Threshold | None selected | None mapped | Review all animations and videos using suitable flash-analysis methods. Verify flash rate/area stays within the normative thresholds; do not rely on visual guessing. |
-| 2.4.1 Bypass Blocks | bypass | None mapped | Test skip links, headings, landmarks, or other mechanisms with keyboard and assistive technology to bypass repeated blocks. |
+| 2.4.1 Bypass Blocks | bypass | fragment-navigation (manual candidate discovery) | Test skip links, headings, landmarks, or other mechanisms with keyboard and assistive technology to bypass repeated blocks. |
 | 2.4.2 Page Titled | document-title | None mapped | Verify the page title describes its topic or purpose, including application routes and changed contexts. |
 | 2.4.3 Focus Order | None selected | positive-tabindex; keyboard-interaction (manual candidate discovery) | Follow sequential focus through complete tasks, dialogs, and dynamic changes. Verify order preserves meaning and operability. |
 | 2.4.4 Link Purpose (In Context) | area-alt, link-name | None mapped | Review every link with its programmatically determined context. Verify purpose can be understood, subject to the normative exception. |
@@ -83,4 +83,20 @@ An input-absence suggestion is now available for 1.3.5 only when conservative bo
 
 ## Optional listener discovery
 
-The twelve passive supplemental checks remain unchanged. A user-started thirteenth check, listener-interaction, adds bounded direct-listener candidates for 2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11, 2.5.1, 2.5.2 and 2.5.7. This does not validate operation, path gestures, cancellation, dragging alternatives or focus. Document/window listener presence leaves delegated targets unresolved; complete relevant-element enumeration stays open. See CONTROL-DISCOVERY-PROPOSAL.md.
+There are now fourteen passive supplemental checks, including fragment-navigation and tooltip-content. Separate user-started listener-interaction and tooltip-interaction checks add bounded observations. The listener-interaction check adds bounded direct-listener candidates for 2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11, 2.5.1, 2.5.2 and 2.5.7. This does not validate operation, path gestures, cancellation, dragging alternatives or focus. Document/window listener presence leaves delegated targets unresolved; complete relevant-element enumeration stays open. See CONTROL-DISCOVERY-PROPOSAL.md.
+
+
+Fragment-navigation review adds structural/boolean candidates for visible same-document links with unresolved destinations. The bundled bypass rule may pass a fragment-link presence check even if its target is missing. The supplemental observation never establishes an automatic WCAG failure: script-driven behavior, late-created targets, link purpose and alternative mechanisms require human review. Candidate collection uses the existing 5,000-element/100-observation bounds.
+
+
+Tooltip review has both passive and active modes. Passive discovery includes declared tooltip roles and associated description triggers, including hidden tooltip nodes, with structural/boolean evidence only. Active testing requires selection of one rendered trigger and an explicit Begin after debugger attachment. It sends native pointer movement, focus and Escape, samples endpoints around two three-second waits and preserves an independently attributed run. Unmarked custom popovers can be tested through explicit auditor selection and confirmation of separate structural trigger/popup paths. The extension does not infer their relationship. Selection provenance is preserved independently from a conformance decision. It does not click, type, continuously monitor persistence or automatically pass/fail 1.4.13.
+
+
+Historical custom-pair suggestions reuse structural choices only. They require exact page/state scope and fresh confirmation, not restoration of earlier observation results. Duplicate paths are condensed and alternative historical popup paths remain separate choices. Missing paths, bounded inventories and archive-read limits remain explicit manual coverage gaps.
+
+
+## November 24 laboratory foundation
+
+Fixture version 25 represents all 55 criteria with 151 scoped cases/worksheets. There are 41 scoped automated expectation comparisons and 110 dedicated manual cases; the blank template contains 123 human entries including review-candidate examples. Label-in-name mismatch/matching cases now assert the existing label-content-name-mismatch rule rather than treating a detected engine failure as manual-only. No new complete-criterion pass is inferred.
+
+Synthetic live streams, mock authentication and non-flashing event worksheets are explicit teaching/test conditions, not verification of real broadcasts, authentication providers or rendered general/red-flash thresholds. Actual assistive-technology/perception/media-quality evaluations remain separate from mechanical fixture checks.

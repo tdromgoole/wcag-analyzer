@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "fixtureVersion": "15",
+  "fixtureVersion": "25",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -1564,6 +1564,1770 @@
       },
       "steps": [],
       "manualInstructions": "Press and hold Preview trail to reveal a temporary preview. Release inside or outside: the preview disappears without committing a selection. Also test cancellation and keyboard press/release. Review applicable exceptions and other criteria separately."
+    },
+    {
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "steps": [],
+      "id": "titles-missing",
+      "title": "Page with no title element",
+      "fixture": "fixtures/titles/missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "document-title",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Inspect the browser title and rendered Trail booking content independently. Use NVDA with Chrome or Edge to report the actual page title and record observations; title presence alone does not establish that it describes topic or purpose. The title element is intentionally absent; the browser may display a fallback URL or filename."
+    },
+    {
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "steps": [],
+      "id": "titles-descriptive",
+      "title": "Page title describes the booking task",
+      "fixture": "fixtures/titles/descriptive.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "document-title",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Inspect the browser title and rendered Trail booking content independently. Use NVDA with Chrome or Edge to report the actual page title and record observations; title presence alone does not establish that it describes topic or purpose. The title describes the synthetic booking task; evaluate other pages and states separately."
+    },
+    {
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "steps": [],
+      "id": "titles-misleading",
+      "title": "Nonempty title describes unrelated weather content",
+      "fixture": "fixtures/titles/misleading.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Inspect the browser title and rendered Trail booking content independently. Use NVDA with Chrome or Edge to report the actual page title and record observations; title presence alone does not establish that it describes topic or purpose. The weather title does not describe this trail booking page. The document-title rule may pass; this example still requires contextual review."
+    },
+    {
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-booking"
+        }
+      ],
+      "id": "titles-view-updated",
+      "title": "Changed view updates its title",
+      "fixture": "fixtures/titles/updated.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Inspect the browser title and rendered Trail booking content independently. Use NVDA with Chrome or Edge to report the actual page title and record observations; title presence alone does not establish that it describes topic or purpose. Start from Reset scenario, open the booking view, and compare the title before and after. The title changes from overview to booking. Reset and repeat; no navigation or network request is needed."
+    },
+    {
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-booking"
+        }
+      ],
+      "id": "titles-view-stale",
+      "title": "Changed view retains the old title",
+      "fixture": "fixtures/titles/stale.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "manualInstructions": "Inspect the browser title and rendered Trail booking content independently. Use NVDA with Chrome or Edge to report the actual page title and record observations; title presence alone does not establish that it describes topic or purpose. Start from Reset scenario, open the booking view, and compare the title before and after. The title incorrectly stays on overview after the booking view opens. Reset and repeat; no navigation or network request is needed."
+    },
+    {
+      "id": "bypass-missing",
+      "title": "Repeated navigation without a bypass mechanism",
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.1"
+      ],
+      "fixture": "fixtures/bypass/missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "axe",
+        "ruleId": "bypass",
+        "bucket": "incomplete",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Both pages have the same twenty-link block and intentionally omit skip links, headings and landmarks. Check keyboard traversal and NVDA navigation; do not infer a universal failure merely from absence of one technique. Follow Open companion page and repeat; this fixture represents a two-page set. Record actual NVDA with Chrome/Edge observations separately. The scanner check alone does not approve the whole criterion."
+    },
+    {
+      "id": "bypass-working",
+      "title": "Working first-focus skip link",
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.1"
+      ],
+      "fixture": "fixtures/bypass/working.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "bypass",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Use Tab from a fresh load: Skip to main content is first and visible. Activate it and verify focus moves to primary content; the next Tab must reach Review trail details, bypassing all twenty navigation links. Follow Open companion page and repeat; this fixture represents a two-page set. Record actual NVDA with Chrome/Edge observations separately. The scanner check alone does not approve the whole criterion."
+    },
+    {
+      "id": "bypass-broken",
+      "title": "Skip link points to a nonexistent target",
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.1"
+      ],
+      "fixture": "fixtures/bypass/broken.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "supplemental",
+        "ruleId": "fragment-navigation",
+        "bucket": "observations",
+        "count": 1,
+        "target": "#skip"
+      },
+      "steps": [],
+      "manualInstructions": "Use Tab and activate Skip to main content. Its fragment target does not exist; verify focus fails to reach the primary content. Both pages deliberately omit alternative heading/landmark bypass mechanisms. A visible link label alone is not evidence that bypass works. Follow Open companion page and repeat; this fixture represents a two-page set. Record actual NVDA with Chrome/Edge observations separately. The scanner check alone does not approve the whole criterion. The bundled bypass heuristic accepts the mere fragment-link presence; this engine pass must not be treated as a working skip mechanism or criterion approval. Access Lens now records a separate fragment-navigation review candidate; this is not an automatic criterion failure."
+    },
+    {
+      "id": "bypass-landmarks",
+      "title": "Headings and landmarks without a skip link",
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.1"
+      ],
+      "fixture": "fixtures/bypass/landmarks.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "bypass",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "There is no skip link. Use NVDA heading/landmark navigation to reach the primary content after the repeated navigation. Absence of a skip link alone does not establish a criterion failure. Assess the supported browser/assistive-technology mechanism and other page states separately. Follow Open companion page and repeat; this fixture represents a two-page set. Record actual NVDA with Chrome/Edge observations separately. The scanner check alone does not approve the whole criterion."
+    },
+    {
+      "id": "hover-complete",
+      "title": "Hover help can be dismissed, hovered and kept open",
+      "category": "Focus",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/complete.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "supplemental",
+        "ruleId": "tooltip-content",
+        "bucket": "observations",
+        "count": 1,
+        "target": "#trigger"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Use pointer hover and keyboard focus separately. Move the pointer from the trigger onto the help; it remains visible. Press Escape without moving pointer/focus: it closes and stays closed until you leave and return. Hold focus or hover for more than three seconds; it persists. Review actual visibility, pointer movement, focus, exceptions and NVDA with Chrome/Edge separately. Automated geometry and interaction assertions are not a human conformance decision. Passive declared-tooltip presence/absence is measured separately; it does not approve this interaction or automatically decide criterion applicability."
+    },
+    {
+      "id": "hover-non-dismissible",
+      "title": "Obscuring hover help cannot be dismissed with Escape",
+      "category": "Focus",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/non-dismissible.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Hover or focus Trail information. The popup covers the route instruction below. Escape intentionally does not close it; leaving the trigger/help or using Reset closes it. This is not an input-error message or a whitespace-only overlay. Review actual visibility, pointer movement, focus, exceptions and NVDA with Chrome/Edge separately. Automated geometry and interaction assertions are not a human conformance decision."
+    },
+    {
+      "id": "hover-non-hoverable",
+      "title": "Hover help disappears when the pointer leaves the trigger",
+      "category": "Focus",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/non-hoverable.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Use the pointer without focusing the trigger. Move directly from the trigger into the help: the popup disappears. Test keyboard focus separately; continued focus may keep it open and does not establish pointer hoverability. Review actual visibility, pointer movement, focus, exceptions and NVDA with Chrome/Edge separately. Automated geometry and interaction assertions are not a human conformance decision."
+    },
+    {
+      "id": "hover-expires",
+      "title": "Hover help disappears while its trigger stays active",
+      "category": "Focus",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/expires.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Hover or focus the trigger and keep it there. After 2.5 seconds the help disappears although its information remains valid and you did not dismiss it. Leave and return, or use Reset to repeat. Review actual visibility, pointer movement, focus, exceptions and NVDA with Chrome/Edge separately. Automated geometry and interaction assertions are not a human conformance decision."
+    },
+    {
+      "id": "hover-static",
+      "title": "Always-visible help is not hover-triggered additional content",
+      "category": "Focus",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/static.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "supplemental",
+        "ruleId": "tooltip-content",
+        "bucket": "observations",
+        "count": 0,
+        "target": "#trigger"
+      },
+      "steps": [],
+      "manualInstructions": "The help remains visible before and after hovering, focusing, pressing Escape or leaving. This particular static interaction does not trigger additional content, so evaluate criterion applicability explicitly. Other components and criteria still require review. Review actual visibility, pointer movement, focus, exceptions and NVDA with Chrome/Edge separately. Automated geometry and interaction assertions are not a human conformance decision. Passive declared-tooltip presence/absence is measured separately; it does not approve this interaction or automatically decide criterion applicability."
+    },
+    {
+      "id": "sensory-shape-only",
+      "title": "Instruction identifies a control only by shape",
+      "category": "Instructions",
+      "criterionIds": [
+        "1.3.3"
+      ],
+      "fixture": "fixtures/sensory/shape-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare the two identically named Choose buttons. The operating instruction identifies the lake choice only as round. Review visually and with NVDA/Chrome or Edge without relying on shape; verify the two actual route actions. DOM geometry and naming observations are not the human verdict."
+    },
+    {
+      "id": "sensory-named-controls",
+      "title": "Instruction adds a visible control name to the shape cue",
+      "category": "Instructions",
+      "criterionIds": [
+        "1.3.3"
+      ],
+      "fixture": "fixtures/sensory/named-controls.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare the visible and programmatic Lake route/Hill route names with the instruction. Shape is an additional cue, not the only identifier. Verify both actions with the keyboard and review the instruction in context; this is a scoped positive example, not a page-wide criterion approval."
+    },
+    {
+      "id": "sensory-no-instructions",
+      "title": "Passive specimen has no operating instructions",
+      "category": "Instructions",
+      "criterionIds": [
+        "1.3.3"
+      ],
+      "fixture": "fixtures/sensory/no-instructions.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Assess non-applicability only for the passive Trail notes specimen, which has no controls or operating instructions. Laboratory navigation and Reset remain outside that specimen and need their own review. Do not mark the whole page or criterion automatically Not Applicable."
+    },
+    {
+      "id": "orientation-landscape-only",
+      "title": "Ordinary task is blocked in portrait",
+      "category": "Responsive",
+      "criterionIds": [
+        "1.3.4"
+      ],
+      "fixture": "fixtures/orientation/landscape-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare 390×844 portrait and 844×390 landscape CSS viewports without reloading. The portrait media query hides the task and requires rotation, although orientation is not essential. This models author CSS restriction, not a hardware sensor or operating-system orientation lock. Real device/orientation, zoom, assistive-technology and essential-exception reviews remain manual.",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "id": "orientation-both-orientations",
+      "title": "Ordinary task remains operable in both orientations",
+      "category": "Responsive",
+      "criterionIds": [
+        "1.3.4"
+      ],
+      "fixture": "fixtures/orientation/both-orientations.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare 390×844 portrait and 844×390 landscape CSS viewports without reloading. The task remains visible and keyboard operable in both orientations; verify a selected result survives resizing. This models author CSS restriction, not a hardware sensor or operating-system orientation lock. Real device/orientation, zoom, assistive-technology and essential-exception reviews remain manual.",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "id": "context-focus-auto",
+      "title": "Focusing a control moves focus into a dialog",
+      "category": "Predictability",
+      "criterionIds": [
+        "3.2.1"
+      ],
+      "fixture": "fixtures/context/focus-auto.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "press",
+          "target": "#before-target",
+          "key": "Tab"
+        }
+      ],
+      "manualInstructions": "Start with a fresh page, focus Start navigation, then press Tab once. Focus alone opens Route options and moves focus into Route notes, without activation. Record actual NVDA speech and context with Chrome/Edge separately. Escape/Close dismisses the dialog; returning focus must not reopen it. Reset or reload restores the initial one-shot example."
+    },
+    {
+      "id": "context-focus-request",
+      "title": "Dialog opens only after explicit button activation",
+      "category": "Predictability",
+      "criterionIds": [
+        "3.2.1"
+      ],
+      "fixture": "fixtures/context/focus-request.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "press",
+          "target": "#before-target",
+          "key": "Tab"
+        }
+      ],
+      "manualInstructions": "Start with a fresh page, focus Start navigation, then press Tab once. Focus remains on Open route settings with the dialog closed; activate the button to request the dialog. Record actual NVDA speech and context with Chrome/Edge separately. Escape/Close dismisses the dialog; returning focus must not reopen it. Reset or reload restores the initial one-shot example."
+    },
+    {
+      "id": "context-input-auto",
+      "title": "Changing a checkbox opens a dialog without prior advice",
+      "category": "Predictability",
+      "criterionIds": [
+        "3.2.2"
+      ],
+      "fixture": "fixtures/context/input-auto.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "press",
+          "target": "#trigger",
+          "key": "Space"
+        }
+      ],
+      "manualInstructions": "On a fresh page, focus the checkbox without changing it, then toggle it with Space. The setting change opens a modal and moves focus without advance advice. Do not classify all content changes as context changes. Record actual NVDA/Chrome or Edge behavior, Escape/Close focus return, and reset/reload recovery. Automated focus assertions do not approve the criterion."
+    },
+    {
+      "id": "context-input-apply",
+      "title": "Changed preference waits for Apply",
+      "category": "Predictability",
+      "criterionIds": [
+        "3.2.2"
+      ],
+      "fixture": "fixtures/context/input-apply.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "press",
+          "target": "#trigger",
+          "key": "Space"
+        },
+        {
+          "action": "click",
+          "target": "#apply"
+        }
+      ],
+      "manualInstructions": "On a fresh page, focus the checkbox without changing it, then toggle it with Space. Changing the setting keeps focus and context; only Apply preferences opens the modal. Do not classify all content changes as context changes. Record actual NVDA/Chrome or Edge behavior, Escape/Close focus return, and reset/reload recovery. Automated focus assertions do not approve the criterion."
+    },
+    {
+      "id": "context-input-warned",
+      "title": "Visible linked warning advises of a context change",
+      "category": "Predictability",
+      "criterionIds": [
+        "3.2.2"
+      ],
+      "fixture": "fixtures/context/input-warned.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "press",
+          "target": "#trigger",
+          "key": "Space"
+        }
+      ],
+      "manualInstructions": "On a fresh page, focus the checkbox without changing it, then toggle it with Space. Before changing the setting, read the visible warning and its description relationship. The warned change opens a modal; contextual adequacy of the advice remains a human judgment. Do not classify all content changes as context changes. Record actual NVDA/Chrome or Edge behavior, Escape/Close focus return, and reset/reload recovery. Automated focus assertions do not approve the criterion."
+    },
+    {
+      "id": "sequence-visual-only",
+      "title": "CSS fixes visual order while source instructions remain out of sequence",
+      "category": "Reading order",
+      "criterionIds": [
+        "1.3.2"
+      ],
+      "fixture": "fixtures/sequence/visual-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare the rendered instruction order with DOM/linearized reading order and actual NVDA browse reading. The form is referenced before it is introduced in source, while CSS visually moves its opening instruction first. Disable the ordering styles and evaluate the resulting meaning. No alternate correct reading mechanism is supplied. A mismatch alone is not a universal failure rule."
+    },
+    {
+      "id": "sequence-source-order",
+      "title": "Dependent instructions retain the same meaningful visual and source order",
+      "category": "Reading order",
+      "criterionIds": [
+        "1.3.2"
+      ],
+      "fixture": "fixtures/sequence/source-order.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Read Open the form, enter the route, then send the form in visual and programmatic order. Check the relationships between the dependent instructions and actual NVDA browse reading with Chrome/Edge. This is a scoped positive example, not whole-page approval."
+    },
+    {
+      "id": "sequence-independent-cards",
+      "title": "Independent cards allow more than one meaningful relative order",
+      "category": "Reading order",
+      "criterionIds": [
+        "1.3.2"
+      ],
+      "fixture": "fixtures/sequence/independent-cards.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare the differing visual/source order of the three standalone route cards. Their relative order does not change meaning; assess non-applicability only for that ordering relationship. Each card still has an internal reading sequence. Do not automatically flag every CSS reorder or mark the entire page Not Applicable."
+    },
+    {
+      "id": "color-color-only",
+      "title": "Availability has only red and green visual status cues",
+      "category": "Color",
+      "criterionIds": [
+        "1.4.1"
+      ],
+      "fixture": "fixtures/color/color-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Try to identify each route availability without distinguishing red from green. The legend gives color meanings, but route entries have no visible text, shape or pattern status alternative. Independent tests check similar-lightness borders and identical geometry; they do not certify perception or a whole criterion."
+    },
+    {
+      "id": "color-visible-status",
+      "title": "Visible status words supplement color coding",
+      "category": "Color",
+      "criterionIds": [
+        "1.4.1"
+      ],
+      "fixture": "fixtures/color/visible-status.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Read Closed and Open beside the corresponding routes with colors removed or indistinguishable. Confirm the visible text supplies the status independently of border hue. Review all other meaningful color uses separately."
+    },
+    {
+      "id": "color-aria-only",
+      "title": "Accessible names alone do not repair a color-only visual status",
+      "category": "Color",
+      "criterionIds": [
+        "1.4.1"
+      ],
+      "fixture": "fixtures/color/aria-only.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare the group accessible names with rendered status information. NVDA may read Closed/Open from aria-label, but sighted users who cannot distinguish the colors still lack a visible alternative. Record actual speech separately; programmatic repair alone does not satisfy this visual criterion."
+    },
+    {
+      "id": "color-decorative",
+      "title": "Matching decorative borders communicate no status",
+      "category": "Color",
+      "criterionIds": [
+        "1.4.1"
+      ],
+      "fixture": "fixtures/color/decorative.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Assess only the matching decorative borders: no color difference conveys availability, action or other meaning. Treat this scoped relationship as non-applicable only after human review. The whole page and unrelated colored links/content retain their own requirements."
+    },
+    {
+      "id": "resize-clipped",
+      "title": "Text resize: clipped",
+      "category": "Responsive",
+      "criterionIds": [
+        "1.4.4"
+      ],
+      "fixture": "fixtures/extended/resize-clipped.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Compare the specimen before/after the text-size control, then separately test actual browser text resizing/zoom to 200%. The control changes the root font size, not browser zoom. Check clipping, content loss and functionality, including exceptions and all states. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "resize-flexible",
+      "title": "Text resize: flexible",
+      "category": "Responsive",
+      "criterionIds": [
+        "1.4.4"
+      ],
+      "fixture": "fixtures/extended/resize-flexible.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Compare the specimen before/after the text-size control, then separately test actual browser text resizing/zoom to 200%. The control changes the root font size, not browser zoom. Check clipping, content loss and functionality, including exceptions and all states. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "text-image",
+      "title": "Ordinary opening hours rendered as an image",
+      "category": "Images",
+      "criterionIds": [
+        "1.4.5"
+      ],
+      "fixture": "fixtures/extended/text-image.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "The alternative text is appropriate but does not itself repair using an image for ordinary information that could be rendered as text. Inspect resizing/customization and whether any real exception applies. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "text-live",
+      "title": "Ordinary opening hours rendered as live text",
+      "category": "Images",
+      "criterionIds": [
+        "1.4.5"
+      ],
+      "fixture": "fixtures/extended/text-live.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare selectable live text with the image example. Test text styling/customization manually; this positive specimen does not certify all page content. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "text-logo",
+      "title": "Logotype exception requires contextual review",
+      "category": "Images",
+      "criterionIds": [
+        "1.4.5"
+      ],
+      "fixture": "fixtures/extended/text-logo.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "This specimen is explicitly a synthetic brand logotype. Review the essential-presentation/logotype exception in context; do not exempt ordinary information merely because it is placed in an image. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "shortcut-global",
+      "title": "Character shortcut: global",
+      "category": "Keyboard",
+      "criterionIds": [
+        "2.1.4"
+      ],
+      "fixture": "fixtures/extended/shortcut-global.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Press the character S while the practice field and route button are focused. No off/remap/focus-only mechanism is supplied. Modified browser shortcuts are not intercepted. Actual speech-input behavior and keyboard layouts remain manual. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "shortcut-toggle",
+      "title": "Character shortcut: toggle",
+      "category": "Keyboard",
+      "criterionIds": [
+        "2.1.4"
+      ],
+      "fixture": "fixtures/extended/shortcut-toggle.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Press the character S while the practice field and route button are focused. Disable the shortcut and confirm it stops. Modified browser shortcuts are not intercepted. Actual speech-input behavior and keyboard layouts remain manual. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "shortcut-focused",
+      "title": "Character shortcut: focused",
+      "category": "Keyboard",
+      "criterionIds": [
+        "2.1.4"
+      ],
+      "fixture": "fixtures/extended/shortcut-focused.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Press the character S while the practice field and route button are focused. Confirm it is active only while the specific route button has focus. Modified browser shortcuts are not intercepted. Actual speech-input behavior and keyboard layouts remain manual. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "updates-unstoppable",
+      "title": "Route update feed: unstoppable",
+      "category": "Dynamic content",
+      "criterionIds": [
+        "2.2.2"
+      ],
+      "fixture": "fixtures/extended/updates-unstoppable.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Observe the automatically updating count alongside the stable content. The evaluated feed has no pause/stop/hide/frequency mechanism. This is an auto-updating information example, not a flashing-content or every-animation test. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "updates-pausable",
+      "title": "Route update feed: pausable",
+      "category": "Dynamic content",
+      "criterionIds": [
+        "2.2.2"
+      ],
+      "fixture": "fixtures/extended/updates-pausable.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Observe the automatically updating count alongside the stable content. Pause, wait and resume; verify real changes stop and resume. This is an auto-updating information example, not a flashing-content or every-animation test. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "updates-static",
+      "title": "Route update feed: static",
+      "category": "Dynamic content",
+      "criterionIds": [
+        "2.2.2"
+      ],
+      "fixture": "fixtures/extended/updates-static.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Observe the automatically updating count alongside the stable content. This specimen never updates; scope non-applicability to that behavior. This is an auto-updating information example, not a flashing-content or every-animation test. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "headings-misleading",
+      "title": "Headings and labels: misleading",
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.6"
+      ],
+      "fixture": "fixtures/extended/headings-misleading.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare the nonempty heading/label with the actual walking-date task and date control. Presence/accessible naming alone does not prove that topic or purpose is described. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "headings-descriptive",
+      "title": "Headings and labels: descriptive",
+      "category": "Navigation",
+      "criterionIds": [
+        "2.4.6"
+      ],
+      "fixture": "fixtures/extended/headings-descriptive.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare the nonempty heading/label with the actual walking-date task and date control. Presence/accessible naming alone does not prove that topic or purpose is described. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "label-mismatch",
+      "title": "Visible label and accessible name: mismatch",
+      "category": "Names",
+      "criterionIds": [
+        "2.5.3"
+      ],
+      "fixture": "fixtures/extended/label-mismatch.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "label-content-name-mismatch",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#trigger"
+      },
+      "steps": [],
+      "manualInstructions": "Compare visible text with the computed name. The name must contain the visible label; a nonempty but different name is insufficient. Actual voice-control operation remains unperformed. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification. The scoped label-content-name-mismatch rule is checked automatically; this does not approve all speech-control behavior or a complete criterion."
+    },
+    {
+      "id": "label-contains",
+      "title": "Visible label and accessible name: contains",
+      "category": "Names",
+      "criterionIds": [
+        "2.5.3"
+      ],
+      "fixture": "fixtures/extended/label-contains.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "label-content-name-mismatch",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#trigger"
+      },
+      "steps": [],
+      "manualInstructions": "Compare visible text with the computed name. The name must contain the visible label; a nonempty but different name is insufficient. Actual voice-control operation remains unperformed. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification. The scoped label-content-name-mismatch rule is checked automatically; this does not approve all speech-control behavior or a complete criterion."
+    },
+    {
+      "id": "label-icon",
+      "title": "Visible label and accessible name: icon",
+      "category": "Names",
+      "criterionIds": [
+        "2.5.3"
+      ],
+      "fixture": "fixtures/extended/label-icon.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare visible text with the computed name. The control has only a non-text magnifier, so assess this criterion for that label separately; an accessible name and keyboard access are still required. Actual voice-control operation remains unperformed. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "instructions-missing",
+      "title": "Required code instructions: missing",
+      "category": "Forms",
+      "criterionIds": [
+        "3.3.2"
+      ],
+      "fixture": "fixtures/extended/instructions-missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Review instructions before entry. Both fields have accessible labels and native constraints, but only the positive example supplies required/format instructions visibly and by description. Check the synthetic ABC-12 value; do not enter real codes. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "instructions-provided",
+      "title": "Required code instructions: provided",
+      "category": "Forms",
+      "criterionIds": [
+        "3.3.2"
+      ],
+      "fixture": "fixtures/extended/instructions-provided.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Review instructions before entry. Both fields have accessible labels and native constraints, but only the positive example supplies required/format instructions visibly and by description. Check the synthetic ABC-12 value; do not enter real codes. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "deletion-immediate",
+      "title": "Synthetic saved-route deletion: immediate",
+      "category": "Error prevention",
+      "criterionIds": [
+        "3.3.4"
+      ],
+      "fixture": "fixtures/extended/deletion-immediate.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#selected"
+        },
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Operate only on the seeded synthetic saved routes. No review, error check or undo mechanism is supplied; verify the deletion survives reload. The modeled user-controllable data operation is real tab-local storage, not a claim about legal/financial systems. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "deletion-review",
+      "title": "Synthetic saved-route deletion: review",
+      "category": "Error prevention",
+      "criterionIds": [
+        "3.3.4"
+      ],
+      "fixture": "fixtures/extended/deletion-review.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#selected"
+        },
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Operate only on the seeded synthetic saved routes. Check review/confirmation and go Back to correct the selection before committing. The modeled user-controllable data operation is real tab-local storage, not a claim about legal/financial systems. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "deletion-undo",
+      "title": "Synthetic saved-route deletion: undo",
+      "category": "Error prevention",
+      "criterionIds": [
+        "3.3.4"
+      ],
+      "fixture": "fixtures/extended/deletion-undo.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#selected"
+        },
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Operate only on the seeded synthetic saved routes. Delete and reverse the action, including after reload. The modeled user-controllable data operation is real tab-local storage, not a claim about legal/financial systems. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "auth-puzzle",
+      "title": "Mock authentication: puzzle",
+      "category": "Authentication",
+      "criterionIds": [
+        "3.3.8"
+      ],
+      "fixture": "fixtures/extended/auth-puzzle.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Evaluate this mock process, not authentication security. A required calculation has no alternative or assisting mechanism, and paste is blocked. Do not infer all recognition tasks are prohibited; criterion exceptions and the complete real authentication process require separate evaluation. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "auth-alternative",
+      "title": "Mock authentication: alternative",
+      "category": "Authentication",
+      "criterionIds": [
+        "3.3.8"
+      ],
+      "fixture": "fixtures/extended/auth-alternative.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Evaluate this mock process, not authentication security. The demo access-link action bypasses the calculation without a cognitive test. Do not infer all recognition tasks are prohibited; criterion exceptions and the complete real authentication process require separate evaluation. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "auth-password",
+      "title": "Mock authentication: password",
+      "category": "Authentication",
+      "criterionIds": [
+        "3.3.8"
+      ],
+      "fixture": "fixtures/extended/auth-password.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Evaluate this mock process, not authentication security. Password-manager metadata and uncanceled paste are present, but actual manager/browser integration requires human verification. Do not infer all recognition tasks are prohibited; criterion exceptions and the complete real authentication process require separate evaluation. Evaluate only the stated specimen and interactions; browser assertions are fixture observations, not whole-criterion or real assistive-technology verification."
+    },
+    {
+      "id": "sets-ways-fail",
+      "title": "Multiple ways: fail",
+      "category": "Page sets",
+      "criterionIds": [
+        "2.4.5"
+      ],
+      "fixture": "fixtures/extended/sets-ways-fail.html",
+      "evaluatedFixture": "fixtures/extended/sets-ways-fail-next.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-next"
+        }
+      ],
+      "manualInstructions": "Compare both linked trail pages as a set, returning with Open first trail page. Compare the single sequential route with navigation plus a working site map. Do not count the external laboratory dashboard as a modeled navigation mechanism or generalize to other pages. Actual NVDA, navigation usability and full-set coverage remain human review; a matching locator is not a criterion pass."
+    },
+    {
+      "id": "sets-ways-pass",
+      "title": "Multiple ways: pass",
+      "category": "Page sets",
+      "criterionIds": [
+        "2.4.5"
+      ],
+      "fixture": "fixtures/extended/sets-ways-pass.html",
+      "evaluatedFixture": "fixtures/extended/sets-ways-pass-next.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-next"
+        }
+      ],
+      "manualInstructions": "Compare both linked trail pages as a set, returning with Open first trail page. Compare the single sequential route with navigation plus a working site map. Do not count the external laboratory dashboard as a modeled navigation mechanism or generalize to other pages. Actual NVDA, navigation usability and full-set coverage remain human review; a matching locator is not a criterion pass."
+    },
+    {
+      "id": "sets-navigation-fail",
+      "title": "Consistent navigation: fail",
+      "category": "Page sets",
+      "criterionIds": [
+        "3.2.3"
+      ],
+      "fixture": "fixtures/extended/sets-navigation-fail.html",
+      "evaluatedFixture": "fixtures/extended/sets-navigation-fail-next.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-next"
+        }
+      ],
+      "manualInstructions": "Compare both linked trail pages as a set, returning with Open first trail page. Compare the same repeated navigation functions and their relative order, not only labels or element presence. Actual NVDA, navigation usability and full-set coverage remain human review; a matching locator is not a criterion pass."
+    },
+    {
+      "id": "sets-navigation-pass",
+      "title": "Consistent navigation: pass",
+      "category": "Page sets",
+      "criterionIds": [
+        "3.2.3"
+      ],
+      "fixture": "fixtures/extended/sets-navigation-pass.html",
+      "evaluatedFixture": "fixtures/extended/sets-navigation-pass-next.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-next"
+        }
+      ],
+      "manualInstructions": "Compare both linked trail pages as a set, returning with Open first trail page. Compare the same repeated navigation functions and their relative order, not only labels or element presence. Actual NVDA, navigation usability and full-set coverage remain human review; a matching locator is not a criterion pass."
+    },
+    {
+      "id": "sets-identification-fail",
+      "title": "Consistent identification: fail",
+      "category": "Page sets",
+      "criterionIds": [
+        "3.2.4"
+      ],
+      "fixture": "fixtures/extended/sets-identification-fail.html",
+      "evaluatedFixture": "fixtures/extended/sets-identification-fail-next.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-next"
+        }
+      ],
+      "manualInstructions": "Compare both linked trail pages as a set, returning with Open first trail page. Activate search on both pages and compare the function and its identification; both produce the same synthetic search outcome. Actual NVDA, navigation usability and full-set coverage remain human review; a matching locator is not a criterion pass."
+    },
+    {
+      "id": "sets-identification-pass",
+      "title": "Consistent identification: pass",
+      "category": "Page sets",
+      "criterionIds": [
+        "3.2.4"
+      ],
+      "fixture": "fixtures/extended/sets-identification-pass.html",
+      "evaluatedFixture": "fixtures/extended/sets-identification-pass-next.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-next"
+        }
+      ],
+      "manualInstructions": "Compare both linked trail pages as a set, returning with Open first trail page. Activate search on both pages and compare the function and its identification; both produce the same synthetic search outcome. Actual NVDA, navigation usability and full-set coverage remain human review; a matching locator is not a criterion pass."
+    },
+    {
+      "id": "sets-help-fail",
+      "title": "Consistent help: fail",
+      "category": "Page sets",
+      "criterionIds": [
+        "3.2.6"
+      ],
+      "fixture": "fixtures/extended/sets-help-fail.html",
+      "evaluatedFixture": "fixtures/extended/sets-help-fail-next.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-next"
+        }
+      ],
+      "manualInstructions": "Compare both linked trail pages as a set, returning with Open first trail page. Compare the repeated Help center mechanism relative to the navigation and content. No user-requested rearrangement occurs in this specimen. Actual NVDA, navigation usability and full-set coverage remain human review; a matching locator is not a criterion pass."
+    },
+    {
+      "id": "sets-help-pass",
+      "title": "Consistent help: pass",
+      "category": "Page sets",
+      "criterionIds": [
+        "3.2.6"
+      ],
+      "fixture": "fixtures/extended/sets-help-pass.html",
+      "evaluatedFixture": "fixtures/extended/sets-help-pass-next.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#open-next"
+        }
+      ],
+      "manualInstructions": "Compare both linked trail pages as a set, returning with Open first trail page. Compare the repeated Help center mechanism relative to the navigation and content. No user-requested rearrangement occurs in this specimen. Actual NVDA, navigation usability and full-set coverage remain human review; a matching locator is not a criterion pass."
+    },
+    {
+      "id": "prerecorded-audio-missing",
+      "title": "Prerecorded audio-only: missing",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.1"
+      ],
+      "fixture": "fixtures/extended/prerecorded-audio-missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Inspect the actual audio-only or silent-video presentation and equivalent text, if provided. No speech or essential interaction is present. Confirm track type, meaning, equivalents and media-for-text exceptions in context; do not infer that all video needs captions when there is no audio. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "prerecorded-audio-alternative",
+      "title": "Prerecorded audio-only: alternative",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.1"
+      ],
+      "fixture": "fixtures/extended/prerecorded-audio-alternative.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Inspect the actual audio-only or silent-video presentation and equivalent text, if provided. No speech or essential interaction is present. Confirm track type, meaning, equivalents and media-for-text exceptions in context; do not infer that all video needs captions when there is no audio. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "prerecorded-video-missing",
+      "title": "Prerecorded video-only: missing",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.1"
+      ],
+      "fixture": "fixtures/extended/prerecorded-video-missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Inspect the actual audio-only or silent-video presentation and equivalent text, if provided. No speech or essential interaction is present. Confirm track type, meaning, equivalents and media-for-text exceptions in context; do not infer that all video needs captions when there is no audio. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "prerecorded-video-alternative",
+      "title": "Prerecorded video-only: alternative",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.1"
+      ],
+      "fixture": "fixtures/extended/prerecorded-video-alternative.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Inspect the actual audio-only or silent-video presentation and equivalent text, if provided. No speech or essential interaction is present. Confirm track type, meaning, equivalents and media-for-text exceptions in context; do not infer that all video needs captions when there is no audio. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "description-missing",
+      "title": "Synchronized media: missing",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.3",
+        "1.2.5"
+      ],
+      "fixture": "fixtures/extended/description-missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare important visual information with the actual audio track. The tone-only soundtrack does not describe the important visible scene, and no full text alternative is supplied. No speech recognition or track-name inference establishes correctness. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "description-text-alternative",
+      "title": "Synchronized media: text-alternative",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.3"
+      ],
+      "fixture": "fixtures/extended/description-text-alternative.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare important visual information with the actual audio track. The running text alternative covers visual and audio events for the scoped Level A alternative. No speech recognition or track-name inference establishes correctness. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "description-text-not-description",
+      "title": "Synchronized media: text-not-description",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.5"
+      ],
+      "fixture": "fixtures/extended/description-text-not-description.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare important visual information with the actual audio track. A text alternative alone is not the Level AA audio-description option. No speech recognition or track-name inference establishes correctness. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "description-described",
+      "title": "Synchronized media: described",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.3",
+        "1.2.5"
+      ],
+      "fixture": "fixtures/extended/description-described.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare important visual information with the actual audio track. The generated soundtrack speaks the scene description before the tones while the static scene remains visible. Review meaning, timing, quality and available captioning manually. No speech recognition or track-name inference establishes correctness. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "live-captions-missing",
+      "title": "Synthetic live captions: missing",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.4"
+      ],
+      "fixture": "fixtures/extended/live-captions-missing.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Start the local live-stream simulation and compare two-tone events with the visible caption feed, if present. The positive feed is generated from the same synthetic cue schedule; this does not verify real live speech transcription, broadcast delay, speaker identification, all sound meanings or a real captioning service. Stop ends all tracks and the audio context. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "live-captions-provided",
+      "title": "Synthetic live captions: provided",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.2.4"
+      ],
+      "fixture": "fixtures/extended/live-captions-provided.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Start the local live-stream simulation and compare two-tone events with the visible caption feed, if present. The positive feed is generated from the same synthetic cue schedule; this does not verify real live speech transcription, broadcast delay, speaker identification, all sound meanings or a real captioning service. Stop ends all tracks and the audio context. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "autoplay-no-controls",
+      "title": "Autoplay policy: no-controls",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.4.2"
+      ],
+      "fixture": "fixtures/extended/autoplay-no-controls.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Record actual automatic playback/audibility and browser policy. If audible autoplay lasts more than three seconds, this specimen supplies no authored pause/stop/independent volume mechanism. A browser-process mute in regression tests is containment, not a page compliance mechanism. Do not infer audibility from an autoplay attribute or paused=false. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "autoplay-controls",
+      "title": "Autoplay policy: controls",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.4.2"
+      ],
+      "fixture": "fixtures/extended/autoplay-controls.html",
+      "knownCondition": "pass-example",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Record actual automatic playback/audibility and browser policy. Native controls provide pause and per-element volume; actually operate them. A browser-process mute in regression tests is containment, not a page compliance mechanism. Do not infer audibility from an autoplay attribute or paused=false. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "autoplay-muted",
+      "title": "Autoplay policy: muted",
+      "category": "Multimedia",
+      "criterionIds": [
+        "1.4.2"
+      ],
+      "fixture": "fixtures/extended/autoplay-muted.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Record actual automatic playback/audibility and browser policy. The initially muted specimen is not audible; assess applicability for that state only. A browser-process mute in regression tests is containment, not a page compliance mechanism. Do not infer audibility from an autoplay attribute or paused=false. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "flash-analysis-two",
+      "title": "Non-flashing analysis worksheet: two",
+      "category": "Flashing analysis",
+      "criterionIds": [
+        "2.3.1"
+      ],
+      "fixture": "fixtures/extended/flash-analysis-two.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Review this static data worksheet without displaying a strobe. The two/four event patterns are modeled rates, not rendered passing/failing media. No general/red-flash classifier is implemented. The static sample contains no modeled events. Preserve uncertainty and obtain qualified analysis of actual rendered media separately. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "flash-analysis-four",
+      "title": "Non-flashing analysis worksheet: four",
+      "category": "Flashing analysis",
+      "criterionIds": [
+        "2.3.1"
+      ],
+      "fixture": "fixtures/extended/flash-analysis-four.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Review this static data worksheet without displaying a strobe. The two/four event patterns are modeled rates, not rendered passing/failing media. No general/red-flash classifier is implemented. The static sample contains no modeled events. Preserve uncertainty and obtain qualified analysis of actual rendered media separately. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "flash-analysis-static",
+      "title": "Non-flashing analysis worksheet: static",
+      "category": "Flashing analysis",
+      "criterionIds": [
+        "2.3.1"
+      ],
+      "fixture": "fixtures/extended/flash-analysis-static.html",
+      "knownCondition": "not-applicable",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#trigger"
+        }
+      ],
+      "manualInstructions": "Review this static data worksheet without displaying a strobe. The two/four event patterns are modeled rates, not rendered passing/failing media. No general/red-flash classifier is implemented. The static sample contains no modeled events. Preserve uncertainty and obtain qualified analysis of actual rendered media separately. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
     }
   ],
   "manualEnvironment": {

@@ -298,7 +298,7 @@ globalThis.accessLensFeatures = {
     return { status: frames || hiddenTabPanels ? 'limited' : 'completed-for-scope', scanCompleted: true,
       excludedFrames: frames, sameOriginFrames, hiddenTabPanels, openShadowRoots,
       closedShadowRoots: 'not-detectable', manualInteractionTestingRequired: true,
-      limitations: ['Embedded frames are excluded, including same-origin frames.', 'Hidden tab panels must be opened and scanned separately.', 'Closed shadow roots cannot be detected or inspected.', 'Automated checks do not evaluate full keyboard or screen-reader usability.'] };
+      limitations: ['Embedded frames are excluded, including same-origin frames. Audit independently openable frame pages separately; separate scans do not verify embedding interactions or clear this parent scope limitation.', 'Hidden tab panels must be opened and scanned separately.', 'Closed shadow roots cannot be detected or inspected.', 'Automated checks do not evaluate full keyboard or screen-reader usability.'] };
   },
   summary(map, days = 7) {
     const pages = Object.values(map?.nodes || {}).filter(node => node.linked || Object.keys(node.states || {}).length);
@@ -380,7 +380,10 @@ globalThis.accessLensFeatures = {
         ...(check.applicabilityDecision ? {applicabilityDecision:accessLensApplicabilityDecision(check.applicabilityDecision,id)} : {}),
         ...(check.elementReviews ? { elementReviews: accessLensElementReviews(check.elementReviews) } : {}) };
     }
-    const checks = (Array.isArray(report.supplementalChecks?.checks) ? report.supplementalChecks.checks : []).slice(0, 50).map(check => ({
+    if((report.supplementalChecks?.checks || []).some(check=>!check || Object.hasOwn(check,'selectionSource') && (check.id!=='tooltip-interaction' || !['declared-association','auditor-selected-pair'].includes(check.selectionSource))))throw new Error('Invalid tooltip selection provenance');
+    const activeTooltips=(report.supplementalChecks?.checks || []).filter(check=>check.id==='tooltip-interaction');
+    if(activeTooltips.length>100 || activeTooltips.some(check=>check.scanId!==report.scanId) || new Set(activeTooltips.map(check=>JSON.stringify(check.target))).size!==activeTooltips.length || new Set(activeTooltips.map(check=>check.runId)).size!==activeTooltips.length)throw new Error('Invalid saved tooltip evidence');
+    const checks = (Array.isArray(report.supplementalChecks?.checks) ? report.supplementalChecks.checks : []).slice(0, 150).map(check => check.id === 'tooltip-interaction' ? accessLensTooltipInteraction(check) : ({
       ...(['completed-for-scope','limited','interrupted'].includes(check.status) ? { status: check.status } : {}),
       ...(Number.isFinite(Date.parse(check.finishedAt || check.recordedAt)) ? { recordedAt: check.finishedAt || check.recordedAt } : {}),
       id: typeof check.id === 'string' ? check.id.slice(0, 100) : 'additional-check',
@@ -391,6 +394,7 @@ globalThis.accessLensFeatures = {
     const keyboard = report.keyboardTest;
     const keyboardTest = keyboard && { id: typeof keyboard.id === 'string' ? keyboard.id.slice(0, 100) : 'unknown',
       status: ['completed','interrupted'].includes(keyboard.status) ? keyboard.status : 'interrupted',
+      ...(keyboard.freshTraversalAfter !== undefined ? { freshTraversalAfter: accessLensFreshTraversalAfter(keyboard) } : {}),
       scannedAt: keyboard.scannedAt, startedAt: keyboard.startedAt, finishedAt: keyboard.finishedAt,
       entries: Array.isArray(keyboard.entries) ? keyboard.entries.slice(0, 201).map(() => ({})) : [],
       assessment: ['not-reviewed','pass','fail'].includes(keyboard.assessment?.status) && keyboard.assessment.runId === keyboard.id
@@ -400,7 +404,7 @@ globalThis.accessLensFeatures = {
       ...(report.findingVerifications ? { findingVerifications: accessLensFindingVerifications(report.findingVerifications) } : {}),
       ...(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(report.scanId || '') ? { scanId: report.scanId } : {}),
       completeness: { status: report.completeness?.status === 'completed-for-scope' ? 'completed-for-scope' : 'limited' },
-      supplementalChecks: { recordedAt: report.supplementalChecks?.recordedAt, truncated: report.supplementalChecks?.truncated === true, checks },
+      supplementalChecks: { recordedAt: report.supplementalChecks?.recordedAt, truncated: report.supplementalChecks?.truncated === true || report.supplementalChecks?.checks?.length > 150, checks },
       ...(keyboardTest ? { keyboardTest } : {}),
       comparison: report.comparison ? Object.fromEntries(['new','remaining','noLongerDetected'].map(key => [key, Array.isArray(report.comparison[key]) ? report.comparison[key].length : 0])) : null
     };
@@ -423,22 +427,22 @@ globalThis.accessLensFeatures = {
       if (identity && (identity.pagePath !== item.pagePath || identity.explicitPageKey && item.explicitPageKey && identity.pageKey !== item.pageKey)) throw new Error('Conflicting page identities in saved reports');
       if (!identity || item.explicitPageKey) identities.set(item.filename, { pagePath: item.pagePath, pageKey: item.pageKey, explicitPageKey: item.explicitPageKey });
       if (!previous || Date.parse(item.report.scannedAt) > Date.parse(previous.report.scannedAt)) latest.set(item.filename, item);
-      const merged = decisions.get(item.filename) || {};
-      for (const [id, check] of Object.entries(item.report.manualChecks)) merged[id] = accessLensWorkflow.mergeReview(merged[id], check);
-      decisions.set(item.filename, merged);
+      const sources = decisions.get(item.filename) || [];
+      sources.push({ checklist: item.report.manualChecks, findingVerifications: item.report.findingVerifications, keyboardTest: item.report.keyboardTest, sourceScanId:item.report.scanId, tooltipChecks:(item.report.supplementalChecks?.checks || []).filter(check=>check.id==='tooltip-interaction') });
+      decisions.set(item.filename, sources);
     }
     const pages = new Map(), rules = new Map(), patterns = new Map();
     const criteria = accessLensWorkflow.criteria.map(criterion => ({ id: criterion.id, name: criterion.title, counts: {} }));
     for (const selected of latest.values()) {
       const item = { ...selected, pageKey: identities.get(selected.filename).pageKey };
-      const report = { ...item.report, manualChecks: decisions.get(item.filename) };
-      const verificationLists = records.filter(record => record.filename === item.filename).map(record => record.report.findingVerifications).filter(Boolean);
-      if (verificationLists.length) report.findingVerifications = accessLensWorkflow.mergeVerifications(...verificationLists);
-      // A reviewed earlier run remains earlier evidence, never a pass on a new scan.
-      const reviewedRuns = records.filter(record => record.filename === item.filename && record.report.keyboardTest)
-        .map(record => record.report.keyboardTest).sort((a, b) => (Date.parse(b.startedAt) || 0) - (Date.parse(a.startedAt) || 0) || (Date.parse(b.assessment.checkedAt) || 0) - (Date.parse(a.assessment.checkedAt) || 0));
-      if (reviewedRuns.length) report.keyboardTest = reviewedRuns[0];
+      const restored = accessLensWorkflow.readReviewEvidence(decisions.get(item.filename), item.report.scanId);
+      const report = { ...item.report, manualChecks: restored.checklist, findingVerifications: restored.findingVerifications, keyboardTest: restored.keyboardTest };
+      const tooltipSources=(decisions.get(item.filename) || []).filter(source=>source.sourceScanId===report.scanId).flatMap(source=>source.tooltipChecks || []);
+      const tooltipRead=tooltipSources.length?accessLensReadTooltipInteractions(tooltipSources):{checks:[],conflicts:[]};
+      if(tooltipSources.length)report.supplementalChecks={...(report.supplementalChecks || {}),checks:[...(report.supplementalChecks?.checks || []).filter(check=>check.id!=='tooltip-interaction'),...tooltipRead.checks]};
       const wcag = accessLensWorkflow.coverage(report, days);
+      if(tooltipRead.conflicts.length){const criterion=wcag.criteria.find(item=>item.id==='1.4.13');if(criterion.status!=='fail')criterion.status='needs-review';wcag.reviewComplete=false;}
+      for (const criterion of wcag.criteria) if (restored.blockedChecks.includes(criterion.id) && criterion.status !== 'fail') criterion.status = 'needs-review';
       const manual = { pass: 0, fail: 0, notApplicable: 0, notTested: 0, needsRevalidation: 0 }, manualReview = {};
       for (const [id] of accessLensWorkflow.checklist) {
         const check = report.manualChecks[id];
@@ -461,9 +465,11 @@ globalThis.accessLensFeatures = {
         status: count('violations') ? 'issues-found' : count('incomplete') ? 'needs-review' : !testedRules ? 'not-tested' : 'no-detected-violations' };
       const limited = report.completeness.status !== 'completed-for-scope', stale = this.stale(report.scannedAt, days);
       const status = automated.violations || manual.fail || wcag.keyboardEvidence?.assessment.status === 'fail' ? 'issues-found'
-        : !testedRules || automated.needsReview || manual.notTested || manual.needsRevalidation || !wcag.reviewComplete || limited || stale ? 'needs-review' : 'recorded-review-complete';
-      const state = { filename: item.filename, sourceFile: item.sourceFile, scannedAt: report.scannedAt, automated, manual, status, stale, limited,
+        : restored.reviewConflictCount || tooltipRead.conflicts.length || !testedRules || automated.needsReview || manual.notTested || manual.needsRevalidation || !wcag.reviewComplete || limited || stale ? 'needs-review' : 'recorded-review-complete';
+      const state = { ...(tooltipRead.checks.length?{tooltipInteractions:tooltipRead.checks}:{}), ...(tooltipRead.conflicts.length?{tooltipRunConflicts:tooltipRead.conflicts}:{}), filename: item.filename, sourceFile: item.sourceFile, scannedAt: report.scannedAt, automated, manual, status, stale, limited,
         ...(report.findingVerifications ? { findingVerifications: report.findingVerifications } : {}),
+        ...(restored.keyboardRunConflict ? { keyboardRunConflict: restored.keyboardRunConflict } : {}),
+        ...(restored.reviewConflictCount ? { reviewConflicts: restored.reviewConflicts, reviewConflictCount: restored.reviewConflictCount, reviewConflictsTruncated: restored.reviewConflictsTruncated } : {}),
         keyboard: wcag.keyboardEvidence, criteria: wcag.criteria.map(c => ({ id: c.id, status: c.status, manual: c.manual, elementCoverage:c.elementCoverage })),
         manualChecks: report.manualChecks, manualReview, comparison: report.comparison };
       const page = pages.get(item.pageKey) || { id: item.pageKey, pagePath: item.pagePath, states: [] };
@@ -493,7 +499,8 @@ globalThis.accessLensFeatures = {
       statesWithoutAutomatedChecks: states.filter(state => !state.automated.testedRules).length,
       pagesWithManualFailures: pageList.filter(page => page.states.some(state => state.manual.fail || state.keyboard?.assessment.status === 'fail')).length,
       pagesNeedingReview: pageList.filter(page => page.status === 'needs-review').length,
-      pagesWithReviewGaps: pageList.filter(page => page.states.some(state => !state.automated.testedRules || state.manual.notTested || state.manual.needsRevalidation || state.automated.needsReview || state.limited || state.stale || state.keyboard && state.keyboard.reviewStatus !== 'pass')).length,
+      pagesWithReviewGaps: pageList.filter(page => page.states.some(state => state.reviewConflictCount || state.tooltipRunConflicts?.length || !state.automated.testedRules || state.manual.notTested || state.manual.needsRevalidation || state.automated.needsReview || state.limited || state.stale || state.keyboard && state.keyboard.reviewStatus !== 'pass')).length,
+      unresolvedReviewConflicts: states.reduce((sum, state) => sum + (state.reviewConflictCount || 0), 0),
       recordedReviewComplete: pageList.filter(page => page.status === 'recorded-review-complete').length,
       staleStates: states.filter(state => state.stale).length, limitedStates: states.filter(state => state.limited).length,
       knownUnscannedPages: unscanned.length,
@@ -514,13 +521,19 @@ globalThis.accessLensFeatures = {
   siteReportHTML(report) {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
     const summary = report.summary;
+    const conflictDetails = state => !state.reviewConflictCount ? '' : `<details open><summary>Unresolved review conflicts: ${escape(state.reviewConflictCount)}</summary><p>No current approval or finding confirmation was inferred from contradictory latest decisions. Original evidence remains unchanged; record a new explicit review.</p>${state.keyboardRunConflict ? '<p>Complete a fresh keyboard traversal. Selecting or reassessing earlier transcripts cannot resolve this ambiguity.</p>' : ''}<ul>${state.reviewConflicts.map(conflict => `<li>${escape(conflict.checkId || conflict.kind)}: ${conflict.decisions.map(record=>`${escape(record.status)} · ${escape(record.checkedAt)} · ${escape(record.attribution ? record.attribution.firstName + ' ' + record.attribution.lastName + ' (self-declared)' : 'Unknown auditor')}`).join('; ')}${conflict.decisionsTruncated ? ' · Additional original decisions not listed.' : ''}</li>`).join('')}</ul>${state.reviewConflictsTruncated ? '<p>Conflict details are bounded; inspect original records for the remaining conflicts.</p>' : ''}</details>`;
+    const tooltipDetails = state => {
+      if(!state.tooltipInteractions?.length && !state.tooltipRunConflicts?.length)return '';
+      const rows=(state.tooltipInteractions || []).map(check=>'<li><details><summary>'+escape(check.target.join(' → '))+' · '+escape(check.status)+' · '+escape(check.finishedAt)+'</summary><p>Run '+escape(check.runId)+'; selection: '+escape(check.selectionSource || 'not recorded (legacy)')+'; popup: '+escape(check.popupTarget?.join(' → ') || 'not bound')+'; configured wait '+escape(check.windowMs)+' ms. Endpoint observations only.</p><ul>'+check.observations.map(item=>'<li>'+escape(item.measurements.phase)+' · attempted: '+escape(item.measurements.actionAttempted)+' · popup visible: '+escape(item.measurements.popupVisible)+' · trigger focused: '+escape(item.measurements.triggerFocused)+'</li>').join('')+'</ul></details></li>').join('');
+      return '<details><summary>Active tooltip results per trigger</summary><p>Latest bounded observations for each trigger; these are not criterion Pass decisions.</p><ul>'+rows+'</ul>'+(state.tooltipRunConflicts?.length?'<p>Equal-time tooltip evidence is ambiguous for '+escape(state.tooltipRunConflicts.length)+' trigger(s). Original runs remain in history; run a fresh test.</p>':'')+'</details>';
+    };
     const verificationDetails = state => !state.findingVerifications?.length ? '' : `<details><summary>Specific finding confirmations</summary><p>Historical auditor confirmations only; criterion approval and current failures remain separate.</p><ul>${state.findingVerifications.map(record => `<li>${escape(record.rule)}: ${escape(record.target.join(' → '))} · ${record.status === 'verified-fixed' ? 'Verified fixed by explicit auditor confirmation' : 'Confirmation withdrawn'} · ${escape(record.checkedAt)} · ${escape(record.attribution ? record.attribution.firstName + ' ' + record.attribution.lastName : 'Unknown auditor')} · source scan ${escape(record.sourceScanId)} · verification scan ${escape(record.verificationScanId)}</li>`).join('')}</ul></details>`;
     const coverageDetails = state => {
       const rows = (state.criteria || []).filter(item=>item.elementCoverage && (item.elementCoverage.uniqueObservedTargets || item.elementCoverage.additionalCandidateChecks || item.elementCoverage.unlocatedRuleElementChecks || item.elementCoverage.unavailableNodeLists));
       if (!rows.length) return '';
       return `<details><summary>Observed element coverage</summary><p>Recorded rule and review-candidate targets only; overlapping targets count once in the total. Missing locators do not mean no relevant elements. Complete enumeration and criterion conformance are not established by these counts.</p><table><thead><tr><th scope="col">Criterion</th><th scope="col">Rule targets</th><th scope="col">Review candidates</th><th scope="col">Observed total</th><th scope="col">Unlocated checks</th><th scope="col">Known limit</th></tr></thead><tbody>${rows.map(item=>{const c=item.elementCoverage;return `<tr><th scope="row">${escape(item.id)}</th><td>${escape(c.uniqueLocatedTargets)}</td><td>${escape(c.uniqueCandidateTargets)}</td><td>${escape(c.uniqueObservedTargets)}</td><td>${escape((c.unlocatedRuleElementChecks||0)+(c.unlocatedCandidateChecks||0))}</td><td>${c.candidateEnumerationLimited?'Yes':'No recorded limit'}</td></tr>`;}).join('')}</tbody></table></details>`;
     };
-    const pages = report.pages.map(page => `<section><h2>${escape(page.pagePath)}</h2><p>${escape(page.status)}</p>${page.states.map(state => `<h3>State ${escape(state.filename.slice(12, 24))}</h3><p>Scanned ${escape(state.scannedAt)} · ${state.stale ? 'Stale' : 'Recent'} · ${state.limited ? 'Limited scope' : 'Completed automated scope'}</p><p>Automated: ${state.automated.violations} issue occurrences; ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass; ${state.manual.fail} fail; ${state.manual.notApplicable} not applicable; ${state.manual.notTested} not tested; ${state.manual.needsRevalidation} need revalidation.</p>${coverageDetails(state)}${verificationDetails(state)}${state.keyboard ? `<p>Keyboard assessment: ${escape(state.keyboard.reviewStatus)}</p>` : ''}<details><summary>Manual decisions and review dates</summary><table><thead><tr><th scope="col">Check</th><th scope="col">Decision</th><th scope="col">Reviewed</th></tr></thead><tbody>${accessLensWorkflow.checklist.map(([id, name]) => `<tr><th scope="row">${escape(name)}</th><td>${escape(state.manualChecks[id]?.status || 'not-tested')}</td><td>${escape(state.manualChecks[id]?.checkedAt || '—')}</td></tr>`).join('')}</tbody></table></details>`).join('')}</section>`).join('');
+    const pages = report.pages.map(page => `<section><h2>${escape(page.pagePath)}</h2><p>${escape(page.status)}</p>${page.states.map(state => `<h3>State ${escape(state.filename.slice(12, 24))}</h3><p>Scanned ${escape(state.scannedAt)} · ${state.stale ? 'Stale' : 'Recent'} · ${state.limited ? 'Limited scope' : 'Completed automated scope'}</p><p>Automated: ${state.automated.violations} issue occurrences; ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass; ${state.manual.fail} fail; ${state.manual.notApplicable} not applicable; ${state.manual.notTested} not tested; ${state.manual.needsRevalidation} need revalidation.</p>${coverageDetails(state)}${tooltipDetails(state)}${conflictDetails(state)}${verificationDetails(state)}${state.keyboard ? `<p>Keyboard assessment: ${escape(state.keyboard.reviewStatus)}</p>` : ''}<details><summary>Manual decisions and review dates</summary><table><thead><tr><th scope="col">Check</th><th scope="col">Decision</th><th scope="col">Reviewed</th></tr></thead><tbody>${accessLensWorkflow.checklist.map(([id, name]) => `<tr><th scope="row">${escape(name)}</th><td>${escape(state.manualChecks[id]?.status || 'not-tested')}</td><td>${escape(state.manualChecks[id]?.checkedAt || '—')}</td></tr>`).join('')}</tbody></table></details>`).join('')}</section>`).join('');
     return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Access Lens site review</title><style>body{font:16px/1.6 system-ui;color:#172b48;background:#fff;max-width:1050px;margin:auto;padding:24px}section{border-top:1px solid #aaa;margin-top:24px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border:1px solid #aaa;overflow-wrap:anywhere}h2,p{overflow-wrap:anywhere}summary{cursor:pointer} .notice{padding:16px;background:#fff3cd;color:#382900}</style><main><h1>Site accessibility review</h1><p>${escape(report.sitePath)} · Generated ${escape(report.generatedAt)}</p><p class="notice">${report.sources.partial ? 'Partial report: some files could not be included. ' : ''}Recorded evidence only. This report does not establish WCAG conformance.</p><h2>Coverage and results</h2><p>${summary.pages} saved pages; ${summary.states} page states; ${summary.knownUnscannedPages} known pages without saved reports. ${summary.staleStates} stale states; ${summary.limitedStates} limited states.</p><p>${summary.pagesWithAutomatedIssues} pages with automated issues; ${summary.pagesWithNoDetectedViolations} pages with no detected automated violations or incomplete checks; ${summary.pagesWithManualFailures} pages with manual failures; ${summary.pagesWithReviewGaps} pages with review gaps. ${summary.recordedReviewComplete} pages with recorded review complete.</p><p>${summary.noLongerDetected} previous issue occurrences no longer detected in the latest comparisons; verify fixes manually.</p><details><summary>File coverage</summary><pre>${escape(JSON.stringify(report.sources, null, 2))}</pre></details><h2>Recurring automated issues</h2><ul>${report.rules.map(rule => `<li>${escape(rule.id)}: ${rule.pages.length} pages, ${rule.occurrences} occurrences. ${escape(accessLensWorkflow.guidance(rule.id).fix)}</li>`).join('') || '<li>No automated violations in included reports.</li>'}</ul><h2>Known pages without saved reports</h2><ul>${report.knownUnscannedPages.map(page => `<li>${escape(page.path || page.id)}</li>`).join('') || '<li>None recorded; unvisited pages and states remain unknown.</li>'}</ul>${pages}<h2>Limits</h2><ul>${report.limitations.map(text => `<li>${escape(text)}</li>`).join('')}</ul></main></html>`;
   },
   async scanMetadata(report, days = 7) {

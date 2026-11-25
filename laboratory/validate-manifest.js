@@ -30,7 +30,7 @@ function validateManifest(manifest = require('./manifest.json'), coverage = requ
       if (expected.method === 'axe' && (!rules.has(expected.ruleId) || !['violations','passes','incomplete','inapplicable'].includes(expected.bucket))) fail(`invalid axe expectation: ${item.id}`);
       if (expected.method === 'inventory' && (expected.ruleId !== 'alt-suspicious' || expected.bucket !== 'alerts' || expected.outcome !== 'manual')) fail(`invalid inventory expectation: ${item.id}`);
       if (expected.method === 'spacing' && (expected.ruleId !== 'text-spacing' || expected.bucket !== 'observations' || expected.outcome !== 'manual')) fail(`invalid spacing expectation: ${item.id}`);
-      if (expected.method === 'supplemental' && (!['video-captions','input-purpose'].includes(expected.ruleId) || expected.bucket !== 'observations' || expected.outcome !== 'manual')) fail(`invalid supplemental expectation: ${item.id}`);
+      if (expected.method === 'supplemental' && (!['video-captions','input-purpose','fragment-navigation','tooltip-content'].includes(expected.ruleId) || expected.bucket !== 'observations' || expected.outcome !== 'manual')) fail(`invalid supplemental expectation: ${item.id}`);
       if (expected.outcome === 'not-applicable' ? expected.target !== null || expected.bucket !== 'inapplicable' || expected.count !== 0 : !/^#[a-z][a-z0-9-]*$/.test(expected.target)) fail(`invalid target scope: ${item.id}`);
     }
   }

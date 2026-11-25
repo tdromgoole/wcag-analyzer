@@ -26,7 +26,7 @@ test('browsing scans save without a panel on page loads, SPA routes, and state c
   const initial = await page.evaluate(() => savedScans[0]);
   expect(initial.report.privacy.mode).toBe('content-free');
   expect(initial.report.attribution).toBeNull();
-  expect(initial.report.supplementalChecks.checks).toHaveLength(12);
+  expect(initial.report.supplementalChecks.checks).toHaveLength(14);
   expect(JSON.stringify(initial)).not.toContain('Test page');
   expect(initial.report.page).toBeUndefined();
   expect(initial.report.pagePath).toBe('http://127.0.0.1:4178/');

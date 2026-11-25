@@ -35,13 +35,14 @@ globalThis.accessLensSettings = {
         currentRun.id === olderRun.id && Date.parse(olderRun.assessment?.checkedAt) > Date.parse(currentRun.assessment?.checkedAt || 0)) incoming.keyboardTest = olderRun;
     }
     for (const key of ['textSpacingTest']) if (previous[key] && (!incoming[key] || Date.parse(previous[key].finishedAt) > Date.parse(incoming[key].finishedAt))) incoming[key] = previous[key];
-    const discovered = previous.supplementalChecks?.checks?.find(check => check.id === 'listener-interaction');
-    if (discovered) {
+    for (const discovered of previous.supplementalChecks?.checks?.filter(check => check.id==='listener-interaction') || []) {
       const current = incoming.supplementalChecks?.checks?.find(check => check.id === discovered.id);
       if (!current || Date.parse(discovered.finishedAt) > Date.parse(current.finishedAt)) {
         incoming.supplementalChecks = { ...(incoming.supplementalChecks || previous.supplementalChecks), checks: [...(incoming.supplementalChecks?.checks || []).filter(check => check.id !== discovered.id), discovered] };
       }
     }
+    const tooltipRuns=[...(incoming.supplementalChecks?.checks || []),...(previous.supplementalChecks?.checks || [])].filter(check=>check.id==='tooltip-interaction');
+    if(tooltipRuns.length)incoming.supplementalChecks={...(incoming.supplementalChecks || previous.supplementalChecks),checks:[...(incoming.supplementalChecks?.checks || []).filter(check=>check.id!=='tooltip-interaction'),...accessLensMergeTooltipInteractions(tooltipRuns)]};
     if (globalThis.accessLensWorkflow?.coverage) incoming.wcagCoverage = accessLensWorkflow.coverage(incoming, staleDays);
     return incoming;
   },
@@ -75,6 +76,7 @@ globalThis.accessLensSettings = {
     const statuses = conflict.kind === 'finding-verification' ? ['verified-fixed','withdrawn'] : conflict.kind === 'keyboard-assessment' ? ['not-reviewed','pass','fail'] : ['not-tested','pass','fail','not-applicable'];
     if (!statuses.includes(status) || conflict.checkId?.startsWith('scope-') && status === 'not-applicable' || status === 'not-applicable' && notApplicableConfirmed !== true) throw this.failure('INVALID_REVIEW_RESOLUTION');
     if (conflict.kind === 'element' && !accessLensWorkflow.criteria.some(item => item.id === conflict.checkId)) throw this.failure('INVALID_REVIEW_RESOLUTION');
+    if (conflict.kind === 'keyboard-assessment' && await this.requiredFreshTraversal(filename, report.keyboardTest)) throw this.failure('FRESH_TRAVERSAL_REQUIRED');
     const sources = [];
     const pending = (await this.pending())[filename];
     if (pending) sources.push(pending.report);
@@ -141,9 +143,12 @@ globalThis.accessLensSettings = {
     const codes = {
       FOLDER_PERMISSION: 'Folder access needs to be restored. Open Settings, click Restore folder access, then retry saving.',
       NO_FOLDER: 'Choose a save folder in Settings before saving automatically or reading site reports.',
+      FRESH_TRAVERSAL_REQUIRED: 'Complete a fresh keyboard traversal before assessing this run. Earlier ambiguous transcripts cannot be selected or reassessed.',
       INVALID_REPORT: 'The report format does not match this extension version. Replace the entire extension folder with the latest build, reload the extension, then refresh this webpage and scan again.',
       INVALID_FILENAME: 'The report filename is outdated. Reload the extension and webpage, then scan again.',
       QUEUE_FULL: 'The recovery queue is full (100 reports or 20 MB). Retry or delete queued reports in Settings. This report was not queued.',
+      TOOLTIP_TRIGGER_LIMIT: 'This report already contains the maximum 100 tooltip trigger results. Its evidence was retained; start a new scan or review the existing results.',
+      TOOLTIP_RUN_CONFLICT: 'Equal-time tooltip runs disagree. Original evidence was retained. Run a fresh active test for the affected trigger before retrying the save.',
       HISTORY_FULL: 'Local evidence preservation is full (100 snapshots or 20 MB). This report was not queued. Open Settings and archive preserved evidence to the selected folder, then retry the save.',
       HISTORY_CONFLICT: 'An evidence archive could not be verified or conflicts with its snapshot identifier. Local evidence was retained. Check the archive before retrying; conflicting files were not replaced.',
       BUNDLE_TOO_LARGE: 'This compact bundle exceeds 25 MB. Local evidence was retained. Use individual snapshot archival or export the existing full evidence JSON.',
@@ -218,19 +223,33 @@ globalThis.accessLensSettings = {
     const preserved = retained.map(entry => this.reviewChoices(entry.report));
     const archive = includeArchive && this.archivedFindingReports ? await this.archivedFindingReports(filename, settings) : null;
     if (archive) preserved.push(...archive.reports.map(report => this.reviewChoices(report)));
-    const checklist = { ...saved.checklist };
-    for (const [id, check] of [...Object.entries(previous.checklist || {}), ...preserved.flatMap(review => Object.entries(review.checklist || {})), ...Object.entries(queued.checklist || {})]) {
-      checklist[id] = this.mergeReview(checklist[id], check);
+    const readSources = [previous, saved, ...preserved, queued];
+    const latestSource = readSources.filter(source => Number.isFinite(Date.parse(source.sourceScannedAt))).sort((a,b) => Date.parse(b.sourceScannedAt) - Date.parse(a.sourceScannedAt))[0];
+    let restored;
+    if (globalThis.accessLensWorkflow?.readReviewEvidence) restored = accessLensWorkflow.readReviewEvidence(readSources, latestSource?.sourceScanId);
+    else {
+      // Legacy storage-only clients can retrieve one original record without
+      // interpreting it. Never guess how to combine multiple sources here.
+      const available = readSources.filter(source => Object.keys(source.checklist || {}).length || source.keyboardTest || source.findingVerifications?.length);
+      if (available.length > 1) throw this.failure('HISTORY_UNAVAILABLE');
+      restored = { checklist: available[0]?.checklist || {}, keyboardTest: available[0]?.keyboardTest, findingVerifications: available[0]?.findingVerifications || [], reviewConflictCount: 0 };
     }
-    const keyboardTest = [queued.keyboardTest, saved.keyboardTest, ...preserved.map(review => review.keyboardTest)].filter(Boolean)
-      .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt) || Date.parse(b.assessment.checkedAt) - Date.parse(a.assessment.checkedAt))[0];
-    const verificationLists = [previous, saved, queued, ...preserved].map(review => review.findingVerifications).filter(Boolean);
+    const { checklist, keyboardTest } = restored;
     const historicalFindings = this.findingCandidates && globalThis.accessLensWorkflow && globalThis.accessLensElementReviews
       ? await this.findingCandidates([...retained.map(entry => entry.report), ...(archive?.reports || [])]) : null;
     if (historicalFindings && archive) { historicalFindings.scope = 'local-and-selected-folder-archive'; historicalFindings.archiveSources = archive.sources; }
     return { enabled: Boolean(settings.rememberHistory || settings.directory || preserved.length), baseline: previous.baseline, checklist: Object.keys(checklist).length ? checklist : undefined, keyboardTest,
       ...(historicalFindings && (archive || historicalFindings.findings.length || historicalFindings.limited || historicalFindings.unsupportedSources) ? { historicalFindings } : {}),
-      ...(verificationLists.length ? { findingVerifications: accessLensWorkflow.mergeVerifications(...verificationLists) } : {}) };
+      ...(restored.keyboardRunConflict ? { keyboardRunConflict: restored.keyboardRunConflict } : {}),
+      ...(restored.findingVerifications.length ? { findingVerifications: restored.findingVerifications } : {}),
+      ...(restored.reviewConflictCount ? { reviewConflicts: restored.reviewConflicts, reviewConflictCount: restored.reviewConflictCount, reviewConflictsTruncated: restored.reviewConflictsTruncated } : {}) };
+  },
+  async requiredFreshTraversal(filename, run) {
+    const history = await this.history(filename);
+    const boundaries = [history.keyboardRunConflict?.startedAt, run?.freshTraversalAfter].map(Date.parse).filter(Number.isFinite);
+    if (!boundaries.length) return null;
+    const boundary = Math.max(...boundaries);
+    return run?.status === 'completed' && Date.parse(run.startedAt) > boundary ? null : new Date(boundary).toISOString();
   },
   async savedReview(filename, settings) {
     if (!/^access-lens-[a-f0-9]{64}\.json$/.test(filename || '')) throw this.failure('INVALID_FILENAME');
@@ -243,6 +262,7 @@ globalThis.accessLensSettings = {
     if (file.size > 20 * 1024 * 1024) throw this.failure('INVALID_REPORT');
     const report = JSON.parse(await file.text());
     if (!['2.0', '2.1'].includes(report?.schemaVersion) || !['content-free', 'alternative-text-included'].includes(report?.privacy?.mode)) throw this.failure('INVALID_REPORT');
+    this.validateEvidenceFields?.(report);
     return this.reviewChoices(report);
   },
   async loadSiteReport(address) {
@@ -269,6 +289,7 @@ globalThis.accessLensSettings = {
       try {
         const raw = JSON.parse(text);
         if (new URL(raw.pagePath).origin !== site.origin) { sources.otherSites++; continue; }
+        this.validateEvidenceFields?.(raw);
         const evidence = accessLensFeatures.reportEvidence(raw, filename);
         records.push(evidence); sources.includedFiles++;
       } catch { sources.invalid++; }
@@ -292,6 +313,7 @@ globalThis.accessLensSettings = {
       if (!snapshot.size) return report;
       if (snapshot.size > 20 * 1024 * 1024) throw new Error('Oversized saved report');
       previous = JSON.parse(await snapshot.text());
+      this.validateEvidenceFields?.(previous);
       if (!['2.0', '2.1'].includes(previous?.schemaVersion) || !['content-free','alternative-text-included'].includes(previous?.privacy?.mode) || !Number.isFinite(Date.parse(previous.scannedAt))) throw new Error('Invalid saved report');
     } catch (error) {
       if (error.name === 'NotFoundError') return report;
@@ -324,7 +346,7 @@ globalThis.accessLensSettings = {
       if (disk.keyboardTest) {
         const current = report.keyboardTest;
         if (!current || Date.parse(disk.keyboardTest.startedAt) > Date.parse(current.startedAt) ||
-          disk.keyboardTest.id === current.id && Date.parse(disk.keyboardTest.assessment.checkedAt) >= Date.parse(current.assessment?.checkedAt || 0)) report.keyboardTest = disk.keyboardTest;
+          disk.keyboardTest.id === current.id && Date.parse(disk.keyboardTest.assessment?.checkedAt) >= Date.parse(current.assessment?.checkedAt || 0)) report.keyboardTest = disk.keyboardTest;
       }
     }
     return report;
@@ -349,20 +371,20 @@ globalThis.accessLensSettings = {
     const run = report.keyboardTest;
     const keyboardTest = run && typeof run.id === 'string' && run.id.length <= 100 &&
       ['completed', 'interrupted'].includes(run.status) && Array.isArray(run.entries) && run.entries.length <= 201 &&
-      ['not-reviewed', 'pass', 'fail'].includes(run.assessment?.status) && run.assessment.runId === run.id &&
-      Number.isFinite(Date.parse(run.assessment.checkedAt)) && Number.isFinite(Date.parse(run.startedAt)) &&
+      (!run.assessment || run.assessment.status === 'not-reviewed' || ['pass', 'fail'].includes(run.assessment.status) && run.assessment.runId === run.id && Number.isFinite(Date.parse(run.assessment.checkedAt))) && Number.isFinite(Date.parse(run.startedAt)) &&
       run.entries.every(entry => Array.isArray(entry.target) && entry.target.length <= 30 &&
         entry.target.every(part => typeof part === 'string' && part.length <= 4000 && /^(?:[a-z*]+:nth-child\(\d+\))(?: > [a-z*]+:nth-child\(\d+\))*$/.test(part)) &&
         Array.isArray(entry.flags) && entry.flags.every(flag => ['document-boundary', 'frame-requires-separate-review', 'not-visibly-rendered', 'outside-viewport', 'center-may-be-covered', 'repeated-focus', 'no-obvious-focus-indicator'].includes(flag)))
-      ? { id: run.id, status: run.status, startedAt: run.startedAt, finishedAt: Number.isFinite(Date.parse(run.finishedAt)) ? run.finishedAt : undefined,
+      ? { id: run.id, status: run.status, startedAt: run.startedAt,
+          ...(run.freshTraversalAfter !== undefined ? { freshTraversalAfter: accessLensFreshTraversalAfter(run) } : {}), finishedAt: Number.isFinite(Date.parse(run.finishedAt)) ? run.finishedAt : undefined,
           scannedAt: Number.isFinite(Date.parse(run.scannedAt)) ? run.scannedAt : undefined,
           pageStateKey: /^[a-f0-9]{64}$/.test(run.pageStateKey || '') ? run.pageStateKey : undefined,
           mode: 'tab-traversal', stepsPerDirection: Number.isSafeInteger(run.stepsPerDirection) ? Math.min(100, Math.max(1, run.stepsPerDirection)) : 20,
           reason: ['step-limit-reached','stopped-by-user','frame-boundary','focus-left-document','driver-unavailable','driver-disconnected','debugger-canceled','page-navigated','browser-or-worker-restarted','time-limit','disabled-in-settings'].includes(run.reason) ? run.reason : 'driver-unavailable',
           reviewRequired: true, limitations: ['Earlier recorded traversal only. Revalidate against the current page; complete keyboard interaction still requires human review.'],
           repeatedFocus: (Array.isArray(run.repeatedFocus) ? run.repeatedFocus : []).filter(step => Number.isSafeInteger(step) && step >= 0 && step <= 200),
-          assessment: { status: run.assessment.status, checkedAt: run.assessment.checkedAt, runId: run.id,
-            ...(run.assessment.attribution !== undefined ? { attribution: accessLensAttribution(run.assessment.attribution) } : {}) },
+          ...(run.assessment ? { assessment: { status: run.assessment.status, checkedAt: run.assessment.checkedAt, runId: run.id,
+            ...(run.assessment.attribution !== undefined ? { attribution: accessLensAttribution(run.assessment.attribution) } : {}) } } : {}),
           entries: run.entries.map(entry => ({
             target: entry.target, flags: entry.flags,
             direction: ['forward', 'reverse', 'initial'].includes(entry.direction) ? entry.direction : 'initial',
@@ -373,7 +395,9 @@ globalThis.accessLensSettings = {
             rectangle: entry.rectangle ? Object.fromEntries(['x','y','width','height'].map(key => [key, Number.isFinite(entry.rectangle[key]) ? entry.rectangle[key] : 0])) : null,
             indicator: entry.indicator ? { outlineStyle: ['none','solid','dotted','dashed','double','groove','ridge','inset','outset','auto'].includes(entry.indicator.outlineStyle) ? entry.indicator.outlineStyle : 'none', outlineWidth: Number.isFinite(entry.indicator.outlineWidth) ? entry.indicator.outlineWidth : 0, boxShadowPresent: entry.indicator.boxShadowPresent === true } : null
           })) } : undefined;
-    return { checklist, keyboardTest, ...(report.findingVerifications ? { findingVerifications: accessLensFindingVerifications(report.findingVerifications) } : {}) };
+    return { checklist, keyboardTest, ...(report.findingVerifications ? { findingVerifications: accessLensFindingVerifications(report.findingVerifications) } : {}),
+      ...(Number.isFinite(Date.parse(report.scannedAt)) ? { sourceScannedAt: report.scannedAt } : {}),
+      ...(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(report.scanId || '') ? { sourceScanId: report.scanId } : {}) };
   },
   async sitemap(site, update, clear = false) {
     const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);

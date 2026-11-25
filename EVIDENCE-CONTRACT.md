@@ -194,3 +194,90 @@ Freshness uses the check finish time for mapped criteria and element reviews; in
 Pending coalescing and file rereads now merge independent dated decisions and retain later optional evidence when scanId, scannedAt, page path and state identity agree. This creates no new scan or authenticated identity. Original submissions remain immutable, per-decision attribution stays intact, and different scans are not combined by this helper. Queue byte limits and configured review freshness still apply.
 
 Contradictory same-time review statuses stop with REVIEW_CONFLICT instead of choosing a current result. Both source submissions remain available; an existing queued/current report is not replaced. Conflict resolution is a pending UI decision, not an automatic change to history or conformance. See EVIDENCE-COLLABORATION.md.
+
+### New auditor confirmations for review conflicts
+
+The user selected new confirmations on November 22. Criterion/manual-check, element, finding-verification and keyboard-assessment conflicts can be explicitly resolved with a new checkedAt and the current optional self-declared auditor snapshot. Missing auditor settings remain unknown. Original scan UUID/time/attribution and prior decisions are not edited or relabelled. Existing immutable snapshots, review-event identities and compact bundles preserve the confirmation; no new scan JSON root or replacement of historical evidence is required.
+
+Conflict context contains only allowlisted subject identifiers/structural locators, constrained statuses, timestamps and auditor attribution. Unknown/source-bearing context is rejected. Cancellation creates no new decision. Not Applicable requires explicit confirmation; element-level confirmation does not approve a criterion. Verified-fixed cannot clear a currently recurring automated finding. A fresh manual applicability decision removes old machine-hint provenance instead of claiming a new automatic absence determination.
+
+Internal pending-queue resolution guards include the compared decisions and the new confirmation, count toward queue capacity, and are not exported in scan reports. They survive retries and stop when a different decision is observed. The changed records can then be shown for another explicit confirmation. A new timestamp must be later than both source times; future/incorrect clocks do not produce invented timestamps. Native browser/independent-writer limitations still apply.
+
+### Derived conflict disclosures on read
+
+History responses and site-review output now expose bounded reviewConflicts metadata for contradictory latest decisions. These are derived read projections, not newly fabricated human choices. Ambiguous approvals/confirmations are withheld; the original source records and actors/timestamps remain unchanged. A newer dated confirmation resolves the current projection for that subject. This adds no root field to the canonical scan export or immutable source snapshots.
+
+Criterion/element disputes produce a site-report Needs Review outcome unless an automatic failure already establishes Fail. Other current disputed subjects prevent recorded-review-complete. The site summary counts unresolved conflicts, and HTML shows source statuses/time/attribution with normal escaping. Inspector restoration warns and does not reinstate a disputed queued approval or separate keyboard-recovery assessment. Unknown legacy scan identity is treated conservatively.
+
+Conflict disclosure is bounded to 100 subjects, ten distinct decisions per subject, and explicit true totals/truncation markers. Distinct keyboard run IDs at the exact same latest start time are disclosed without picking a transcript. A fresh later run is supported; explicit transcript-selection policy is pending. Source scan metadata added to internal review projections identifies applicable element-review scope and is not a new authenticated identity.
+
+
+### Fresh keyboard traversal after ambiguous run identity
+
+Different keyboard run IDs with identical latest start timestamps require a fresh traversal: a new run ID, an actual later start, and a completed bounded traversal. Selecting an earlier transcript or recording another assessment cannot resolve the ambiguity. Interrupted replacements remain incomplete. The new run stays Not reviewed until an explicit human assessment; criterion reviews remain separate. Original transcripts are preserved.
+
+Optional `keyboardTest.freshTraversalAfter` records the disputed start timestamp as UTC ISO text. It must precede the new actual `startedAt` and requires a UUID v4 run ID. It survives snapshots, compact bundles and saved-report projections. Readers retain the requirement for interrupted replacements even when earlier payloads are archived. Read responses additionally expose `keyboardRunConflict.requiredAction: "fresh-traversal"` independently of bounded conflict details; this is derived metadata, not a new canonical report root.
+
+
+### Unsupported nested-field rejection
+
+Historical/imported reports with unsupported nested fields are rejected as a whole (user decision, November 23). The context-specific field schema in recovery.js covers canonical report roots, result rules/nodes/checks, contrast diagnostics, supplemental observations, manual/element/finding reviews, keyboard evidence, inventory, comparisons and derived WCAG coverage. Arrays and keyed collections have explicit element/key shapes; known numeric measurements/counts reject strings and objects. Unknown fields are rejected even under another otherwise supported field name. Missing optional legacy fields remain supported.
+
+Validation precedes normalization, coverage recomputation, new snapshots, queue mutation and archive/export generation. Existing saved-file readers and overwrite guards apply the same field check. Rejected staged/pending evidence is not rewritten or removed. Folder reporting counts invalid inputs and marks its scope partial. Errors use fixed messages without echoing field names or contents. Unknown content is not silently dropped into a sanitized copy.
+
+The existing documented removal of legacy alternativeText and stripping of URL secrets remains supported. This is a field/container boundary, not authentication of imported prose, proof of review truth, or exhaustive validation of all scalar values. Original disk files and archives are never rewritten by rejection.
+
+
+### Fragment-navigation manual review candidates
+
+The passive fragment-navigation check maps to 2.4.1 and records only structural target paths plus sameDocumentFragment, fragmentTargetPresent and fragmentDecodingFailed booleans. It samples rendered same-document fragment links and tries literal then percent/UTF-8-decoded document IDs or named anchors. Shadow-only IDs are not native document fragment destinations. Other documents/queries, route-style hashes, empty/top links and text-fragment-only directives are outside this check.
+
+A missing current destination is a manual candidate, not a criterion failure or proof of a broken skip mechanism. Script handlers, dynamic targets, other bypass mechanisms and actual focus movement require review. No links are activated and no href, ID/name, label, source metadata or fragment string is exported. The existing 5,000 sampled-element / 100 observations-per-check limits apply; truncation retains the review obligation. Existing destinations do not imply a pass. Strict field validation, compact evidence and reduced reporting preserve these boolean candidates.
+
+
+### Separate frame audits
+
+Embedded frames, including same-origin frames, remain outside the parent scan. Parent completeness keeps excludedFrames and its limited status; a separate frame-page audit does not alter that recorded scope or automatically verify embedding interactions. The inspector provides guidance and a focus action for the existing full-page scope control, without reading/exporting frame URLs, collecting child findings, opening frames or recording a decision automatically. Explicit manual scope approval does not remove the original excluded-frame warning. Independently openable documents can be audited separately; srcdoc, inaccessible or unopenable content and parent/frame interactions require explicit manual review and uncertainty. No new report fields or identities are introduced.
+
+
+### Passive tooltip-content candidates
+
+The tooltip-content supplemental check maps to 1.4.13 and records target paths with tooltipRole, tooltipTriggerReference, singleTooltipReference and rendered booleans. It includes hidden declared tooltip nodes and associated aria-describedby triggers in the document/open roots. Native title tooltips and generic static descriptions are excluded. Up to 5,000 elements, 100 observations, 20 description references and 4,000 reference characters are considered; reference/element/observation limits remain explicit. No label, description, referenced ID or source code is exported. Absence is not applicability or conformance.
+
+### Explicit tooltip-interaction observations
+
+An independently started tooltip-interaction check requires one selected rendered trigger and a separate popup. The popup is either a uniquely declared associated tooltip or an explicitly selected and confirmed auditor pair. Its fields are id/name, runId/scanId, recordedAt/finishedAt, status/reason, criteria=[1.4.13], target (trigger), popupTarget, observations, windowMs=3000, initialPopupVisible, reviewRequired=true, completeEnumeration=false and independent attribution. Status is completed-for-scope, limited or interrupted; operational completion never establishes WCAG Pass. initialPopupVisible is null for unstarted preparation or boolean once sampled. popupTarget records the separate sanitized popup locator; it is null only when preparation has not bound a popup. Trigger/popup locator changes or a changed association stop the run.
+
+At most seven ordered endpoint records use phases hover-trigger, hover-popup, hover-dwell, hover-escape, focus-trigger, focus-dwell and focus-escape. Each has the selected structural target and popupVisible, triggerFocused, triggerConnected and actionAttempted booleans. The visibility flag is a CSS/layout observation, including hidden/zero-opacity ancestors; it does not establish perceptual visibility, reading, continuous persistence, meaningful overlap, assistive-technology behavior or exception handling. Unattempted phases are explicit and cannot produce completed-for-scope. Late-created/replaced/ambiguous tooltips, inaccessible frames and closed roots need separate review. Unmarked custom popup associations require explicit pairing; the association is not inferred or verified by selection.
+
+Native input is restricted to pointer moves, focus and Escape, bound to the initiating tab/document and explicit per-run token. No clicks, text insertion, arbitrary protocol calls or frame traversal are accepted. Preparation is bounded to 90 seconds; the active run to 20 seconds. Two waits of 3,000 ms are configured, not a continuous visibility monitor. Navigation, lost context, cancellation, target changes and driver failure retain incomplete evidence. Application handlers may run; client focus/scroll restoration does not undo them.
+
+The original report snapshot is preserved before attachment. Compact typed checkpoints reference its stable snapshot ID and do not duplicate its full diagnostics at each endpoint. Final attempts are preserved as report snapshots with a tooltip-interaction-evidence-preserved event. If the worker restarts, a checkpoint is marked interrupted and preserved against its original local or verified archived source before another run can replace it. Missing source/capacity/access blocks replacement and retains the checkpoint. Same-scan merges preserve later active runs independently of human decisions; previous run evidence remains immutable. No cleanup or retention period is introduced.
+
+
+### Per-trigger active tooltip results
+
+A source scan may contain up to 100 tooltip-interaction checks, distinguished by the pair of scanId and structural trigger target. Each runId is unique within a report; duplicate subjects and reused run IDs are rejected. Passive and other supplemental checks remain separate. Same-scan saves and site reports merge the latest result independently for each trigger, ordered by finishedAt and then recordedAt. Materially different tied results are withheld in read-only reporting and block current-file writes until a fresh later run resolves that trigger. Ambiguity requires review; no automatic criterion approval follows. Different source scans never merge active observations.
+
+Every submitted attempt is preserved as its own immutable snapshot/event, even when it is older than the currently selected result. Retesting changes only that trigger in the current projection. The 100-trigger limit blocks additional active input rather than dropping results. Folder-save responses reconcile the merged trigger set back into an open inspector. Compact bundles retain all original run evidence without rewriting existing archives.
+
+
+### Explicit custom tooltip pairing
+
+New active runs record selectionSource as declared-association or auditor-selected-pair. This optional field stays absent for legacy evidence; no provenance is invented. An explicit pair requires distinct structural trigger and popupTarget paths, including before native preparation, so interrupted attempts retain the original selection. The run actor/time attributes the selection; no authenticated identity or semantic relationship is implied. Selection provenance is retained in snapshots, derived events and compact bundles and displayed in inspector/site HTML reports.
+
+The chooser traverses up to 5,000 document/open-shadow elements, including hidden popup nodes. It displays at most 200 path matches per selector and discloses filtering and traversal limits. It excludes application text/labels, IDs/classes, frame contents, closed roots and application source. Selecting sends no page input and does not approve a criterion. Confirmation, Prepare and Begin are separate steps. Document containers, frame elements and inspector elements are not supported pair endpoints. Draft pairs are scan-local, checked against their connected DOM objects and paths, and cleared on a new scan. The driver binds both objects and stops when either object disconnects or its path changes. Popups absent until later interaction or replaced during testing remain manual gaps.
+
+
+### Historical custom-pair suggestions
+
+Suggestions are a read-only UI projection, not current evidence. They contain only structural target/popup paths, an example source scan/run ID and source run times. The stored report contract is unchanged. Eligible sources have the same filename, pagePath, pageState.key and pageIdentity.pageKey, a different earlier scan ID/time, and an auditor-selected-pair run with recorded observations finished no later than the current scan. Legacy/declared associations and unobserved preparations do not become custom-pair suggestions.
+
+Identical paths deduplicate to a reproducible recent historical example. Different popup paths remain separate choices, including ties; no current-result winner or semantic relationship is inferred. At most 100 recent unique pairs are returned with a limit disclosure. Local staging is hash-verified through copies without migration or rewriting; unsupported or mismatched originals stop the read. An explicit selected-folder archive search uses existing verified snapshot/compact readers and discloses missing folders, scope limits and invalid/unreadable files. No scan or review is imported into local history by this search.
+
+The current DOM inventory must still resolve both paths to connected objects and a rendered trigger. Missing/unavailable pairs are disabled; path resolution cannot prove that the content is unchanged. Choosing a suggestion fills the structural selectors only, resets confirmation and requires review of both current elements. Field edits reset confirmation again. Use selected pair, Prepare and Begin remain separate. A subsequent run receives new IDs, current attribution/timestamps and new observations. Prior observations, statuses and approvals stay historical. Closed-dialog or superseded asynchronous results are ignored.
+
+
+### Offline preflight
+
+The read-only Node command in EVIDENCE-VALIDATION.md reuses these field/typed-record and compact/snapshot identity checks. It validates explicitly supplied files without restoring history or connecting to the work application. Reports needing supported legacy normalization are flagged rather than overwritten. Validation is structure/integrity verification, not authentication of imported claims or database import authorization.

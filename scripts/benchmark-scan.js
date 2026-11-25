@@ -31,8 +31,11 @@ const { performance } = require('node:perf_hooks');
           const inventory = accessLensInventory();
           const inventoryMs = performance.now() - inventoryStart;
           const exportStart = performance.now();
-          const report = accessLensExport({ results, inventory, scannedAt: results.timestamp });
+          const originalSnapshot = accessLensChecks.snapshot; let supplementalMs = 0, report;
+          accessLensChecks.snapshot = function(...args) { const start=performance.now(); try { return originalSnapshot.apply(this,args); } finally { supplementalMs += performance.now()-start; } };
+          try { report = accessLensExport({ results, inventory, scannedAt: results.timestamp }); } finally { accessLensChecks.snapshot = originalSnapshot; }
           const exportMs = performance.now() - exportStart;
+          const exportStructureMs = Math.max(0, exportMs - supplementalMs);
           const serializeStart = performance.now();
           const text = JSON.stringify(report, null, 2);
           const serializeMs = performance.now() - serializeStart;
@@ -42,7 +45,7 @@ const { performance } = require('node:perf_hooks');
           if (preserved.error) throw new Error('Synthetic preservation failed.');
           const preserveMs = performance.now() - preserveStart;
           return { elements: document.querySelectorAll('*').length, selectedRules: accessLensFeatures.scanOptions().runOnly.values.length,
-            engineMs, inventoryMs, exportMs, serializeMs, preserveMs, totalMs: performance.now() - started,
+            engineMs, inventoryMs, exportMs, supplementalMs, exportStructureMs, serializeMs, preserveMs, totalMs: performance.now() - started,
             engine: axe.version, text };
         }, { groups });
         const target = path.join(scratch, `${size}-${repetition}.json`);
@@ -55,8 +58,8 @@ const { performance } = require('node:perf_hooks');
         samples.push({ size, groups, repetition, ...timings, bytes, diskWriteMs });
       }
     }
-    console.log(JSON.stringify({ benchmark: 'synthetic-scan-v1', browser: await browser.version(), viewport: { width: 1280, height: 800 }, samples,
-      limitations: ['Two samples per size, not a production percentile or browser-extension permission benchmark.', 'Engine stage includes configured axe rules and available second-pass processing. No screenshot/background image capture or active keyboard traversal is exercised.', 'Disk write is Node filesystem write latency, not a File System Access API durability measurement.', 'Supplementary snapshot generation is included in export time. Local preservation includes normalization, hashing, and IndexedDB.', 'No optimization or evidence deletion is performed.'] }, null, 2));
+    console.log(JSON.stringify({ benchmark: 'synthetic-scan-v2', browser: await browser.version(), viewport: { width: 1280, height: 800 }, samples,
+      limitations: ['Two samples per size, not a production percentile or browser-extension permission benchmark.', 'Engine stage includes configured axe rules and available second-pass processing. No screenshot/background image capture or active keyboard traversal is exercised.', 'Disk write is Node filesystem write latency, not a File System Access API durability measurement.', 'Supplementary snapshot generation is timed within export time; exportStructureMs excludes that synchronous call. Local preservation includes normalization, hashing, and IndexedDB.', 'No optimization or evidence deletion is performed.'] }, null, 2));
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

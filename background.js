@@ -1,4 +1,4 @@
-importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js', 'control-discovery-background.js');
+importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js', 'control-discovery-background.js', 'tooltip-background.js');
 async function autoBadge(tabId, text, title, color) {
   if (!tabId) return;
   await Promise.allSettled([
@@ -59,6 +59,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id) return;
   if (message.type === 'access-lens-contrast-capture') {
     accessLensContrastCapture(message, sender).then(image => respond({ image }), () => respond({ error: 'Could not capture this element. Keep this page active, click the extension toolbar button to restore site access, and retry.' }));
+  } else if (message.type === 'access-lens-tooltip') {
+    accessLensTooltipDriver.handle(message, sender).then(respond, () => respond({ error: 'Tooltip testing could not finish or preserve its evidence. Restore evidence access and retry.' }));
   } else if (message.type === 'access-lens-control-discovery') {
     accessLensControlDiscoveryDriver.handle(message, sender).then(respond, () => respond({ error: 'Control discovery was interrupted. Refresh and retry.' }));
   } else if (message.type === 'access-lens-keyboard-disable') {

@@ -1,4 +1,11 @@
 // The download is constructed from an allowlist, never a copy of raw axe data.
+globalThis.accessLensFreshTraversalAfter = run => {
+  if (run?.freshTraversalAfter === undefined) return undefined;
+  const boundary = Date.parse(run.freshTraversalAfter), started = Date.parse(run.startedAt);
+  if (typeof run.freshTraversalAfter !== 'string' || !Number.isFinite(boundary) || !Number.isFinite(started) || boundary >= started ||
+    !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(run.id || '')) throw new Error('Invalid fresh traversal context.');
+  return new Date(boundary).toISOString();
+};
 globalThis.accessLensConflictSubject = (report, conflict) => {
   if (report?.scanId !== conflict.scanId) return undefined;
   if (conflict.kind === 'criterion') return report.manualChecks?.[conflict.checkId];
@@ -51,6 +58,60 @@ globalThis.accessLensListenerDiscovery = value => {
   });
   return { ...value, criteria: [...criteria], observations, attribution: accessLensAttribution(value.attribution) };
 };
+globalThis.accessLensReadTooltipInteractions = (...lists) => {
+  const groups=new Map(), checks=[], conflicts=[];
+  const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+  for(const input of lists.flat()){
+    const value=accessLensTooltipInteraction(input), check={...value,recordedAt:new Date(value.recordedAt).toISOString(),finishedAt:new Date(value.finishedAt).toISOString()};
+    const key=JSON.stringify([check.scanId,check.target]),group=groups.get(key)||[];group.push(check);groups.set(key,group);
+  }
+  if(groups.size>100)throw Object.assign(new Error('Current tooltip trigger capacity exceeded.'),{code:'TOOLTIP_TRIGGER_LIMIT'});
+  for(const [key,group] of [...groups].sort(([a],[b])=>a.localeCompare(b))){
+    const finished=Math.max(...group.map(check=>Date.parse(check.finishedAt)));
+    const latest=group.filter(check=>Date.parse(check.finishedAt)===finished),started=Math.max(...latest.map(check=>Date.parse(check.recordedAt)));
+    const candidates=latest.filter(check=>Date.parse(check.recordedAt)===started);
+    if(new Set(candidates.map(check=>JSON.stringify(canonical(check)))).size>1){
+      conflicts.push({scanId:candidates[0].scanId,target:candidates[0].target,finishedAt:new Date(finished).toISOString(),runIds:[...new Set(candidates.map(check=>check.runId))].sort()});
+    }else checks.push(candidates[0]);
+  }
+  return {checks,conflicts};
+};
+globalThis.accessLensMergeTooltipInteractions = (...lists) => {
+  const result=accessLensReadTooltipInteractions(...lists);
+  if(result.conflicts.length)throw Object.assign(new Error('Tooltip run evidence conflicts. Run a fresh test for the affected trigger.'),{code:'TOOLTIP_RUN_CONFLICT'});
+  return result.checks;
+};
+globalThis.accessLensWithTooltipInteraction = (checks,check) => [
+  ...(checks || []).filter(item=>item.id!=='tooltip-interaction'),
+  ...accessLensMergeTooltipInteractions((checks || []).filter(item=>item.id==='tooltip-interaction'),[check])
+];
+
+globalThis.accessLensTooltipInteraction = value => {
+  const keys = ['id','name','runId','scanId','recordedAt','finishedAt','status','reason','criteria','target','popupTarget','observations','windowMs','initialPopupVisible','reviewRequired','completeEnumeration','attribution','selectionSource'];
+  const phases = ['hover-trigger','hover-popup','hover-dwell','hover-escape','focus-trigger','focus-dwell','focus-escape'];
+  const reasons = ['observation-window-complete','checkpoint','stopped-by-user','preparation-canceled','time-limit','page-navigated','driver-disconnected','browser-or-worker-restarted','driver-unavailable','page-unavailable','target-changed','target-unavailable','preservation-failed'];
+  if (!value || Object.keys(value).some(key => !keys.includes(key)) || value.id !== 'tooltip-interaction' || value.name !== 'Tooltip interaction observations' ||
+    JSON.stringify(value.criteria) !== '["1.4.13"]' || !['completed-for-scope','limited','interrupted'].includes(value.status) || !reasons.includes(value.reason) ||
+    !Number.isFinite(Date.parse(value.recordedAt)) || !Number.isFinite(Date.parse(value.finishedAt)) || Date.parse(value.finishedAt) < Date.parse(value.recordedAt) ||
+    value.selectionSource !== undefined && !['declared-association','auditor-selected-pair'].includes(value.selectionSource) ||
+    value.windowMs !== 3000 || ![null,true,false].includes(value.initialPopupVisible) || value.reviewRequired !== true || value.completeEnumeration !== false || !Array.isArray(value.observations) || value.observations.length > 7 ||
+    value.status === 'completed-for-scope' && (value.reason !== 'observation-window-complete' || value.observations.length !== 7) ||
+    value.status !== 'completed-for-scope' && value.reason === 'observation-window-complete') throw new Error('Invalid tooltip interaction evidence.');
+  const review = accessLensElementReviews([{reviewId:value.runId,scanId:value.scanId,target:value.target,status:'not-tested',checkedAt:value.recordedAt,attribution:value.attribution}])[0];
+  const popupTarget=value.popupTarget===null?null:accessLensElementReviews([{reviewId:value.runId,scanId:value.scanId,target:value.popupTarget,status:'not-tested',checkedAt:value.recordedAt,attribution:null}])[0].target;
+  if (value.selectionSource === 'auditor-selected-pair' && (!popupTarget || JSON.stringify(popupTarget)===JSON.stringify(review.target))) throw new Error('Invalid explicit tooltip pair.');
+  if (value.observations.length && !popupTarget) throw new Error('Missing tooltip observation target.');
+  const observations = value.observations.map((record,index) => {
+    const flags = ['popupVisible','triggerFocused','triggerConnected','actionAttempted'];
+    if (!record || Object.keys(record).some(key => !['target','measurements'].includes(key)) || JSON.stringify(record.target) !== JSON.stringify(review.target) ||
+      !record.measurements || Object.keys(record.measurements).some(key => !['phase',...flags].includes(key)) || record.measurements.phase !== phases[index] ||
+      flags.some(key => typeof record.measurements[key] !== 'boolean')) throw new Error('Invalid tooltip observation.');
+    return {target:[...review.target],measurements:{phase:phases[index],...Object.fromEntries(flags.map(key=>[key,record.measurements[key]]))}};
+  });
+  if (value.observations.length && typeof value.initialPopupVisible !== 'boolean' || value.status === 'completed-for-scope' && observations.some(item=>!item.measurements.actionAttempted)) throw new Error('Invalid tooltip completion evidence.');
+  return {...value,target:review.target,popupTarget,observations,attribution:review.attribution};
+};
+
 globalThis.accessLensAttribution = value => {
   if (value == null) return null;
   const keys = ['auditorId', 'firstName', 'lastName', 'identityType', 'authenticated'];

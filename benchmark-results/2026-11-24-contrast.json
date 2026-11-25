@@ -1,0 +1,212 @@
+{
+  "benchmark": "synthetic-rendered-contrast-v1",
+  "browser": "157.0.8103.80",
+  "equivalentEvidence": true,
+  "observations": [
+    {
+      "profile": "current",
+      "repetition": 1,
+      "durationMs": 219.5,
+      "evidence": [
+        {
+          "bucket": "passes",
+          "checks": []
+        },
+        {
+          "bucket": "incomplete",
+          "checks": [
+            {
+              "schemaVersion": 1,
+              "method": "css-text-against-hidden-text-background-regions",
+              "foregroundSource": "computed-css",
+              "samplingBounds": "fully-contained-device-pixels",
+              "textShadowSuppressed": false,
+              "fgColor": "#ffffff",
+              "expectedContrastRatio": 3,
+              "minimumContrastRatio": 1.1602304710270739,
+              "maximumContrastRatio": 14.28161685115401,
+              "sampledPixels": 156981,
+              "belowThresholdPixels": 3479,
+              "edgeBandBelowThresholdPixels": 330,
+              "interiorBelowThresholdPixels": 3149,
+              "minimumInteriorRatio": 1.1602304710270739,
+              "edgeBandCssPixels": 2,
+              "screenshotScaleX": 1,
+              "screenshotScaleY": 1,
+              "regions": [
+                {
+                  "index": 0,
+                  "width": 924.8125,
+                  "height": 72,
+                  "pixelWidth": 924,
+                  "pixelHeight": 71,
+                  "leftInsetCss": 0,
+                  "topInsetCss": 0.125,
+                  "rightInsetCss": 0.8125,
+                  "bottomInsetCss": 0.875
+                },
+                {
+                  "index": 1,
+                  "width": 878.625,
+                  "height": 72,
+                  "pixelWidth": 878,
+                  "pixelHeight": 71,
+                  "leftInsetCss": 0,
+                  "topInsetCss": 0.125,
+                  "rightInsetCss": 0.625,
+                  "bottomInsetCss": 0.875
+                },
+                {
+                  "index": 2,
+                  "width": 409.0625,
+                  "height": 72,
+                  "pixelWidth": 409,
+                  "pixelHeight": 71,
+                  "leftInsetCss": 0,
+                  "topInsetCss": 0.125,
+                  "rightInsetCss": 0.0625,
+                  "bottomInsetCss": 0.875
+                }
+              ],
+              "histogram": [
+                {
+                  "color": "#172b46",
+                  "count": 153502,
+                  "ratio": 14.28161685115401
+                },
+                {
+                  "color": "#eeeeee",
+                  "count": 3479,
+                  "ratio": 1.1602304710270739
+                }
+              ],
+              "worstSamples": [
+                {
+                  "region": 0,
+                  "x": 400,
+                  "y": 0,
+                  "color": "#eeeeee",
+                  "ratio": 1.1602304710270739,
+                  "nearRegionEdge": true
+                },
+                {
+                  "region": 0,
+                  "x": 0,
+                  "y": 0,
+                  "color": "#172b46",
+                  "ratio": 14.28161685115401,
+                  "nearRegionEdge": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "current",
+      "repetition": 2,
+      "durationMs": 166.70000000298023,
+      "evidence": [
+        {
+          "bucket": "passes",
+          "checks": []
+        },
+        {
+          "bucket": "incomplete",
+          "checks": [
+            {
+              "schemaVersion": 1,
+              "method": "css-text-against-hidden-text-background-regions",
+              "foregroundSource": "computed-css",
+              "samplingBounds": "fully-contained-device-pixels",
+              "textShadowSuppressed": false,
+              "fgColor": "#ffffff",
+              "expectedContrastRatio": 3,
+              "minimumContrastRatio": 1.1602304710270739,
+              "maximumContrastRatio": 14.28161685115401,
+              "sampledPixels": 156981,
+              "belowThresholdPixels": 3479,
+              "edgeBandBelowThresholdPixels": 330,
+              "interiorBelowThresholdPixels": 3149,
+              "minimumInteriorRatio": 1.1602304710270739,
+              "edgeBandCssPixels": 2,
+              "screenshotScaleX": 1,
+              "screenshotScaleY": 1,
+              "regions": [
+                {
+                  "index": 0,
+                  "width": 924.8125,
+                  "height": 72,
+                  "pixelWidth": 924,
+                  "pixelHeight": 71,
+                  "leftInsetCss": 0,
+                  "topInsetCss": 0.125,
+                  "rightInsetCss": 0.8125,
+                  "bottomInsetCss": 0.875
+                },
+                {
+                  "index": 1,
+                  "width": 878.625,
+                  "height": 72,
+                  "pixelWidth": 878,
+                  "pixelHeight": 71,
+                  "leftInsetCss": 0,
+                  "topInsetCss": 0.125,
+                  "rightInsetCss": 0.625,
+                  "bottomInsetCss": 0.875
+                },
+                {
+                  "index": 2,
+                  "width": 409.0625,
+                  "height": 72,
+                  "pixelWidth": 409,
+                  "pixelHeight": 71,
+                  "leftInsetCss": 0,
+                  "topInsetCss": 0.125,
+                  "rightInsetCss": 0.0625,
+                  "bottomInsetCss": 0.875
+                }
+              ],
+              "histogram": [
+                {
+                  "color": "#172b46",
+                  "count": 153502,
+                  "ratio": 14.28161685115401
+                },
+                {
+                  "color": "#eeeeee",
+                  "count": 3479,
+                  "ratio": 1.1602304710270739
+                }
+              ],
+              "worstSamples": [
+                {
+                  "region": 0,
+                  "x": 400,
+                  "y": 0,
+                  "color": "#eeeeee",
+                  "ratio": 1.1602304710270739,
+                  "nearRegionEdge": true
+                },
+                {
+                  "region": 0,
+                  "x": 0,
+                  "y": 0,
+                  "color": "#172b46",
+                  "ratio": 14.28161685115401,
+                  "nearRegionEdge": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Two observations per implementation, not a production percentile or hard timing threshold.",
+    "Real headless screenshots pass through the production crop/measurement code with mocked extension tab messaging.",
+    "No native extension permission prompt, secured application or NVDA is exercised. Timings include engine, capture and pixel processing."
+  ]
+}

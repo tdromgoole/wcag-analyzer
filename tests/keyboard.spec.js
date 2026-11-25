@@ -233,3 +233,37 @@ test('inspector runs real traversal and includes the transcript in exported JSON
   await expect(ui.locator('#stopKeyboard')).toHaveCount(0);
   await expect(ui.locator('#keyboardAssessment')).toHaveValue('not-reviewed');
 });
+
+
+test('fresh traversal driver refuses old assessments and reused IDs, preserving interrupted attempts', async () => {
+  const boundary = new Date(Date.now()-10000).toISOString();
+  const filename = 'access-lens-' + 'a'.repeat(64) + '.json';
+  let stored = { filename, run: { id: 'old', startedAt: boundary, status: 'completed', assessment: { status: 'fail' } } };
+  const original = JSON.stringify(stored);
+  const context = vm.createContext({ crypto: require('node:crypto').webcrypto, setTimeout, clearTimeout,
+    accessLensFeatures: { policy: () => ({}) }, accessLensSettings: {
+      read: async key => key ? structuredClone(stored) : { keyboardTestingEnabled: true },
+      write: async value => { stored = structuredClone(value); },
+      requiredFreshTraversal: async (_, run) => run?.status === 'completed' && Date.parse(run.startedAt) > Date.parse(boundary) ? null : boundary,
+      auditor: async () => null },
+    chrome: { permissions: { contains: async () => true }, debugger: { attach: async () => {}, detach: async () => {}, sendCommand: async () => {},
+      onDetach: { addListener() {} }, onEvent: { addListener() {} } } } });
+  vm.runInContext(fs.readFileSync(path.resolve('keyboard-background.js'), 'utf8'), context);
+  const driver = context.accessLensKeyboardDriver, sender = { tab: { id: 7 }, frameId: 0, documentId: 'doc', url: 'https://example.com/' };
+  const send = (action, fields = {}) => driver.handle({ action, filename, ...fields }, sender);
+  expect((await send('assessment', { runId: 'old', status: 'pass' })).code).toBe('FRESH_TRAVERSAL_REQUIRED');
+  expect(JSON.stringify(stored)).toBe(original);
+  expect((await send('latest')).run).toBeNull();
+  const start = await send('begin');
+  try {
+    expect(start.freshTraversalAfter).toBe(boundary); expect(start.freshRunId).toMatch(/^[a-f0-9-]{36}$/);
+    const run = { id: start.freshRunId, freshTraversalAfter: boundary, startedAt: new Date().toISOString(), status: 'interrupted', entries: [] };
+    expect((await send('checkpoint', { token: start.token, run: { ...run, id: 'old' } })).code).toBe('FRESH_TRAVERSAL_REQUIRED');
+    expect(JSON.stringify(stored)).toBe(original);
+    expect((await send('checkpoint', { token: start.token, run })).ok).toBe(true);
+    expect((await send('assessment', { runId: run.id, status: 'pass' })).code).toBe('FRESH_TRAVERSAL_REQUIRED');
+    expect((await send('latest')).freshTraversalRequiredAfter).toBe(boundary);
+    expect((await send('checkpoint', { token: start.token, run: { ...run, status: 'completed' } })).ok).toBe(true);
+    expect((await send('assessment', { runId: run.id, status: 'pass' })).assessment.status).toBe('pass');
+  } finally { await driver.end('stopped-by-user'); }
+});

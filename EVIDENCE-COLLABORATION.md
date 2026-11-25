@@ -1,6 +1,6 @@
 # Evidence Collaboration and Concurrency
 
-**Updated:** November 22, 2026
+**Updated:** November 23, 2026
 **Status:** User confirmed separate local Git checkouts, with evidence merged through Git. Each user chooses their own audit repository/folder; no fixed path is required.
 
 ## Existing safeguards
@@ -58,4 +58,18 @@ The same protection applies when an older panel rereads the current file for tha
 
 Contradictory statuses for the same criterion, element, finding confirmation or keyboard assessment at an identical review timestamp stop same-scan merging with REVIEW_CONFLICT. The incoming submission is preserved; the previous queue/file is not replaced. Existing dated merges remain unchanged. No arbitrary winner or automatic Pass is selected.
 
-**Pending user decision:** choose the resolution workflow: record a new explicit auditor confirmation with a new timestamp (recommended), or explicitly select one existing decision while retaining its original attribution/time. No conflict-resolution UI is implemented yet. Full cross-checkout/network coordination and conflicting independently edited files remain outside this local safeguard.
+**User decision — November 22:** conflicts require a new explicit auditor confirmation with its own attribution and timestamp. The implemented Resolve review conflict action displays both decisions, offers no default status, and requires explicit Not Applicable confirmation. Cancel records nothing. A new human applicability confirmation does not renew old machine-hint provenance. Original scan attribution/time and both source decisions remain preserved.
+
+Pending/file context is rechecked before confirmation and guarded through queue coalescing and file reread. A changed decision is presented for another explicit review rather than overwritten automatically. Future source timestamps require checking the computer clock. These guards coordinate the extension worker; they are not an atomic transaction with independent filesystem writers or cross-checkout Git merges.
+
+## Conflict-aware restoration and read-only reporting
+
+History restoration and site aggregation now compare the latest dated decision for each supported subject before inferring a current approval. If latest statuses contradict at the same timestamp, the read projection withholds that decision and discloses the source statuses, times and self-declared attribution. Original snapshots, queued reports and selected files are not rewritten. A newer explicit confirmation supersedes the disputed decision in the current projection; it does not edit the earlier records.
+
+Current-scan element conflicts withhold the affected criterion approval even when a criterion-level Pass exists. Historical elements from earlier scans are not treated as current failures. Finding confirmations are handled independently; neither criterion approval nor list order picks a disputed historical verification. A disputed keyboard assessment is omitted without inventing a replacement assessor/timestamp, and the run remains unreviewed. The separate latest-transcript recovery path cannot reinstate that disputed assessment.
+
+Site JSON includes bounded reviewConflicts details and a total unresolvedReviewConflicts count. Readable reports disclose the conflict and cannot show the affected state as recorded-review-complete. Automatic violations retain Fail precedence. Conflict details are capped at 100 subjects / ten distinct source decisions each, with explicit total counts and truncation flags. This read-side protection does not mutate legacy records or certify arbitrary imported JSON.
+
+Different keyboard run IDs with identical latest start timestamps require a fresh traversal: a new run ID, an actual later start, and a completed bounded traversal. Selecting an earlier transcript or recording another assessment cannot resolve the ambiguity. Interrupted replacements remain incomplete. The new run stays Not reviewed until an explicit human assessment; criterion reviews remain separate. Original transcripts are preserved.
+
+Read-projection verification: all 344 browser tests passed. Twenty-four final targeted checks passed after notice freshness refinement, followed by a successful build and whitespace checks. A legacy storage-only single-source reader remains supported; without the catalog it refuses multi-source interpretation rather than guessing. Collapsed Scan & save details visibly flags prior conflicts. Bounded/omitted conflicts keep the notice visible, and newer current decisions/runs clear only the applicable current attention.
