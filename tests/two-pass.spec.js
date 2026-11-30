@@ -62,7 +62,7 @@ test('panel and JSON explain both passes without exporting raw selectors in seco
   await page.evaluate(() => { const el = document.createElement('p'); el.id = 'PRIVATE_SELECTOR'; el.textContent = 'Text'; el.style.cssText = 'color:white;background:linear-gradient(black,white)'; document.body.append(el); });
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js','workflow.js','export.js','contrast.js','content.js'].map(file => path.resolve(file))]) await page.addScriptTag({ path: file });
   const ui = page.locator('#access-lens-extension');
-  await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
   await expect(ui.locator('#scanPassSummary')).toContainText('Pass 1 — axe');
   await expect(ui.locator('#scanPassSummary')).toContainText('Pass 2 — Access Lens');
   const pending = page.waitForEvent('download'); await ui.locator('#export').click();

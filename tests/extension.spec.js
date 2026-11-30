@@ -23,7 +23,7 @@ test('scan, locate findings, export JSON, rescan and close', async ({page}) => {
   await page.addScriptTag({path: path.resolve('features.js')});
   await page.addScriptTag({path: path.resolve('content.js')});
   const ui = page.locator('#access-lens-extension');
-  await expect(ui.locator('#export')).toBeEnabled({timeout:30000});
+  await expect(ui.locator('#export')).toBeEnabled({timeout:30000}); await ui.locator('#viewSelect').selectOption('Details');
   await expect(ui.locator('.stats')).toContainText('Issues');
   await expect(ui.locator('.results')).toContainText('alternative text');
   const marker = ui.locator('.marker').first();
@@ -73,7 +73,7 @@ test('scan, locate findings, export JSON, rescan and close', async ({page}) => {
   expect(report.scope.limitations.length).toBeGreaterThan(0);
   await page.locator('img').evaluate(el=>el.alt='Descriptive test image');
   await ui.locator('#scan').click();
-  await expect(ui.locator('#export')).toBeEnabled({timeout:30000});
+  await expect(ui.locator('#export')).toBeEnabled({timeout:30000}); await ui.locator('#viewSelect').selectOption('Details');
   await expect(ui.locator('.results')).not.toContainText('alternative text');
   const altDownload = page.waitForEvent('download'); await ui.locator('#export').click();
   let altJson = ''; for await (const chunk of await (await altDownload).createReadStream()) altJson += chunk;
@@ -86,7 +86,7 @@ test('scan, locate findings, export JSON, rescan and close', async ({page}) => {
   await ui.getByRole('button', { name: 'Close analyzer', exact: true }).click();
   await expect(ui).toHaveCount(0);
   await page.addScriptTag({path:path.resolve('content.js')});
-  await expect(ui.locator('#export')).toBeEnabled({timeout:30000});
+  await expect(ui.locator('#export')).toBeEnabled({timeout:30000}); await ui.locator('#viewSelect').selectOption('Details');
   await page.addScriptTag({path:path.resolve('content.js')});
   await expect(ui).toHaveCount(0);
 });

@@ -57,6 +57,7 @@ test('Settings exports preserved evidence without deleting snapshots', async ({ 
   await page.evaluate(() => accessLensSettings.enqueue({ schemaVersion: '2.1', privacy: { mode: 'content-free' }, scannedAt: '2026-11-19T12:00:00Z' }, `access-lens-${'c'.repeat(64)}.json`));
   await page.setContent(fs.readFileSync(path.resolve('options.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''));
   await page.addScriptTag({ path: path.resolve('options.js') });
+  await page.getByRole('tab', { name: 'Evidence', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export preserved evidence JSON', exact: true }).click();
   const download = await pending;

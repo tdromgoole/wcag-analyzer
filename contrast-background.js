@@ -22,11 +22,14 @@ globalThis.accessLensContrastCapture = async (message, sender) => {
     const height = Math.min(bitmap.height - y, Math.ceil((rect.y + rect.height) * scaleY) - y);
     if (width * height > (message.automatic === true ? 16000000 : 4000000)) throw new Error('Element screenshot is too large. Reduce browser zoom and retry.');
     const canvas = new OffscreenCanvas(width, height);
-    canvas.getContext('2d').drawImage(bitmap, x, y, width, height, 0, 0, width, height);
+    // Convert the decoded, color-profile-aware screenshot into sRGB, matching
+    // the CSS RGB foreground used by the WCAG luminance calculation.
+    canvas.getContext('2d', { colorSpace: 'srgb' }).drawImage(bitmap, x, y, width, height, 0, 0, width, height);
     const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer());
     let binary = '';
     for (let offset = 0; offset < bytes.length; offset += 8192) binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
     await sameTab();
-    return { dataUrl: 'data:image/png;base64,' + btoa(binary), width, height };
+    return { dataUrl: 'data:image/png;base64,' + btoa(binary), width, height,
+      scaleX, scaleY, offsetX:rect.x*scaleX-x, offsetY:rect.y*scaleY-y };
   } finally { bitmap.close(); }
 };

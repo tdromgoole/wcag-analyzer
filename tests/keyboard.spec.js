@@ -17,6 +17,7 @@ test('settings opt in to keyboard testing, stop on disable, and delete the recov
     window.chrome = { permissions: { contains: async () => true }, runtime: { sendMessage: async message => { messages.push(message.type); return { ok: true }; } } };
   });
   await page.addScriptTag({ path: path.resolve('options.js') });
+  await page.getByRole('tab', { name: 'Testing', exact: true }).click();
   await expect(page.locator('#keyboardPermissionStatus')).toHaveText('Keyboard testing is disabled.');
   await page.locator('#enableKeyboard').click();
   await expect(page.locator('#keyboardPermissionStatus')).toContainText('is enabled');

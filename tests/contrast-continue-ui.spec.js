@@ -8,7 +8,7 @@ test('Continue contrast measurements updates the panel and exported report witho
   axe.run=async()=>{axeCalls++;return {timestamp:new Date().toISOString(),testEngine:{name:'axe-core',version:'test'},violations:[],passes:[],inapplicable:[],incomplete:[{id:'color-contrast',help:'Elements must meet minimum color contrast ratio thresholds',description:'Text contrast',tags:['wcag2aa','wcag143'],nodes:[node('first'),node('later'),node('last')]}]};};
   window.accessLensContrast={automatic:async results=>{resolverCalls++;const rule=results.incomplete[0];const selected=[rule.nodes[0]];let dest=results.passes.find(rule=>rule.id==='color-contrast');if(!dest){dest={...rule,nodes:[]};results.passes.push(dest);}dest.nodes.push(...selected);rule.nodes=rule.nodes.filter(node=>!selected.includes(node));for(const node of rule.nodes)Object.assign(node.secondPass,{attempted:false,reason:'off-screen'});}};
  });
- await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+ await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();await ui.locator('#viewSelect').selectOption('Details');
  await expect(ui.locator('#scanPassSummary')).toContainText('1 passed; 0 failed; 2 unresolved');
  await ui.locator('#continueContrast').click();
  await expect(ui.locator('#scanPassSummary')).toContainText('3 passed; 0 failed; 0 unresolved');

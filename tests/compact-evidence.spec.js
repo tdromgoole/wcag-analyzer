@@ -65,6 +65,7 @@ for(const mode of ['write','close','corrupt','permission'])test(`compact archive
 
 test('Settings compact download retains staging and carries all referenced payloads',async({page})=>{
  await load(page);await seed(page);await page.setContent(fs.readFileSync(path.resolve('options.html'),'utf8').replace(/<script[^>]*><\/script>/g,''));await page.addScriptTag({path:path.resolve('options.js')});
+  await page.getByRole('tab', { name: 'Evidence', exact: true }).click();
  const pending=page.waitForEvent('download');await page.locator('#exportCompactEvidence').click();const download=await pending;let text='';for await(const chunk of await download.createReadStream())text+=chunk;
  const bundle=JSON.parse(text);expect(download.suggestedFilename()).toBe(`access-lens-bundle-${bundle.bundleId}.json`);
  expect(await page.evaluate(async bundle=>(await accessLensSettings.expandCompactBundle(bundle)).length,bundle)).toBe(3);
@@ -94,6 +95,7 @@ test('read-only bundle inspection validates chosen files without changing local 
  await load(page);await seed(page);
  const before=await page.evaluate(async()=>({bundle:await accessLensSettings.compactEvidence(),snapshots:await accessLensSettings.retainedSnapshots(),settings:await accessLensSettings.read()}));
  await page.setContent(fs.readFileSync(path.resolve('options.html'),'utf8').replace(/<script[^>]*><\/script>/g,''));await page.addScriptTag({path:path.resolve('options.js')});
+  await page.getByRole('tab', { name: 'Evidence', exact: true }).click();
  await page.getByText('Inspect a compact evidence bundle',{exact:true}).click();
  await page.locator('#inspectBundleFile').setInputFiles({name:'portable.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(before.bundle))});
  await expect(page.locator('#bundleInspectionStatus')).toContainText('Validated 3 historical snapshot(s)');await expect(page.locator('#bundleInspectionResults li')).toHaveCount(3);

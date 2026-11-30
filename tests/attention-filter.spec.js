@@ -7,12 +7,37 @@ async function downloadReport(page, ui) {
   return JSON.parse(text);
 }
 
+test('inventory review icons reveal their DOM selector and visible selection details', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4178');
+  await page.setContent('<main style="margin-left:420px"><h1>Image review</h1><img src="/laboratory/assets/mountain.svg" alt="image" width="120" height="70"></main>');
+  for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js', 'export.js', 'workflow.js', 'features.js', 'content.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
+  const ui = page.locator('#access-lens-extension');
+  await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
+  await ui.locator('[data-kind="features"]').click();
+  await ui.locator('.icon').first().click();
+  await expect(ui.locator('.element-detail')).toBeVisible();
+  await expect(ui.locator('.element-selector')).toContainText('img');
+  await expect(ui.locator('.element-detail')).toContainText('alt="image"');
+  await expect.poll(() => ui.locator('.results').evaluate(el => el.scrollTop)).toBe(0);
+  await expect(ui.locator('#overlay .highlight')).toHaveCount(1);
+  await ui.locator('#markers').uncheck();
+  await expect(ui.locator('#overlay .marker')).toHaveCount(0);
+  await expect(ui.locator('#overlay .highlight')).toBeVisible();
+  await expect(ui.locator('#overlay .highlight')).toContainText('Selected element');
+  const bounds = await page.locator('main img').boundingBox();
+  const highlight = await ui.locator('#overlay .highlight').boundingBox();
+  expect(highlight).toEqual(bounds);
+  await page.locator('main img').evaluate(el => el.remove());
+  await ui.locator('.icon').first().click();
+  await expect(ui.locator('.element-detail')).toContainText('no longer available in the current DOM');
+});
+
 test('attention filtering applies across findings, ARIA and inventory views without changing evidence', async ({ page }, testInfo) => {
   await page.goto('http://127.0.0.1:4178');
   await page.setContent('<!doctype html><html lang="en"><head><title>Attention filter fixture</title></head><body><main><h1>Trail options</h1><div role="not-a-role">Invalid role</div><div role="note" aria-label="Trail guidance">Valid note</div><img src="/laboratory/assets/mountain.svg" alt="image" width="120" height="70"><img src="/laboratory/assets/mountain.svg" alt="Mountain at the end of the trail" width="120" height="70"><label for="note">Trail note</label><input id="note"><button>Choose trail</button><button></button></main></body></html>');
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js', 'export.js', 'workflow.js', 'features.js', 'content.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
   const ui = page.locator('#access-lens-extension');
-  await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
   await expect(ui.locator('#findingFilter')).toHaveValue('attention');
   const before = await downloadReport(page, ui);
   const totals = await ui.locator('.stats').textContent();
@@ -72,7 +97,7 @@ for (const scopeReviewed of [false, true]) {
       } } };
     }, scopeReviewed);
     for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js', 'export.js', 'workflow.js', 'features.js', 'content.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
-    const ui = page.locator('#access-lens-extension'); await expect(ui.locator('#export')).toBeEnabled();
+    const ui = page.locator('#access-lens-extension'); await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
     const before = await downloadReport(page, ui);
     await ui.locator('#viewSelect').selectOption('Manual');
     await expect(ui.locator('[data-check="1.2.2"]')).toHaveCount(scopeReviewed ? 0 : 1);
@@ -102,7 +127,7 @@ test('element filtering hides only fresh confirmed Not Applicable rows and prese
    if(message.type==='access-lens-save')return message.automatic?{skipped:true}:{download:true};if(message.type==='access-lens-sitemap')return{nodes:{}};return{};
   }}};
  });
- await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();const before=await downloadReport(page,ui);
+ await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');const before=await downloadReport(page,ui);
  await ui.locator('#viewSelect').selectOption('Manual');
  const open=async id=>{const details=ui.locator(`[data-element-criterion="${id}"]`);await details.locator('summary').click();return details;};
  const fresh=await open('1.4.5'),failed=await open('1.1.1'),stale=await open('1.4.11');

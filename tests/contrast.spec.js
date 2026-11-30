@@ -29,7 +29,7 @@ test('contrast view labels manual reviews and exports measured thresholds', asyn
   await page.setContent(fixture);
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js','workflow.js','features.js','export.js','content.js'].map(file => path.resolve(file))]) await page.addScriptTag({ path: file });
   const ui = page.locator('#access-lens-extension');
-  await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
   await ui.locator('#viewSelect').selectOption('Contrast');
   await expect(ui.locator('#contrastSummary')).toContainText('need manual review');
   await expect(ui.locator('#overlay .marker.review')).toHaveCount(3);
@@ -56,7 +56,7 @@ test('contrast diagnostics reject arbitrary strings and invalid numeric values',
   await page.setContent('<main style="margin-left:420px"><h1>Login</h1><input type="submit" value="Login" aria-label="Login" style="color:white;background-color:#568827;background-image:url(data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%221%22%20height=%221%22%3E%3C/svg%3E);width:110px;height:35px;font:700 14px Arial"></main>');
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js','workflow.js','features.js','export.js','content.js'].map(file => path.resolve(file))]) await page.addScriptTag({ path: file });
   const ui = page.locator('#access-lens-extension');
-  await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
   await ui.locator('.stat[data-kind="incomplete"]').click();
   const card = ui.locator('details.rule').filter({ hasText: 'Contrast measurement gaps' });
   await card.locator(':scope > summary').click();

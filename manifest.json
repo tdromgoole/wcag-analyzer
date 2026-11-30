@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Access Lens — WCAG Analyzer",
-  "version": "1.12.0",
-  "description": "Inspect page accessibility with visual markers and export a local JSON report.",
+  "name": "Access Lens \u2014 WCAG Analyzer",
+  "version": "1.13.0",
+  "description": "Find accessibility issues, highlight affected elements, complete guided manual checks, and save reports locally.",
   "permissions": [
     "activeTab",
     "scripting",

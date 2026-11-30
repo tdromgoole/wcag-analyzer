@@ -169,6 +169,7 @@ globalThis.accessLensFeatures = {
     'element-removed': 'The text element was removed during capture.',
     'inline-style-changed': 'Page scripts changed the element inline styles during capture.',
     'computed-style-changed': 'Computed CSS or animation state changed during capture. The background measurement was discarded.',
+    'capture-color-mismatch': 'The screenshot background differs slightly from the opaque CSS background and changes the contrast decision. Screenshot color conversion may be involved; verify the CSS color pair manually. No pass or failure was confirmed.',
     'text-hide-blocked': 'The browser did not hide the text fill as requested, so the background could not be measured separately.',
     'text-layout-changed': 'The text position, size, or line wrapping changed during capture.',
     'changed-during-scan': 'The element or page changed during measurement. Rescan the stable page.',
@@ -238,6 +239,15 @@ globalThis.accessLensFeatures = {
       if (['no-handler','module-unavailable','unsupported-check','unsupported-element','unsupported-css','generated-text','input-geometry'].includes(node.secondPass.reason)) summary.second.unsupported++;
     }
     summary.second.unresolved = summary.second.considered - summary.second.passed - summary.second.failed;
+  },
+  targetEvidence(check) {
+    if(!['target-size','target-offset'].includes(check?.id))return null;
+    const raw=check.data || {},evidence={source:'axe-core',kind:check.id==='target-size'?'size':'spacing'};
+    const fields=check.id==='target-size'?['width','height','minSize']:['closestOffset','minOffset'];
+    for(const field of fields)if(typeof raw[field]==='number'&&Number.isFinite(raw[field])&&raw[field]>=0&&(!field.startsWith('min')||raw[field]>0))evidence[field]=raw[field];
+    const reasons=['large','obscured','contentOverflow','partiallyObscured','partiallyObscuredNonTabbable','tooManyRects','nonTabbableNeighbor'];
+    evidence.reason=reasons.includes(raw.messageKey)?raw.messageKey:raw.messageKey?'unavailable':fields.some(field=>evidence[field]!==undefined)?'measured':'unavailable';
+    return evidence;
   },
   contrastDebug(check) {
     const raw = check?.data?.contrastDebug;

@@ -40,6 +40,9 @@ globalThis.accessLensKeyboardDriver = {
       return { run, ...(boundary ? { freshTraversalRequiredAfter: boundary } : {}) };
     }
     if (message.action === 'begin') {
+      if (globalThis.accessLensDialogDriver?.session) return {error:'Dialog testing is running.'};
+      if (globalThis.accessLensStateContrastDriver?.session) return {error:'State contrast testing is running.'};
+      if (globalThis.accessLensReflowDriver?.session) return { error: 'Reflow testing is running. Wait for it to finish.' };
       if (globalThis.accessLensTooltipDriver?.session) return { error: 'Tooltip testing is running. Stop it first.' };
       if (globalThis.accessLensControlDiscoveryDriver?.session) return { error: 'Control discovery is running. Stop it before keyboard testing.' };
       if (this.session) return { error: 'A keyboard test is already running. Stop it or wait for it to finish.' };

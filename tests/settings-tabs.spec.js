@@ -1,0 +1,37 @@
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs');
+const path=require('node:path');
+
+test('settings tabs expose one section, support keyboard navigation, and retain edits',async({page})=>{
+  await page.goto('http://127.0.0.1:4178');
+  await page.setContent(fs.readFileSync(path.resolve('options.html'),'utf8').replace(/<script[^>]*><\/script>/g,''));
+  for(const file of ['export.js','save-settings.js','features.js','recovery.js','compact-evidence.js','auto-mode.js','options.js'])await page.addScriptTag({path:path.resolve(file)});
+  await expect(page.getByRole('tab')).toHaveCount(5);
+  await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  await expect(page.getByRole('tab',{name:'Saving',exact:true})).toHaveAttribute('aria-selected','true');
+  await page.getByRole('tab',{name:'Saving',exact:true}).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab',{name:'Scanning',exact:true})).toBeFocused();
+  await expect(page.locator('#paused')).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tab',{name:'Auditor',exact:true})).toBeFocused();
+  await expect(page.locator('#auditorStatus')).toContainText('unknown attribution');
+  await page.locator('#auditorFirstName').fill('Tab');
+  await page.locator('#auditorLastName').fill('Reviewer');
+  await page.getByRole('tab',{name:'Saving',exact:true}).click();
+  await expect(page.locator('#auditorFirstName')).toBeHidden();
+  await page.getByRole('tab',{name:'Auditor',exact:true}).click();
+  await expect(page.locator('#auditorFirstName')).toHaveValue('Tab');
+  await page.locator('#saveAuditor').click();
+  await expect(page.locator('#auditorStatus')).toContainText('Self-declared auditor saved');
+  await page.getByRole('tab',{name:'Auditor',exact:true}).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab',{name:'Saving',exact:true})).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab',{name:'Auditor',exact:true})).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('tab',{name:'Saving',exact:true})).toBeFocused();
+  await page.setViewportSize({width:375,height:700});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.screenshot({path:'output/settings-tabs-mobile.png'});
+});

@@ -101,6 +101,9 @@ globalThis.accessLensTooltipDriver = {
       return stored.filename === message.filename ? {check:stored.check} : {};
     }
     if (message.action === 'begin') {
+      if (globalThis.accessLensDialogDriver?.session) return {error:'Dialog testing is running.'};
+      if (globalThis.accessLensStateContrastDriver?.session) return {error:'State contrast testing is running.'};
+      if (globalThis.accessLensReflowDriver?.session) return {error:'Reflow testing is running. Wait for it to finish.'};
       const busy = () => this.session || globalThis.accessLensKeyboardDriver?.session || globalThis.accessLensControlDiscoveryDriver?.session;
       if (busy()) return {error:'Another debugger test is running. Stop it before tooltip testing.'};
       try { await this.recover(); } catch { return {error:'Earlier tooltip observations could not be preserved. Restore evidence-folder access or archive staged evidence before retrying.',code:'TOOLTIP_RECOVERY_BLOCKED'}; }

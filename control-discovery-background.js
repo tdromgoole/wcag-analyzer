@@ -46,6 +46,9 @@ globalThis.accessLensControlDiscoveryDriver = {
       return { ok: true };
     }
     if (message.action !== 'run') return { error: 'Unsupported discovery action.' };
+    if (globalThis.accessLensDialogDriver?.session) return {error:'Dialog testing is running.'};
+    if (globalThis.accessLensStateContrastDriver?.session) return {error:'State contrast testing is running.'};
+    if (globalThis.accessLensReflowDriver?.session) return {error:'Reflow testing is running. Wait for it to finish.'};
       if (globalThis.accessLensTooltipDriver?.session) return { error: 'Tooltip testing is running. Stop it first.' };
     if (this.session || globalThis.accessLensKeyboardDriver?.session) return { error: 'Another debugger test is running. Stop it before discovery.' };
     const session = { tabId: sender.tab.id, documentId: sender.documentId, attached: false, group: `access-lens-discovery-${crypto.randomUUID()}` };

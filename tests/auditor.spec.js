@@ -14,6 +14,7 @@ test('optional auditor profile survives reopening, keeps corrections stable and 
     await page.goto('http://127.0.0.1:4178');
     await page.setContent(fs.readFileSync(path.resolve('options.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''));
     await scripts(page, ['export.js', 'save-settings.js', 'features.js', 'recovery.js', 'auto-mode.js', 'options.js']);
+  await page.getByRole('tab', { name: 'Auditor', exact: true }).click();
   };
   await open();
   await expect(page.locator('#auditorStatus')).toContainText('unknown attribution');

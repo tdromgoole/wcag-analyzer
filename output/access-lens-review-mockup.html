@@ -1,0 +1,240 @@
+<style>
+  #al-review-concept{--al-bg:light-dark(#f6f8fc,#101722);--al-surface:light-dark(#fff,#182231);--al-ink:light-dark(#18263b,#edf3fd);--al-muted:light-dark(#52627a,#a9b8cd);--al-line:light-dark(#dce3ed,#35445a);--al-soft:light-dark(#edf2f9,#222f42);--al-accent:light-dark(#245bc0,#9dbfff);--al-on-accent:light-dark(#fff,#102044);--al-selected:light-dark(#edf3ff,#233855);--al-danger:light-dark(#a52c3a,#ffb2bb);--al-danger-bg:light-dark(#fff0f2,#3e2430);--al-warning:light-dark(#855400,#f2cf8e);--al-warning-bg:light-dark(#fff5de,#3c3324);--al-success:light-dark(#1d694c,#9bdfbe);--al-success-bg:light-dark(#eaf6ef,#213c33);--al-nav:light-dark(#152840,#0e1826);--al-nav-ink:#edf3fc;--al-nav-muted:#b3c4db;--al-radius:12px;--al-row-pad:16px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--al-ink);font-size:14px;line-height:1.5}
+  #al-review-concept *{box-sizing:border-box}
+  #al-review-concept h1,#al-review-concept h2,#al-review-concept h3,#al-review-concept h4,#al-review-concept p{margin:0}
+  #al-review-concept button,#al-review-concept input,#al-review-concept select{font:inherit}
+  #al-review-concept button{cursor:inherit}
+  #al-review-concept button:not(:disabled){cursor:var(--cursor-interaction,pointer)}
+  #al-review-concept button:focus-visible,#al-review-concept input:focus-visible,#al-review-concept select:focus-visible,#al-review-concept summary:focus-visible{outline:3px solid var(--al-accent);outline-offset:3px}
+  #al-review-concept button:disabled{opacity:.48;cursor:not-allowed}
+  #al-review-concept .al-stage{min-height:900px}
+  #al-review-concept .al-product{background:var(--al-bg);border:1px solid var(--al-line);border-radius:var(--al-radius);overflow:clip;min-height:850px;--al-context-display:block}
+  #al-review-concept .al-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 24px;border-bottom:1px solid var(--al-line);background:var(--al-surface)}
+  #al-review-concept .al-brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.3px}
+  #al-review-concept .al-mark{display:grid;place-items:center;width:32px;height:32px;background:var(--al-accent);color:var(--al-on-accent);border-radius:9px}
+  #al-review-concept .al-prototype{font-size:12px;font-weight:450;color:var(--al-muted);letter-spacing:0}
+  #al-review-concept .al-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #al-review-concept .al-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid var(--al-line);background:var(--al-surface);color:var(--al-ink);border-radius:7px;font-weight:550;text-align:center;min-height:38px}
+  #al-review-concept .al-button:hover:not(:disabled){background:var(--al-soft)}
+  #al-review-concept .al-button.al-primary{background:var(--al-accent);border-color:var(--al-accent);color:var(--al-on-accent)}
+  #al-review-concept .al-button.al-primary:hover:not(:disabled){filter:brightness(1.05)}
+  #al-review-concept .al-button.al-quiet{border-color:transparent;background:transparent;color:var(--al-accent)}
+  #al-review-concept .al-layout{display:grid;grid-template-columns:160px 275px minmax(0,1fr);min-height:775px}
+  #al-review-concept .al-rail{background:var(--al-nav);color:var(--al-nav-ink);padding:22px 12px;display:flex;flex-direction:column;gap:28px}
+  #al-review-concept .al-rail-label{color:var(--al-nav-muted);font-size:12px;padding:0 10px;margin-bottom:10px;letter-spacing:.07em;text-transform:uppercase}
+  #al-review-concept .al-rail .al-lane{display:flex;align-items:center;gap:9px;justify-content:space-between;width:100%;text-align:left;padding:10px;border:0;border-radius:7px;background:transparent;color:var(--al-nav-ink);margin-bottom:4px}
+  #al-review-concept .al-rail .al-lane[aria-pressed=true]{background:#2b4361}
+  #al-review-concept .al-lane-name{display:flex;align-items:center;gap:8px}
+  #al-review-concept .al-rail small{color:var(--al-nav-muted);font-size:12px}
+  #al-review-concept .al-rail-bottom{margin-top:auto;padding:10px;font-size:12px;color:var(--al-nav-muted)}
+  #al-review-concept .al-count{font-size:12px;font-variant-numeric:tabular-nums;min-width:20px;text-align:center}
+  #al-review-concept .al-queue{border-right:1px solid var(--al-line);background:var(--al-surface);min-width:0}
+  #al-review-concept .al-queue-top{padding:22px 18px 16px;border-bottom:1px solid var(--al-line)}
+  #al-review-concept h1{font-size:21px;letter-spacing:-.5px;font-weight:650}
+  #al-review-concept h2{font-size:20px;letter-spacing:-.4px;font-weight:650;line-height:1.3}
+  #al-review-concept h3{font-size:14px;font-weight:650}
+  #al-review-concept .al-muted{color:var(--al-muted);font-size:12px}
+  #al-review-concept .al-task{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;border-bottom:1px solid var(--al-line);border-left:3px solid transparent;background:transparent;color:var(--al-ink);padding:var(--al-row-pad) 16px;text-align:left}
+  #al-review-concept .al-task[aria-pressed=true]{background:var(--al-selected);border-left-color:var(--al-accent)}
+  #al-review-concept .al-task:hover{background:var(--al-soft)}
+  #al-review-concept .al-task-title{font-weight:600;display:block;margin-bottom:5px}
+  #al-review-concept .al-task-icon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:6px;background:var(--al-soft);margin-top:2px}
+  #al-review-concept .al-queue-foot{padding:18px;font-size:12px;color:var(--al-muted)}
+  #al-review-concept .al-detail{padding:24px;min-width:0;display:flex;flex-direction:column;gap:20px}
+  #al-review-concept .al-detail-head{display:flex;flex-direction:column;gap:10px}
+  #al-review-concept .al-eyebrow{font-size:12px;color:var(--al-muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #al-review-concept .al-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:550;background:var(--al-soft);color:var(--al-muted)}
+  #al-review-concept .al-badge.al-issue{color:var(--al-danger);background:var(--al-danger-bg)}
+  #al-review-concept .al-badge.al-manual{color:var(--al-warning);background:var(--al-warning-bg)}
+  #al-review-concept .al-badge.al-done{color:var(--al-success);background:var(--al-success-bg)}
+  #al-review-concept .al-section{display:flex;flex-direction:column;gap:9px}
+  #al-review-concept .al-explanation{color:var(--al-muted)}
+  #al-review-concept .al-evidence{padding:14px 16px;border:1px solid var(--al-line);background:var(--al-surface);border-radius:8px;display:flex;flex-direction:column;gap:7px}
+  #al-review-concept .al-evidence-row{display:flex;align-items:flex-start;gap:9px}
+  #al-review-concept .al-evidence-row i{margin-top:2px;flex:0 0 16px}
+  #al-review-concept .al-context{display:var(--al-context-display);border:1px solid var(--al-line);background:var(--al-surface);border-radius:8px;overflow:clip}
+  #al-review-concept .al-context-bar{padding:9px 12px;font-size:12px;color:var(--al-muted);border-bottom:1px solid var(--al-line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  #al-review-concept .al-context-body{padding:18px}
+  #al-review-concept .al-context-body h4{font-size:14px;font-weight:650;max-width:350px}
+  #al-review-concept .al-context-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  #al-review-concept .al-more{border:1px solid var(--al-line);color:var(--al-ink);background:var(--al-surface);border-radius:5px;padding:0 9px;min-height:30px;font-size:19px}
+  #al-review-concept .al-highlight{outline:3px solid var(--al-accent);outline-offset:4px;background:var(--al-selected)}
+  #al-review-concept .al-page-label{font-size:11px;color:var(--al-accent);margin-bottom:9px}
+  #al-review-concept .al-webinar-meta{color:var(--al-muted);font-size:12px;margin:10px 0 16px}
+  #al-review-concept .al-artwork{background:var(--al-soft);border:1px solid var(--al-line);border-radius:5px;min-height:105px;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--al-muted);padding:16px;margin-bottom:14px;text-align:center}
+  #al-review-concept .al-artwork i{width:28px;height:28px}
+  #al-review-concept .al-mini-button{padding:7px 10px;border:1px solid var(--al-line);background:var(--al-soft);color:var(--al-ink);border-radius:5px;font-size:12px;font-weight:550}
+  #al-review-concept .al-small-targets{display:flex;gap:3px;margin:14px 0}
+  #al-review-concept .al-small-targets span{display:grid;place-items:center;min-width:20px;height:20px;background:var(--al-soft);font-size:11px;border:1px solid var(--al-line)}
+  #al-review-concept .al-small-targets.al-targets-fixed{gap:8px}
+  #al-review-concept .al-small-targets.al-targets-fixed span{min-width:32px;height:32px}
+  #al-review-concept .al-stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  #al-review-concept .al-decision{padding-top:17px;border-top:1px solid var(--al-line);display:flex;flex-direction:column;gap:12px}
+  #al-review-concept .al-decision-options{display:flex;gap:8px;flex-wrap:wrap}
+  #al-review-concept .al-check{display:flex;align-items:flex-start;gap:9px;color:var(--al-muted)}
+  #al-review-concept .al-check input{margin-top:4px;accent-color:var(--al-accent);flex:0 0 auto}
+  #al-review-concept select{max-width:100%;width:100%;padding:9px;border:1px solid var(--al-line);border-radius:7px;background:var(--al-surface);color:var(--al-ink)}
+  #al-review-concept .al-dev{border-top:1px solid var(--al-line);padding-top:15px;color:var(--al-muted);font-size:12px}
+  #al-review-concept .al-dev summary{cursor:var(--cursor-interaction,pointer)}
+  #al-review-concept .al-dev pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:var(--al-soft);color:var(--al-ink);border-radius:6px;margin:10px 0 0}
+  #al-review-concept .al-review-note{padding:12px;border-radius:7px;background:var(--al-success-bg);color:var(--al-success);font-size:12px}
+  #al-review-concept .al-toast{padding:10px 16px;background:var(--al-selected);color:var(--al-ink);border-bottom:1px solid var(--al-line);font-size:12px}
+  #al-review-concept .al-footer{padding:13px 20px;border-top:1px solid var(--al-line);color:var(--al-muted);font-size:12px;background:var(--al-surface)}
+  #al-review-concept .al-empty{padding:24px;display:flex;flex-direction:column;gap:12px}
+  #al-review-concept .al-summary-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--al-line);padding:12px 0}
+  #al-review-concept .al-stale{padding:11px 18px;color:var(--al-warning);background:var(--al-warning-bg);font-size:12px}
+  #al-review-concept .al-docked{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:780px}
+  #al-review-concept .al-console{min-width:0;background:var(--al-bg);border-left:1px solid var(--al-line)}
+  #al-review-concept .al-console .al-detail{padding:20px;gap:17px}
+  #al-review-concept .al-console-head{padding:18px 20px;border-bottom:1px solid var(--al-line);background:var(--al-surface)}
+  #al-review-concept .al-dock-lanes{display:flex;gap:4px;flex-wrap:wrap;margin-top:15px}
+  #al-review-concept .al-dock-lanes .al-lane{display:flex;gap:6px;align-items:center;border:0;border-radius:6px;background:transparent;color:var(--al-muted);padding:8px 10px;font-size:12px;font-weight:550}
+  #al-review-concept .al-dock-lanes .al-lane[aria-pressed=true]{background:var(--al-selected);color:var(--al-accent)}
+  #al-review-concept .al-dock-queue{background:var(--al-surface);border-bottom:1px solid var(--al-line)}
+  #al-review-concept .al-dock-queue .al-task{padding:10px 18px;border-bottom:0}
+  #al-review-concept .al-site{padding:24px;min-width:0;background:var(--al-surface)}
+  #al-review-concept .al-site-nav{padding-bottom:18px;margin-bottom:24px;border-bottom:1px solid var(--al-line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--al-muted)}
+  #al-review-concept .al-site h2{font-size:25px;margin-bottom:5px}
+  #al-review-concept .al-site-card{border:1px solid var(--al-line);border-radius:9px;padding:18px;margin-top:22px;background:var(--al-bg)}
+  #al-review-concept .al-site-card h3{font-size:16px;margin-bottom:10px}
+  #al-review-concept .al-site-card .al-article-copy{font-size:13px;color:var(--al-muted);margin-bottom:16px}
+  #al-review-concept .al-site-target{transition:outline-color .15s}
+  #al-review-concept .al-data-basis{font-size:12px;color:var(--al-muted)}
+  #al-review-concept [hidden]{display:none!important}
+  @media(max-width:900px){#al-review-concept .al-layout{grid-template-columns:130px 230px minmax(0,1fr)}#al-review-concept .al-detail{padding:20px}#al-review-concept .al-docked{grid-template-columns:minmax(0,1fr) 390px}#al-review-concept .al-top{padding:18px}}
+  @media(max-width:760px){#al-review-concept .al-stage{min-height:1300px}#al-review-concept .al-layout{grid-template-columns:230px minmax(0,1fr)}#al-review-concept .al-rail{grid-column:1/-1;display:block;padding:10px 12px}#al-review-concept .al-rail-label,#al-review-concept .al-rail-bottom,#al-review-concept .al-rail-scope{display:none}#al-review-concept .al-rail nav{display:flex;gap:6px;flex-wrap:wrap}#al-review-concept .al-rail .al-lane{width:auto;margin:0}#al-review-concept .al-docked{grid-template-columns:1fr}#al-review-concept .al-console{border-left:0;order:0}#al-review-concept .al-site{order:1;border-top:1px solid var(--al-line)}#al-review-concept .al-dock-queue{display:flex;flex-wrap:wrap}#al-review-concept .al-dock-queue .al-task{flex:1 1 200px}#al-review-concept .al-console .al-detail{padding:22px}}
+  @media(max-width:500px){#al-review-concept .al-stage{min-height:1650px}#al-review-concept .al-layout{display:flex;flex-direction:column}#al-review-concept .al-top{padding:16px;gap:12px}#al-review-concept .al-brand{flex-wrap:wrap}#al-review-concept .al-queue{border-right:0;border-bottom:1px solid var(--al-line)}#al-review-concept .al-queue-top{padding:16px}#al-review-concept .al-queue-foot{padding:12px 16px}#al-review-concept .al-task{padding:12px}#al-review-concept .al-detail{padding:18px}#al-review-concept .al-actions{width:100%}#al-review-concept .al-site{padding:18px}#al-review-concept .al-decision-options .al-button{flex:1 1 120px}#al-review-concept .al-prototype{width:100%}#al-review-concept .al-lane-name{gap:5px}#al-review-concept .al-button{min-height:42px}#al-review-concept h1{font-size:19px}}
+  @media(prefers-reduced-motion:reduce){#al-review-concept .al-site-target{transition:none}}
+</style>
+<div id="al-review-concept">
+  <div class="viz-carousel" aria-label="Access Lens review interface designs">
+    <section class="al-stage" data-variant="Review workspace" aria-label="Access Lens review workspace">
+      <div class="al-product" id="al-workspace" data-layout="workspace" aria-label="Review workspace design"></div>
+    </section>
+    <section class="al-stage" data-variant="On-page reviewer" aria-label="Access Lens on-page reviewer" hidden>
+      <div class="al-product" id="al-onpage" data-layout="docked" aria-label="On-page reviewer design"></div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const root=document.getElementById('al-review-concept');
+  const tasks=[
+    {id:'name',type:'issue',title:'Unlabeled button',headline:'Give this button an accessible name',meta:'WCAG 4.1.2 · 1 element',description:'A screen reader announces “button” without telling the user what it does.',evidence:'The options button has no text or accessible name.',fix:'Name the action, such as “More webinar options”.',selector:'.webinar-card .more-options',html:'<button class="more-options">…</button>',target:'menu'},
+    {id:'size',type:'issue',title:'Targets too close together',headline:'Make these controls easier to select',meta:'WCAG 2.5.8 · 2 elements',description:'These small controls are close enough that a person can activate the wrong one.',evidence:'20 × 20 CSS px targets · spacing diameter 20 px · required 24 px.',fix:'Increase the clickable area or add enough space for the spacing exception.',selector:'.webinar-card .share-button',html:'<button class="share-button">…</button>',target:'targets'},
+    {id:'images',type:'manual',title:'Image descriptions',headline:'Do the image descriptions convey their purpose?',meta:'WCAG 1.1.1 · 3 images',description:'Check what each image contributes to this page. An alt attribute alone cannot answer that.',evidence:'All 3 images have alt attributes. Description quality has not been assessed.',question:'Do the descriptions communicate the same purpose as the images?',ack:'I reviewed all 3 images in context.',selector:'.webinar-card img',html:'<img src="webinar-art.jpg" alt="Webinar artwork">',target:'art'},
+    {id:'keyboard',type:'manual',title:'Keyboard and dialog flow',headline:'Can someone complete this flow with a keyboard?',meta:'WCAG 2.1.1, 2.1.2, 2.4.3',description:'Follow the path through the controls and check the dialog in context.',evidence:'Automated traversal can record focus movement. Reachability and usability still need judgment.',question:'Can you reach, operate, and leave every control in this flow?',ack:'I checked the rest of the flow beyond the sampled steps.',run:'Run dialog check',selector:'.webinar-registration',html:'<button aria-haspopup="dialog">Watch recording</button>',target:'recording'},
+    {id:'reflow',type:'manual',title:'Zoom and reflow',headline:'Does the page remain usable when narrowed?',meta:'WCAG 1.4.10 · Current page state',description:'Check for lost content and unnecessary horizontal scrolling. Review table and graphic exceptions locally.',evidence:'A narrow-viewport test can locate overflow. It cannot judge whether an exception applies.',question:'Is the content usable, with any two-dimensional exceptions justified?',ack:'I checked the page and any scrolling regions in context.',run:'Test at 320 px',selector:'main .webinar-list',html:'<main><section class="webinar-list">…</section></main>',target:'copy'},
+    {id:'contrast',type:'measurement',title:'Recording button contrast',headline:'The recording button meets the text contrast threshold',meta:'WCAG 1.4.3 · Selected button',description:'This is evidence for one color pair in one state, not approval of the entire contrast criterion.',evidence:'White text on #0d6efd · 4.5008:1 · required 4.5:1.',selector:'.webinar-cta',html:'<a class="webinar-cta">Watch recording</a>',target:'recording'},
+    {id:'icons',type:'manual',title:'Decorative date icons',headline:'The visible text already provides the date and time',meta:'WCAG 1.4.11 · Calendar and clock icons',description:'The calendar and clock repeat information supplied in readable text.',evidence:'Recorded scope: these supplementary icons beside the visible date and time.',question:'Are the icons supplementary to the visible information?',ack:'I checked that no information is lost without these icons.',selector:'.webinar-meta span::before',html:'<span>September 23, 2026</span>',target:'date'}
+  ];
+  const byId=id=>tasks.find(task=>task.id===id);
+  const defaults=()=>({lane:'issues',selected:'name',fixed:{},decisions:{icons:'na'},reasons:{icons:'Visible text supplies the date and time.'},ack:{},image:0,tests:{},located:false,naFor:null,reason:'',toast:'',summary:false});
+  const views=[{id:'al-workspace',layout:'workspace',state:defaults(),design:{density:'Comfortable',context:true,stale:false}},{id:'al-onpage',layout:'docked',state:{...defaults(),lane:'manual',selected:'images'},design:{density:'Comfortable',context:true,stale:false}}];
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+  function laneOf(view,task){
+    if(task.type==='issue')return view.state.fixed[task.id]?'reviewed':'issues';
+    if(task.type==='measurement')return 'reviewed';
+    const decision=view.state.decisions[task.id];return decision==='fail'?'issues':decision?'reviewed':'manual';
+  }
+  const items=(view,lane)=>tasks.filter(task=>laneOf(view,task)===lane);
+  const counts=view=>Object.fromEntries(['issues','manual','reviewed'].map(lane=>[lane,items(view,lane).length]));
+  function save(){
+    const state=Object.fromEntries(views.map(view=>[view.id,{...view.state,toast:'',summary:false}]));
+    if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{accessLensRedesign:{selections:views.map(view=>({design:view.layout,section:view.state.lane,item:view.state.selected,decisions:view.state.decisions,fixed:view.state.fixed}))}},privateContent:{accessLensReview:state}}).catch(()=>{});
+  }
+  function restore(saved){
+    const data=saved?.privateContent?.accessLensReview || saved?.accessLensReview;
+    if(!data)return;
+    for(const view of views){
+      const value=data[view.id];if(!value||!['issues','manual','reviewed'].includes(value.lane)||!byId(value.selected))continue;
+      if(JSON.stringify({...view.state,toast:'',summary:false})===JSON.stringify({...value,toast:'',summary:false}))continue;
+      const next={...defaults(),...value,toast:'',summary:false};
+      for(const key of ['fixed','decisions','reasons','ack','tests'])if(!next[key]||typeof next[key]!=='object'||Array.isArray(next[key]))next[key]=defaults()[key];
+      next.image=Number.isInteger(next.image)?Math.max(0,Math.min(2,next.image)):0;view.state=next;
+    }
+  }
+  restore(window.openai?.widgetState);
+  const names={issues:'Issues',manual:'Manual checks',reviewed:'Reviewed'};
+  const laneIcon={issues:'circle-alert',manual:'clipboard-check',reviewed:'circle-check'};
+  function lanes(view,docked=false){const c=counts(view);return `<nav class="${docked?'al-dock-lanes':''}" aria-label="Review sections">${Object.keys(names).map(lane=>`<button type="button" class="al-lane" data-action="lane" data-value="${lane}" aria-pressed="${view.state.lane===lane}"><span class="al-lane-name">${docked?'':icon(laneIcon[lane])}${names[lane]}</span><span class="al-count">${c[lane]}</span></button>`).join('')}</nav>`;}
+  function queue(view){
+    const selected=items(view,view.state.lane);
+    return selected.length?selected.map(task=>`<button type="button" class="al-task" data-action="select" data-value="${task.id}" aria-pressed="${view.state.selected===task.id}"><span class="al-task-icon">${icon(task.type==='issue'?'circle-alert':laneOf(view,task)==='reviewed'?'check':'clipboard-list')}</span><span><span class="al-task-title">${esc(task.title)}</span><span class="al-muted">${esc(task.meta)}</span></span></button>`).join(''):`<div class="al-empty">${icon('check-check')}<h3>Nothing left in this queue</h3><p class="al-muted">${view.state.lane==='issues'?'No open issues in this example. Manual review is still separate.':'Your recorded decisions will appear under Reviewed.'}</p><button type="button" class="al-button" data-action="next">Continue review</button></div>`;
+  }
+  function preview(view,task){
+    const mark=target=>view.state.located&&task.target===target?' al-highlight':'';
+    const images=['Breach autopsy: Google Workspace','From phishing to fallout','Fixing network incident response'];
+    return `<div class="al-context"><div class="al-context-bar"><span>Page context · example content</span><span>${task.id==='images'?`Image ${view.state.image+1} of 3`:'Selected element'}</span></div><div class="al-context-body">${view.state.located?'<div class="al-page-label">Selected element highlighted</div>':''}${task.target==='art'?`<div class="al-artwork${mark('art')}">${icon('image')}<span>Webinar artwork</span></div>`:''}<div class="al-context-title"><h4>${esc(task.id==='images'?images[view.state.image]:'Breach autopsy: Google Workspace')}</h4><button type="button" class="al-more${mark('menu')}" data-action="locate" aria-label="Example of the options button being reviewed">…</button></div><p class="al-webinar-meta${mark('date')}">September 23, 2026 · 02:00 PM EST</p>${task.target==='targets'?`<div class="al-small-targets${view.state.fixed.size?' al-targets-fixed':''}${mark('targets')}" aria-label="Example target sizes"><span>+</span><span>↗</span></div>`:''}${task.target==='copy'?`<p class="al-explanation${mark('copy')}">This session explores how attackers breach cloud accounts and how teams can respond.</p>`:''}${task.target==='recording'?`<button type="button" class="al-mini-button${mark('recording')}" data-action="locate">Watch recording</button>`:''}${task.id==='images'?'<p class="al-muted">Current alt text: “Webinar artwork”</p>':''}</div></div>`;
+  }
+  function site(view,task){
+    const mark=target=>view.state.located&&task?.target===target?' al-highlight':'';
+    return `<div class="al-site" aria-label="Example page being inspected"><div class="al-site-nav"><span>EXAMPLE PAGE</span><span>Webinars / Recordings</span></div><h2>Webinars</h2><p class="al-muted">Security insights from the experts</p><article class="al-site-card"><div class="al-artwork al-site-target${mark('art')}">${icon('video')}<span>Google Workspace<br>Webcast recording</span></div><div class="al-context-title"><h3>Breach autopsy: How fast-growing companies are breached</h3><button type="button" class="al-more al-site-target${mark('menu')}" data-action="page-select" data-value="name" aria-label="Inspect the example options button">…</button></div><p class="al-webinar-meta al-site-target${mark('date')}">September 23, 2026 · 02:00 PM EST</p><p class="al-article-copy al-site-target${mark('copy')}">Explore how attackers breach cloud accounts through social engineering and overlooked access, and what your team can do next.</p><button type="button" class="al-mini-button al-site-target${mark('recording')}" data-action="page-select" data-value="contrast">Watch recording</button><div class="al-small-targets al-site-target${mark('targets')}"><span>+</span><span>↗</span></div></article><article class="al-site-card"><h3>From phishing to fallout</h3><p class="al-article-copy">Why security and recovery need to work together.</p><p class="al-webinar-meta">May 14, 2026 · 1 hour</p><button type="button" class="al-mini-button" data-action="page-select" data-value="keyboard">Watch recording</button></article></div>`;
+  }
+  function summary(view){const c=counts(view);return `<div class="al-detail-head"><span class="al-eyebrow">This page · Default state</span><h2>Review summary</h2><p class="al-explanation">Decisions and measurements stay distinct from unreviewed work.</p></div><div>${Object.keys(names).map(lane=>`<div class="al-summary-row"><span>${names[lane]}</span><strong>${c[lane]}</strong></div>`).join('')}</div><div class="al-section"><h3>Recorded items</h3>${items(view,'reviewed').map(task=>`<div class="al-summary-row"><span>${esc(task.title)}</span><span class="al-badge al-done">${task.type==='issue'?'Rechecked':task.type==='measurement'?'Measured':view.state.decisions[task.id]==='na'?'Not applicable here':'Reviewed'}</span></div>`).join('')}</div><p class="al-muted">Selected checks only. This example does not establish full WCAG coverage or conformance.</p><button type="button" class="al-button" data-action="next">Continue with remaining work</button>`;}
+  function detail(view){
+    if(view.state.summary)return summary(view);
+    let task=byId(view.state.selected);if(!task)return '';
+    const lane=laneOf(view,task),isReviewed=lane==='reviewed',isManual=task.type==='manual',decision=view.state.decisions[task.id];
+    if(task.type==='issue'&&isReviewed)task={...task,headline:task.id==='name'?'This button now has an accessible name':'These targets now meet the size requirement',description:task.id==='name'?'The example recheck found the name “More webinar options” on this button.':'The example recheck measured a larger clickable region for these controls.',evidence:'Original scan: '+task.evidence,html:task.id==='name'?'<button class="more-options" aria-label="More webinar options">…</button>':'<button class="share-button" style="min-width:32px;min-height:32px">…</button>'};
+    const status=isReviewed?(task.type==='measurement'?'Measured pass':task.type==='issue'?'Verified fixed':decision==='na'?'Not applicable here':'Reviewed'):lane==='issues'?(isManual?'Issue found in review':'Detected issue'):'Needs human judgment';
+    const tag=isReviewed?'al-done':lane==='issues'?'al-issue':'al-manual';
+    const context=view.layout==='workspace'?preview(view,task):'';
+    const evidence=`<div class="al-evidence"><div class="al-evidence-row">${icon(isManual?'clipboard-list':'scan-line')}<span>${esc(task.evidence)}</span></div>${view.state.tests[task.id]?`<hr style="border:0;border-top:1px solid var(--al-line);margin:5px 0"><div class="al-evidence-row">${icon('check')}<span>${task.id==='keyboard'?'Sample run: focus entered, stayed within the sampled steps, and returned to the opening control.':'Sample run: text reflowed; the table scrolls inside its own region.'}</span></div><span class="al-muted">Example result · ${task.id==='keyboard'?'8 Tab steps in each direction':'320 CSS pixel viewport'} · not a full criterion pass</span>`:''}</div>`;
+    let action='';
+    if(task.type==='issue'&&!isReviewed){action=`<div class="al-section"><h3>What to change</h3><p>${esc(task.fix)}</p></div><div class="al-decision"><button type="button" class="al-button al-primary" data-action="verify" data-value="${task.id}">${icon('scan-line')}Verify after fixing</button><span class="al-muted">A recheck must confirm the change before this issue leaves the queue.</span></div>`;}
+    else if(isManual&&!isReviewed&&decision!=='fail'){
+      action=`${task.run?`<div class="al-section"><button type="button" class="al-button" data-action="run" data-value="${task.id}">${icon('play')}${task.run}</button></div>`:''}<div class="al-decision"><h3>Your judgment</h3><p>${esc(task.question)}</p><label class="al-check"><input type="checkbox" data-action="ack" data-value="${task.id}" ${view.state.ack[task.id]?'checked':''}><span>${esc(task.ack)}</span></label><div class="al-decision-options"><button type="button" class="al-button al-primary" data-action="decide" data-value="pass" ${view.state.ack[task.id]?'':'disabled'}>Meets this check</button><button type="button" class="al-button" data-action="decide" data-value="fail" ${view.state.ack[task.id]?'':'disabled'}>Needs a fix</button><button type="button" class="al-button" data-action="na">Not applicable here</button></div>${view.state.naFor===task.id?`<label class="al-section"><span>Why doesn’t this check apply?</span><select data-action="reason" aria-label="Reason this check does not apply"><option value="">Choose a reason</option>${(task.id==='images'||task.id==='icons'?['Decorative; visible text supplies the information','No relevant images in the reviewed state']:['No relevant interaction in the reviewed state','A documented criterion exception applies']).map(reason=>`<option value="${esc(reason)}" ${view.state.reason===reason?'selected':''}>${esc(reason)}</option>`).join('')}</select></label><button type="button" class="al-button" data-action="record-na" ${view.state.reason?'':'disabled'}>Record scoped decision</button>`:''}<span class="al-muted">Applies only to the selected elements and page state.</span></div>`;
+    }else if(isManual&&decision==='fail')action=`<div class="al-review-note" style="background:var(--al-danger-bg);color:var(--al-danger)">Human review found an issue. A scan alone cannot verify the quality of this content.</div><button type="button" class="al-button al-primary" data-action="reopen">Review again after changes</button>`;
+    else action=`<div class="al-review-note">${task.type==='measurement'?'Measured evidence':task.type==='issue'?'Example recheck verified the fix':'Scoped decision recorded'} · current page state${task.id==='icons'?' · visible text supplies the information':''}</div><div class="al-actions"><button type="button" class="al-button al-primary" data-action="next">Next item</button>${isManual?'<button type="button" class="al-button" data-action="reopen">Reopen review</button>':''}</div>`;
+    return `<div class="al-detail-head"><div class="al-eyebrow"><span class="al-badge ${tag}">${status}</span><span>${esc(task.meta)}</span></div><h2>${esc(task.headline)}</h2><p class="al-explanation">${esc(task.description)}</p></div><div class="al-actions"><button type="button" class="al-button" data-action="locate">${icon('crosshair')}${view.state.located?'Element highlighted':'Locate on page'}</button>${task.id==='images'?`<span class="al-muted">Image ${view.state.image+1} of 3</span><button type="button" class="al-button al-quiet" data-action="image" data-value="-1" aria-label="Previous image" ${view.state.image===0?'disabled':''}>Previous</button><button type="button" class="al-button al-quiet" data-action="image" data-value="1" aria-label="Next image" ${view.state.image===2?'disabled':''}>Next</button>`:''}</div>${context}<div class="al-section"><h3>${isManual?'What the scan can tell you':'Evidence'}</h3>${evidence}</div>${action}<details class="al-dev"><summary>Developer details</summary><pre><code>${esc(task.selector)}\n${esc(task.html)}</code></pre><p style="margin-top:8px">Structural locator, rule reference, and raw measurements would live here.</p></details>`;
+  }
+  function render(view){
+    const app=document.getElementById(view.id),c=counts(view);
+    const focused=app.contains(document.activeElement)?document.activeElement:null;
+    const focusKey=focused?.dataset.action?{action:focused.dataset.action,value:focused.dataset.value,tag:focused.tagName}:null;
+    const inLane=items(view,view.state.lane);
+    if(!view.state.summary&&!inLane.some(task=>task.id===view.state.selected)&&inLane.length)view.state.selected=inLane[0].id;
+    app.style.setProperty('--al-row-pad',view.design.density==='Compact'?'11px':'16px');app.style.setProperty('--al-context-display',view.design.context?'block':'none');
+    const top=`<div class="al-top"><div class="al-brand"><span class="al-mark">${icon('scan-eye')}</span><span>Access Lens</span><span class="al-prototype">Interactive concept · example findings</span></div><div class="al-actions"><button type="button" class="al-button" data-action="summary">Review summary</button><button type="button" class="al-button al-primary" data-action="scan">${icon('scan-line')}Rescan</button></div></div>`;
+    const toast=view.state.toast?`<div class="al-toast" role="status">${esc(view.state.toast)}</div>`:'';
+    const stale=view.design.stale?'<div class="al-stale">Page changed since review. Recheck decisions against the current state.</div>':'';
+    const footer='<div class="al-footer">Current page and state only · Full WCAG coverage is not established.</div>';
+    if(view.layout==='workspace')app.innerHTML=`${top}${toast}${stale}<div class="al-layout"><aside class="al-rail"><div><div class="al-rail-label">Review</div>${lanes(view)}</div><div class="al-rail-scope"><div class="al-rail-label">Scope</div><div style="padding:0 10px">This page<br><small>Default state</small></div></div><div class="al-rail-bottom">Work through findings.<br>Record decisions.<br>Keep the evidence.</div></aside><section class="al-queue" aria-label="Review work queue"><div class="al-queue-top"><h1>Webinars</h1><p class="al-muted" style="overflow-wrap:anywhere;margin-top:4px">bleepingcomputer.com/webinars</p><p style="margin-top:18px;font-weight:600">${names[view.state.lane]} <span class="al-muted">${c[view.state.lane]}</span></p></div>${queue(view)}<div class="al-queue-foot">${view.state.lane==='manual'?'Presence is automated. Purpose and usability need your judgment.':view.state.lane==='issues'?'Grouped by problem. Each item links to the affected elements.':'Resolved issues, scoped decisions, and measurements remain available.'}</div></section><section class="al-detail" aria-label="Selected review item">${detail(view)}</section></div>${footer}`;
+    else app.innerHTML=`${top}${toast}${stale}<div class="al-docked">${site(view,byId(view.state.selected))}<section class="al-console" aria-label="Review sidebar"><div class="al-console-head"><h3>Review this page</h3><p class="al-muted">Webinars · Default state</p>${lanes(view,true)}</div><div class="al-dock-queue" aria-label="Review work queue">${queue(view)}</div><section class="al-detail" aria-label="Selected review item">${detail(view)}</section></section></div>${footer}`;
+    globalThis.lucide?.createIcons({attrs:{width:16,height:16}});
+    if(focusKey){const match=[...app.querySelectorAll('[data-action]')].find(control=>control.dataset.action===focusKey.action&&control.dataset.value===focusKey.value&&control.tagName===focusKey.tag&&!control.disabled);(match || app.querySelector('.al-detail button:not(:disabled)'))?.focus({preventScroll:true});}
+  }
+  function next(view){const task=items(view,'issues')[0]||items(view,'manual')[0];if(task){view.state.lane=laneOf(view,task);view.state.selected=task.id;view.state.summary=false;}else view.state.summary=true;view.state.located=false;}
+  for(const view of views){
+    const app=document.getElementById(view.id);
+    app.addEventListener('click',event=>{
+      const control=event.target.closest('button[data-action]');if(!control||control.disabled)return;
+      const action=control.dataset.action,value=control.dataset.value;view.state.toast='';
+      if(action==='lane'){view.state.lane=value;view.state.summary=false;view.state.located=false;}
+      if(action==='select'||action==='page-select'){view.state.selected=value;view.state.lane=laneOf(view,byId(value));view.state.summary=false;view.state.located=action==='page-select';}
+      if(action==='locate'){view.state.located=true;view.state.toast='Example page context is highlighted for this item.';}
+      if(action==='image'){view.state.image=Math.max(0,Math.min(2,view.state.image+Number(value)));view.state.located=true;}
+      if(action==='verify'){view.state.fixed[value]=true;view.state.lane='reviewed';view.state.toast='Example recheck complete: this issue is fixed. The evidence stays in Reviewed.';}
+      if(action==='run'){view.state.tests[value]=true;view.state.located=true;view.state.toast='Example test completed. Review the evidence, then record your judgment.';}
+      if(action==='decide'){view.state.decisions[view.state.selected]=value;view.state.lane=value==='fail'?'issues':'reviewed';view.state.toast=value==='fail'?'Example review recorded an issue. It is now in Issues.':'Example scoped decision recorded. It is now in Reviewed.';view.state.naFor=null;}
+      if(action==='na'){view.state.naFor=view.state.selected;view.state.reason='';}
+      if(action==='record-na'&&view.state.reason){view.state.decisions[view.state.selected]='na';view.state.reasons[view.state.selected]=view.state.reason;view.state.lane='reviewed';view.state.naFor=null;view.state.toast='Example decision recorded with a reason. It applies to this scope only.';}
+      if(action==='reopen'){delete view.state.decisions[view.state.selected];view.state.ack[view.state.selected]=false;view.state.lane='manual';view.state.toast='The item is back in Manual checks.';}
+      if(action==='summary'){view.state.summary=!view.state.summary;}
+      if(action==='next')next(view);
+      if(action==='scan'){view.design.stale=false;view.state.toast='Example scan refreshed. Manual decisions remain separate from automatic findings.';}
+      render(view);save();
+    });
+    app.addEventListener('change',event=>{
+      const control=event.target;if(control.dataset.action==='ack')view.state.ack[control.dataset.value]=control.checked;
+      else if(control.dataset.action==='reason')view.state.reason=control.value;else return;
+      render(view);save();
+    });
+    render(view);
+    if(globalThis.Tweak){const tweak=new Tweak({container:app,onChange:()=>render(view)});tweak.addSelect(view.design,'density',{label:'Queue density',options:['Comfortable','Compact']});if(view.layout==='workspace')tweak.addToggle(view.design,'context',{label:'Show page context'});tweak.addToggle(view.design,'stale',{label:'Show stale-review state'});}
+  }
+  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);views.forEach(render);}});
+})();
+</script>

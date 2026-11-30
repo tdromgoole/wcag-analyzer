@@ -1,5 +1,26 @@
 // Real keyboard traversal is supplied by a browser driver, never dispatchEvent.
 globalThis.accessLensKeyboard = {
+  visibility(element) {
+    const rect = element.getBoundingClientRect();
+    const result = { method: 'grid-hit-testing', sampledPoints: 0, visiblePoints: 0, coveredPoints: 0, unknownPoints: 0, outsideViewportPoints: 0 };
+    if (!rect.width || !rect.height) return result;
+    for (let row = 0; row < 7; row++) for (let column = 0; column < 7; column++) {
+      result.sampledPoints++;
+      const x = rect.left + rect.width * (column + .5) / 7, y = rect.top + rect.height * (row + .5) / 7;
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) { result.outsideViewportPoints++; continue; }
+      let hit = document.elementFromPoint(x, y);
+      while (hit?.shadowRoot?.elementFromPoint(x, y) && hit.shadowRoot.elementFromPoint(x, y) !== hit) hit = hit.shadowRoot.elementFromPoint(x, y);
+      let inside = hit;
+      while (inside && inside !== element) inside = inside.parentElement || inside.getRootNode().host;
+      if (inside === element) { result.visiblePoints++; continue; }
+      if (!hit) { result.unknownPoints++; continue; }
+      const style = getComputedStyle(hit);
+      let opaque = /^rgb\(/.test(style.backgroundColor) && style.filter === 'none' && style.mixBlendMode === 'normal';
+      for (let owner = hit; owner; owner = owner.parentElement || owner.getRootNode().host) if (Number(getComputedStyle(owner).opacity) !== 1) opaque = false;
+      if (opaque) result.coveredPoints++; else result.unknownPoints++;
+    }
+    return result;
+  },
   target(element) {
     const safe = new Set('html body main header footer nav section article aside div span p a button input select option textarea label img svg ul ol li table thead tbody tr th td h1 h2 h3 h4 h5 h6 form fieldset legend video audio iframe dialog details summary canvas'.split(' '));
     const parts = [];
@@ -34,7 +55,10 @@ globalThis.accessLensKeyboard = {
         if (hit && hit !== element && !element.contains(hit)) flags.push('center-may-be-covered');
       }
     }
-    return { target, boundary, documentFocused: document.hasFocus(), flags,
+    const visibility = !boundary ? this.visibility(element) : null;
+    if (visibility?.coveredPoints) flags.push(visibility.coveredPoints === visibility.sampledPoints ? 'sampled-focus-covered' : 'sampled-focus-partially-covered');
+    if (visibility?.unknownPoints) flags.push('focus-visibility-uncertain');
+    return { target, boundary, documentFocused: document.hasFocus(), flags, visibility,
       rectangle: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
       indicator: style ? { outlineStyle: style.outlineStyle, outlineWidth: Number.parseFloat(style.outlineWidth) || 0, boxShadowPresent: style.boxShadow !== 'none' } : null };
   },

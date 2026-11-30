@@ -19,7 +19,7 @@
   const manual = object('status checkedAt', { attribution, applicabilityDecision: applicability, elementReviews: array(elementReview) });
   const reviewKeys = /^(?:1\.1\.1|1\.2\.1|1\.2\.2|1\.2\.3|1\.2\.4|1\.2\.5|1\.3\.1|1\.3\.2|1\.3\.3|1\.3\.4|1\.3\.5|1\.4\.1|1\.4\.2|1\.4\.3|1\.4\.4|1\.4\.5|1\.4\.10|1\.4\.11|1\.4\.12|1\.4\.13|2\.1\.1|2\.1\.2|2\.1\.4|2\.2\.1|2\.2\.2|2\.3\.1|2\.4\.1|2\.4\.2|2\.4\.3|2\.4\.4|2\.4\.5|2\.4\.6|2\.4\.7|2\.4\.11|2\.5\.1|2\.5\.2|2\.5\.3|2\.5\.4|2\.5\.7|2\.5\.8|3\.1\.1|3\.1\.2|3\.2\.1|3\.2\.2|3\.2\.3|3\.2\.4|3\.2\.6|3\.3\.1|3\.3\.2|3\.3\.3|3\.3\.4|3\.3\.7|3\.3\.8|4\.1\.2|4\.1\.3|keyboard|focus|dialogs|zoom|reader|content|scope-(?:pages|processes|support|interference|set))$/;
   const statusKeys = /^(?:pass|fail|not-tested|not-applicable|needs-review|needs-revalidation|scope-limited)$/;
-  const reasons = /^(?:link-context-unsupported|link-cue-unverified|no-handler|module-unavailable|capture-unavailable|page-unavailable|engine-exception|unsupported-check|text-run-limit|unsupported-element|generated-text|animated-content|input-geometry|unsupported-css|insufficient-sample-area|off-screen|obscured|limit-reached|element-removed|inline-style-changed|computed-style-changed|text-hide-blocked|text-layout-changed|changed-during-scan|mixed-background|shadow-dependent|handler-failed|resolved)$/;
+  const reasons = /^(?:link-context-unsupported|link-cue-unverified|no-handler|module-unavailable|capture-unavailable|capture-color-mismatch|page-unavailable|engine-exception|unsupported-check|text-run-limit|unsupported-element|generated-text|animated-content|input-geometry|unsupported-css|insufficient-sample-area|off-screen|obscured|limit-reached|element-removed|inline-style-changed|computed-style-changed|text-hide-blocked|text-layout-changed|changed-during-scan|mixed-background|shadow-dependent|handler-failed|resolved)$/;
   const numeric = keys => object(keys, Object.fromEntries(keys.split(' ').map(key => [key, number])));
   const debug = object('schemaVersion method foregroundSource samplingBounds textShadowSuppressed fgColor', {
     ...numeric('expectedContrastRatio minimumContrastRatio maximumContrastRatio sampledPixels belowThresholdPixels edgeBandBelowThresholdPixels interiorBelowThresholdPixels minimumInteriorRatio edgeBandCssPixels screenshotScaleX screenshotScaleY'),
@@ -28,8 +28,13 @@
     worstSamples: array(object('color nearRegionEdge', numeric('region x y ratio')))
   });
   const check = object('id impact reviewReason engineReviewCode', {
+    targetSize:object('neighborsTruncated',{
+      source:value=>value==='axe-core',kind:value=>['size','spacing'].includes(value),reason:value=>['measured','unavailable','large','obscured','contentOverflow','partiallyObscured','partiallyObscuredNonTabbable','tooManyRects','nonTabbableNeighbor'].includes(value),
+      ...numeric('width height minSize closestOffset minOffset unlocatedNeighbors'),nearbyTargets:array(array(value=>typeof value==='string'&&value.length<=4000&&/^(?:[a-z*]+:nth-child\(\d+\))(?: > [a-z*]+:nth-child\(\d+\))*$/.test(value)))
+    }),
     measurements: object('fgColor bgColor', numeric('contrastRatio fontSize fontWeight expectedContrastRatio')),
     contrastDebug: debug,
+    supplementaryIcons: object('reason assessment', { kinds: strings }),
     linkDistinction: object('method contextType limited hoverFocusVerified', numeric('staticTextStyles minimumLinkToTextRatio requiredLinkToTextRatio')),
     occlusion: object('relation blockerTag', numeric('region')),
     textRunSummary: object('limited', { ...numeric('total passed failed unresolved'), unresolvedReasons: map(reasons, number) }),
@@ -44,12 +49,15 @@
   });
   const rule = object('id impact help description', { tags: strings, guidance: object('fix example verify'), nodes: array(node) });
   const buckets = object('', Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key,array(rule)])));
-  const observationMeasurements = object('rendered nativeControls muted autoplay audioElement videoElement captionsTrackPresent descriptionsTrackPresent paused loop nativeTable declaredTableRole declaredGridRole descendantHeaderCells descendantCaption descendantHeaderReferences rowCountAttributePresent columnCountAttributePresent nativeField editableRegion required disabled readOnly invalidIndicated nativeConstraintInvalid errorReferencePresent descriptionReferencePresent autocompleteAttributePresent imageElement graphicElement imageRole backgroundPresent alternativeAttributePresent emptyAlternative ariaHiddenAttribute presentationalRole nativeInteractive declaredInteractiveRole explicitTabStop editable pointerHandler pointerCursor inert horizontal vertical emailField telephoneField infinite clickListener pointerListener touchListener keyboardListener sameDocumentFragment fragmentTargetPresent fragmentDecodingFailed tooltipRole tooltipTriggerReference singleTooltipReference popupVisible triggerFocused triggerConnected actionAttempted phase', numeric('durationSeconds left right viewportWidth excessX excessY tabIndex durationMs iterations beforeExcessX beforeExcessY afterExcessX afterExcessY'));
+  const observationMeasurements = object('rendered nativeControls muted autoplay audioElement videoElement captionsTrackPresent descriptionsTrackPresent paused loop nativeTable declaredTableRole declaredGridRole descendantHeaderCells descendantCaption descendantHeaderReferences rowCountAttributePresent columnCountAttributePresent nativeField editableRegion required disabled readOnly invalidIndicated nativeConstraintInvalid errorReferencePresent descriptionReferencePresent autocompleteAttributePresent imageElement graphicElement imageRole backgroundPresent alternativeAttributePresent emptyAlternative ariaHiddenAttribute presentationalRole nativeInteractive declaredInteractiveRole explicitTabStop editable pointerHandler pointerCursor inert horizontal vertical emailField telephoneField infinite clickListener pointerListener touchListener keyboardListener sameDocumentFragment fragmentTargetPresent fragmentDecodingFailed tooltipRole tooltipTriggerReference singleTooltipReference popupVisible triggerFocused triggerConnected actionAttempted phase twoDimensionalCandidate', numeric('durationSeconds left right viewportWidth excessX excessY tabIndex durationMs iterations beforeExcessX beforeExcessY afterExcessX afterExcessY'));
   const observation = object('locatorAvailable', { target, measurements: observationMeasurements });
-  const supplementalCheck = object('id name reviewRequired truncated status runId scanId recordedAt finishedAt reason inspectedElements delegatedListeners framesPresent completeEnumeration windowMs initialPopupVisible selectionSource', { criteria: strings, target, popupTarget:target, observations: array(observation), attribution });
+  Object.assign(observationMeasurements,object('stateActivated textStatus indicatorStatus fgColor bgColor method indicatorForeground indicatorBackground indicatorMethod',numeric('contrastRatio expectedContrastRatio indicatorRatio indicatorExpectedRatio')));
+  Object.assign(observationMeasurements,object('dialogVisible nativeModal declaredModal focusInside documentFocused browserBoundary frameBoundary triggerConnected triggerReturned',numeric('step')));
+  const supplementalCheck = object('id name reviewRequired truncated status runId scanId recordedAt finishedAt reason inspectedElements delegatedListeners framesPresent completeEnumeration windowMs initialPopupVisible selectionSource', { criteria: strings, target, popupTarget:target, triggerTarget:target, observations: array(observation), stateMeasurements:array(observation), dialogMeasurements:array(observation), attribution });
   const keyboard = object('id status startedAt finishedAt scannedAt freshTraversalAfter pageStateKey mode stepsPerDirection reason reviewRequired', {
     limitations: strings, repeatedFocus: array(number), assessment,
     entries: array(object('step elapsedMs key direction boundary documentFocused', { target, flags: strings,
+      visibility: object('method', numeric('sampledPoints visiblePoints coveredPoints unknownPoints outsideViewportPoints')),
       rectangle: numeric('x y width height'), indicator: object('outlineStyle boxShadowPresent', numeric('outlineWidth')) }))
   });
   const ruleIDs = object('', Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key,strings])));
@@ -215,7 +223,15 @@
     },
     validateEvidenceFields(report) {
       if (!report || typeof report !== 'object' || Array.isArray(report) || !supportedFields(report, schema)) throw this.failure('UNSAFE_EVIDENCE');
+      for(const rules of Object.values(report.results || {}))for(const rule of rules || [])for(const node of rule?.nodes || [])for(const check of [...(node?.any || []),...(node?.all || []),...(node?.none || [])])if(check?.targetSize){
+        const value=check.targetSize;
+        if(!['target-size','target-offset'].includes(check.id)||value.kind!==(check.id==='target-size'?'size':'spacing')||value.source!=='axe-core'||!value.reason||typeof value.neighborsTruncated!=='boolean'||
+            !Number.isInteger(value.unlocatedNeighbors)||value.unlocatedNeighbors<0||value.unlocatedNeighbors>10||!Array.isArray(value.nearbyTargets)||value.nearbyTargets.length>10||value.nearbyTargets.some(target=>!Array.isArray(target)||!target.length||target.length>30||target.some(part=>typeof part!=='string'||part.length>4000||!/^(?:[a-z*]+:nth-child\(\d+\))(?: > [a-z*]+:nth-child\(\d+\))*$/.test(part)))||
+            ['width','height','minSize','closestOffset','minOffset'].some(key=>value[key]!==undefined&&(typeof value[key]!=='number'||!Number.isFinite(value[key])||value[key]<0||key.startsWith('min')&&value[key]===0)))throw this.failure('UNSAFE_EVIDENCE');
+      }
       if((report.supplementalChecks?.checks || []).some(check=>!check || Object.hasOwn(check,'selectionSource') && (check.id!=='tooltip-interaction' || !['declared-association','auditor-selected-pair'].includes(check.selectionSource))))throw this.failure('UNSAFE_EVIDENCE');
+      if((report.supplementalChecks?.checks || []).some(check=>Object.hasOwn(check,'stateMeasurements')&&check.id!=='state-contrast'))throw this.failure('UNSAFE_EVIDENCE');
+      if((report.supplementalChecks?.checks || []).some(check=>(Object.hasOwn(check,'dialogMeasurements')||Object.hasOwn(check,'triggerTarget'))&&check.id!=='dialog-behavior'))throw this.failure('UNSAFE_EVIDENCE');
       return report;
     },
     // Preserve distinct submissions independently of the mutable current queue.
@@ -238,6 +254,12 @@
         }
       }
       const tooltipChecks = (copy.supplementalChecks?.checks || []).filter(check => check?.id === 'tooltip-interaction');
+      const stateChecks=(copy.supplementalChecks?.checks || []).filter(check=>check?.id==='state-contrast');
+      const dialogChecks=(copy.supplementalChecks?.checks || []).filter(check=>check?.id==='dialog-behavior');
+      if(dialogChecks.length>100||new Set(dialogChecks.map(check=>JSON.stringify(check.target))).size!==dialogChecks.length)throw this.failure('UNSAFE_EVIDENCE');
+      for(const check of dialogChecks){try{accessLensDialogCheck(check);if(check.scanId!==copy.scanId)throw new Error();}catch{throw this.failure('UNSAFE_EVIDENCE');}}
+      if(stateChecks.length>100||new Set(stateChecks.map(check=>JSON.stringify(check.target))).size!==stateChecks.length)throw this.failure('UNSAFE_EVIDENCE');
+      for(const check of stateChecks){try{accessLensStateContrastCheck(check);if(check.scanId!==copy.scanId)throw new Error();}catch{throw this.failure('UNSAFE_EVIDENCE');}}
       if (tooltipChecks.length > 100 || new Set(tooltipChecks.map(check=>JSON.stringify([check.scanId,check.target]))).size !== tooltipChecks.length || new Set(tooltipChecks.map(check=>check.runId)).size !== tooltipChecks.length) throw this.failure('UNSAFE_EVIDENCE');
       for (const check of tooltipChecks) {
         try { Object.assign(check, accessLensTooltipInteraction(check)); if (check.scanId !== copy.scanId) throw new Error(); }

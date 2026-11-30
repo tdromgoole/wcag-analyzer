@@ -1,5 +1,20 @@
 // Automatic background measurements plus an optional manual color sampler.
 globalThis.accessLensContrast = {
+  redundantMetadataIcon(element, pseudo) {
+    // A bounded semantic exemption, not a blanket exemption for generated text
+    // or emoji: the visible text must independently convey the date or time.
+    if (element.children.length) return null;
+    const style = getComputedStyle(element, pseudo);
+    if (style.position !== 'static' || style.transform !== 'none' || style.backgroundImage !== 'none' ||
+        !['rgba(0, 0, 0, 0)','transparent'].includes(style.backgroundColor) || style.boxShadow !== 'none') return null;
+    const content = style.content.slice(1, -1).replace(/\uFE0F/g, '').trim();
+    const text = element.textContent.trim();
+    const date = /^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}[/.]\d{1,2}[/.]\d{4})$/i;
+    const time = /^(?:\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?(?:\s+[A-Z]{2,5})?|Duration:\s*\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?))$/i;
+    if (/^[\u{1F4C5}\u{1F4C6}\u{1F5D3}]$/u.test(content) && date.test(text)) return 'calendar';
+    if (/^[\u{1F550}-\u{1F567}\u{23F0}\u{23F1}\u{23F2}]$/u.test(content) && time.test(text)) return 'clock';
+    return null;
+  },
   textRange(range, node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const value = node.textContent, start = value.length - value.trimStart().length, end = value.trimEnd().length;
@@ -15,6 +30,29 @@ globalThis.accessLensContrast = {
     const x = Math.ceil(rect.x * scaleX - epsilon), y = Math.ceil(rect.y * scaleY - epsilon);
     const right = Math.floor((rect.x + rect.width) * scaleX + epsilon), bottom = Math.floor((rect.y + rect.height) * scaleY + epsilon);
     return right > x && bottom > y ? { x, y, width: right - x, height: bottom - y } : null;
+  },
+  solidBackground(element, rects) {
+    const style = getComputedStyle(element);
+    const rgb = /^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/.exec(style.backgroundColor);
+    if (!rgb || style.backgroundImage !== 'none' || style.boxShadow !== 'none' ||
+        !['border-box','padding-box'].includes(style.backgroundClip) ||
+        !['block','inline-block','flex','inline-flex','grid','inline-grid'].includes(style.display)) return null;
+    // Pseudo-elements can paint above an otherwise solid CSS background,
+    // including overlays that do not participate in pointer hit testing.
+    for (let owner = element; owner; owner = owner.parentElement || owner.getRootNode().host) {
+      for (const pseudo of ['::before','::after']) {
+        const generated = getComputedStyle(owner, pseudo);
+        if (!['none','normal'].includes(generated.content) && generated.display !== 'none' && generated.visibility !== 'hidden' && Number(generated.opacity) !== 0 &&
+            (generated.content.slice(1, -1).trim() || generated.backgroundImage !== 'none' || !['rgba(0, 0, 0, 0)','transparent'].includes(generated.backgroundColor) || generated.boxShadow !== 'none' ||
+             ['Top','Right','Bottom','Left'].some(side => parseFloat(generated['border'+side+'Width']) > 0))) return null;
+      }
+    }
+    const radii = ['TopLeft','TopRight','BottomLeft','BottomRight'].map(corner => style['border'+corner+'Radius']);
+    if (radii.some(radius => !/^\d+(?:\.\d+)?px$/.test(radius))) return null;
+    const inset = Math.max(...radii.map(parseFloat), ...['Top','Right','Bottom','Left'].map(side => parseFloat(style['border'+side+'Width'])));
+    const box = element.getBoundingClientRect();
+    if (rects.some(rect => rect.x < box.left + inset || rect.y < box.top + inset || rect.x + rect.width > box.right - inset || rect.y + rect.height > box.bottom - inset)) return null;
+    return '#' + rgb.slice(1).map(channel => Number(channel).toString(16).padStart(2, '0')).join('');
   },
   async automatic(results, options = {}) {
     options.signal?.throwIfAborted();
@@ -124,7 +162,7 @@ globalThis.accessLensContrast = {
     if (!globalThis.chrome?.runtime?.id || document.visibilityState !== 'visible' || globalThis.visualViewport?.scale !== 1) rule.nodes.forEach(node => review(node, 'page-unavailable')); 
     const analysis = results.accessLensContrastAnalysis = { status: 'unavailable', candidates: 0, resolved: 0 };
     if (!globalThis.chrome?.runtime?.id || document.visibilityState !== 'visible' || globalThis.visualViewport?.scale !== 1) return;
-    const signature = el => { const values = []; for (let current = el; current; current = current.parentElement || current.getRootNode().host) { const style = getComputedStyle(current); for (const pseudo of ['::before','::after']) { const generated = getComputedStyle(current, pseudo); if (current === el && !['none','normal'].includes(generated.content) && generated.content.slice(1, -1).trim()) throw Object.assign(new Error('Generated text needs separate review'), { code: 'generated-text' }); values.push(['content','backgroundImage','backgroundColor','opacity','filter','transform','mixBlendMode'].map(key => generated[key]).join('|')); } values.push(['color','font','backgroundImage','backgroundColor','backgroundPosition','backgroundSize','opacity','filter','mixBlendMode','transform','scale','rotate'].map(key => style[key]).join('|')); if (current.getAnimations().some(animation => animation.playState === 'running')) throw Object.assign(new Error('Animated styles need review'), { code: 'animated-content' }); } return values.join(';'); };
+    const signature = el => { const values = []; for (let current = el; current; current = current.parentElement || current.getRootNode().host) { const style = getComputedStyle(current); for (const pseudo of ['::before','::after']) { const generated = getComputedStyle(current, pseudo); if (current === el && !['none','normal'].includes(generated.content) && generated.content.slice(1, -1).trim() && !this.redundantMetadataIcon(current, pseudo)) throw Object.assign(new Error('Generated text needs separate review'), { code: 'generated-text' }); values.push(['content','backgroundImage','backgroundColor','opacity','filter','transform','mixBlendMode','position','font','color'].map(key => generated[key]).join('|')); } values.push(['color','font','backgroundImage','backgroundColor','backgroundPosition','backgroundSize','opacity','filter','mixBlendMode','transform','scale','rotate'].map(key => style[key]).join('|')); if (current.getAnimations().some(animation => animation.playState === 'running')) throw Object.assign(new Error('Animated styles need review'), { code: 'animated-content' }); } return values.join(';'); };
     const candidates = [], address = location.href, viewport = { width: innerWidth, height: innerHeight };
     for (const node of rule.nodes) {
       if (candidates.length >= 30) { review(node, 'limit-reached'); continue; }
@@ -167,7 +205,10 @@ globalThis.accessLensContrast = {
         if (blocked) { check.data = { ...check.data, occlusion: blocked }; review(node, 'obscured'); continue; }
         const geometryBox = el.localName === 'input' ? el.getBoundingClientRect() : (() => { const range = document.createRange(); this.textRange(range,node.accessLensTextNode || el); return range.getBoundingClientRect(); })();
         const geometry = { x: geometryBox.x, y: geometryBox.y, width: geometryBox.width, height: geometryBox.height };
-        candidates.push({ el, node, check, foreground, rects, geometry, signature: signature(el), original: el.getAttribute('style') });
+        const stableSignature = signature(el);
+        const supplementaryIcons = ['::before','::after'].map(pseudo => this.redundantMetadataIcon(el, pseudo)).filter(Boolean);
+        if (supplementaryIcons.length) check.data = { ...check.data, supplementaryIcons: [...new Set(supplementaryIcons)] };
+        candidates.push({ el, node, check, foreground, rects, geometry, signature: stableSignature, original: el.getAttribute('style') });
       } catch (error) { review(node, ['generated-text','animated-content'].includes(error.code) ? error.code : 'unsupported-css'); }
     }
     analysis.candidates = candidates.length;
@@ -198,7 +239,7 @@ globalThis.accessLensContrast = {
       try {
         signal?.throwIfAborted();
         const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.drawImage(bitmap, 0, 0);
+        const ctx = canvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }); ctx.drawImage(bitmap, 0, 0);
         const sx = bitmap.width / viewport.width, sy = bitmap.height / viewport.height;
         for (const candidate of candidates) {
           const { el, rects, foreground, check, node } = candidate;
@@ -222,7 +263,7 @@ globalThis.accessLensContrast = {
             const bounds = sampleRegions[regionIndex];
             const pixelWidth = bounds.width, pixelHeight = bounds.height;
             regions.push({ index: regionIndex, width: rect.width, height: rect.height, pixelWidth, pixelHeight, leftInsetCss: bounds.x / sx - rect.x, topInsetCss: bounds.y / sy - rect.y, rightInsetCss: rect.x + rect.width - (bounds.x + bounds.width) / sx, bottomInsetCss: rect.y + rect.height - (bounds.y + bounds.height) / sy });
-            const pixels = ctx.getImageData(bounds.x, bounds.y, bounds.width, bounds.height).data;
+            const pixels = ctx.getImageData(bounds.x, bounds.y, bounds.width, bounds.height, { colorSpace: 'srgb' }).data;
             sampledPixels += pixels.length / 4;
             for (let i = 0; i < pixels.length; i += 4) {
               // Keep every pixel, but allocate a hex string only for a new RGB color.
@@ -260,12 +301,35 @@ globalThis.accessLensContrast = {
             for (const point of worstSamples.filter(point => point.region === previewRegion)) painter.strokeRect(point.x * factor - 3, point.y * factor - 3, 6,6);
             check.accessLensDebugPreview = preview.toDataURL('image/png');
           }
+          let measurementMethod = 'rendered-background-with-text-temporarily-hidden';
+          const cssBackground = this.solidBackground(el, rects);
+          // Preserve the raw screenshot diagnostics, but calculate from the CSS
+          // pair for a verified solid fill. Never adjust the WCAG threshold.
+          if (cssBackground && cache.size === 1 && this.rgb(worstColor).every((channel, index) => Math.abs(channel - this.rgb(cssBackground)[index]) <= 2)) {
+            minimum = maximum = this.ratio(foreground.fgColor, cssBackground);
+            worstColor = cssBackground;
+            measurementMethod = 'computed-css-solid-background';
+          }
+          // Screenshot color conversion can move a solid CSS color across the
+          // threshold (for example #0d6efd -> #0f6efd). A small disagreement is
+          // measurement uncertainty, never permission to round the WCAG ratio.
+          const backgroundStyle = getComputedStyle(el);
+          const solid = /^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/.exec(backgroundStyle.backgroundColor);
+          if (solid && backgroundStyle.backgroundImage === 'none' && cache.size === 1) {
+            const cssColor = '#' + solid.slice(1).map(channel => Number(channel).toString(16).padStart(2, '0')).join('');
+            const cssRatio = this.ratio(foreground.fgColor, cssColor);
+            const sampled = this.rgb(worstColor), authored = this.rgb(cssColor);
+            if (cssColor !== worstColor && sampled.every((channel, index) => Math.abs(channel - authored[index]) <= 2) &&
+                (cssRatio >= foreground.expectedContrastRatio) !== (minimum >= foreground.expectedContrastRatio)) {
+              review(node, 'capture-color-mismatch', true); continue;
+            }
+          }
           const failureSupported = ['bgImage','bgGradient','pseudoContent','bgOverlap','elmPartiallyObscuring','outsideViewport'].includes(check.data?.messageKey);
           const bucket = minimum >= foreground.expectedContrastRatio ? 'passes' : maximum < foreground.expectedContrastRatio && !foreground.hasTextShadow && failureSupported ? 'violations' : null;
           if (!bucket) { review(node, !failureSupported && maximum < foreground.expectedContrastRatio ? 'engine-exception' : foreground.hasTextShadow ? 'shadow-dependent' : 'mixed-background', true); continue; }
           check.data = { ...check.data, fgColor: foreground.fgColor, bgColor: worstColor, contrastRatio: minimum, expectedContrastRatio: foreground.expectedContrastRatio,
-            messageKey: null, automaticBackground: { method: 'rendered-background-with-text-temporarily-hidden', minimumContrastRatio: minimum, maximumContrastRatio: maximum, sampledPixels, textRegions: rects.length } };
-          check.message = 'Automatic rendered-background measurement: minimum ' + minimum.toFixed(3) + ':1; required ' + foreground.expectedContrastRatio + ':1.';
+            messageKey: null, automaticBackground: { method: measurementMethod, minimumContrastRatio: minimum, maximumContrastRatio: maximum, sampledPixels, textRegions: rects.length } };
+          check.message = (measurementMethod === 'computed-css-solid-background' ? 'Computed CSS foreground/background measurement: ' : 'Automatic rendered-background measurement: minimum ') + minimum.toFixed(3) + ':1; required ' + foreground.expectedContrastRatio + ':1.';
           node.failureSummary = bucket === 'violations' ? check.message : undefined;
           let destination = results[bucket].find(result => result.id === rule.id);
           if (!destination) { destination = { ...rule, nodes: [] }; results[bucket].push(destination); }
@@ -355,7 +419,7 @@ globalThis.accessLensContrast = {
       const canvas = document.createElement('canvas'); canvas.className = 'contrast-sample-image'; canvas.width = image.width; canvas.height = image.height;
       canvas.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;display:block'; canvas.setAttribute('aria-label', 'Captured element. Select a background pixel, or enter its color below.');
       const bitmap = await createImageBitmap(await (await fetch(image.dataUrl)).blob());
-      const context = canvas.getContext('2d', { willReadFrequently: true }); context.drawImage(bitmap, 0, 0); bitmap.close();
+      const context = canvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }); context.drawImage(bitmap, 0, 0); bitmap.close();
       const label = document.createElement('label'); label.textContent = 'Background color (hex): ';
       const input = document.createElement('input'); input.type = 'text'; input.placeholder = '#ffffff'; input.maxLength = 7; input.setAttribute('aria-label', 'Sampled background color'); label.append(input);
       const measure = document.createElement('button'); measure.type = 'button'; measure.textContent = 'Measure color pair';
@@ -371,7 +435,7 @@ globalThis.accessLensContrast = {
         const box = canvas.getBoundingClientRect();
         const x = Math.min(canvas.width - 1, Math.max(0, Math.floor((event.clientX - box.left) * canvas.width / box.width)));
         const y = Math.min(canvas.height - 1, Math.max(0, Math.floor((event.clientY - box.top) * canvas.height / box.height)));
-        const pixel = context.getImageData(x, y, 1, 1).data;
+        const pixel = context.getImageData(x, y, 1, 1, { colorSpace: 'srgb' }).data;
         input.value = '#' + [...pixel.slice(0, 3)].map(value => value.toString(16).padStart(2, '0')).join(''); calculate();
       };
       measure.onclick = calculate;

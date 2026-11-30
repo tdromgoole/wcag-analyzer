@@ -1,7 +1,7 @@
 {
   "name": "wcag-analyzer",
-  "version": "1.12.0",
-  "description": "Local browser accessibility inspector with JSON export",
+  "version": "1.13.0",
+  "description": "Local accessibility reviews with visual element highlighting, guided manual checks, and saved reports",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
@@ -17,7 +17,17 @@
     "package": "node scripts/package-extension.js",
     "validate:manual": "node scripts/validate-manual-review.js"
   },
-  "keywords": [],
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "wcag-2.2",
+    "accessibility-testing",
+    "browser-extension",
+    "chrome-extension",
+    "edge-extension",
+    "axe-core"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",

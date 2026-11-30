@@ -177,6 +177,50 @@ globalThis.accessLensChecks = {
     return { recordedAt: new Date().toISOString(), status: sampled.truncated ? 'limited' : 'completed-for-scope', sampledElements: sampled.elements.length, truncated: sampled.truncated, viewport, checks, applicabilitySuggestions,
       limitations: ['Evidence only, not a criterion pass/fail. Exceptions and equivalent controls require human review.', 'Current viewport and rendered state only; overflow is not a 320 CSS pixel reflow test.', 'Captions may be external or unnecessary; autoplay may be blocked, muted, short, or have custom controls.', 'Email/telephone fields may collect someone else\'s information; animation duration alone does not establish moving content.', 'Keyboard candidates identify rendered native controls, declared interactive roles, explicit tab stops, editable regions, detectable click handlers and pointer cursor cues; keyboard operation, focus and traps require human testing. Listener-only interactions without these cues and inherited inert states across shadow boundaries may be missed.', 'Native media candidates include hidden or non-rendered audio/video; track presence does not establish loaded, accurate or sufficient alternatives. Live/prerecorded status, audio tracks, transcripts, descriptions, exceptions and embedded/scripted media require human evaluation.', 'Visual candidates include rendered image/graphic elements, image roles and CSS backgrounds; decorative status, alternative quality, images of text and meaningful non-text contrast require human judgment. Background URLs and alternative strings are not recorded; pseudo-element graphics and other drawing techniques may be missed.', 'Form candidates record the current field state only; purpose, instructions, error quality, suggestions, context changes, authentication and complete-process exceptions require human review. No values are read for export and no fields are filled, validated or submitted by this discovery check. Custom widgets and hidden states may be missed.', 'Table/grid candidates record structural presence only. Layout versus data purpose, correct header associations, meaningful reading order and interactive grid behavior require human review; descendant markers may belong to nested tables and do not establish correct relationships.', 'Fragment-link candidates indicate a missing current-document destination only; they may be script-driven or unrelated to bypass. Other bypass mechanisms, dynamic targets, hidden states and actual focus movement require human review. Existing targets do not prove a working skip link. Hash routes, other-document links and text-fragment-only navigation are excluded.', 'Declared tooltip candidates include hidden tooltip roles and associated description triggers. They do not establish that hover/focus causes visibility, that the content is dismissible/hoverable/persistent, or that every custom popup was found. Native title tooltips are outside this check.', 'Embedded frames and closed shadow roots are excluded. Up to 5000 elements and 100 observations per check.'] };
   },
+  async reflow({ resize, restore, settle = () => new Promise(resolve => setTimeout(resolve, 300)), signal } = {}) {
+    const recordedAt = new Date().toISOString(), observations = [];
+    let status = 'completed-for-scope', reason = 'measured-at-320-css-pixels', sampledElements = 0, truncated = false;
+    const savedScroll = { x: scrollX, y: scrollY };
+    const address = location.href;
+    try {
+      signal?.throwIfAborted();
+      await resize(); await settle(); signal?.throwIfAborted();
+      if (Math.abs(innerWidth - 320) > 1) throw new Error('viewport-unavailable');
+      const sampled = this.elements(); sampledElements = sampled.elements.length; truncated = sampled.truncated;
+      for (const element of sampled.elements) {
+        const box = element.getBoundingClientRect(), style = getComputedStyle(element);
+        if (!box.width || !box.height || style.visibility !== 'visible' || ['html','body'].includes(element.localName)) continue;
+        const clipped = this.clipping(element);
+        const textOutside = [...element.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE && node.textContent.trim()).some(node=>{
+          const range=document.createRange();range.selectNodeContents(node);
+          return [...range.getClientRects()].some(rect=>rect.left < -1 || rect.right > innerWidth + 1);
+        });
+        const outside = box.left < -1 || box.right > innerWidth + 1 || textOutside;
+        if (!outside && !clipped.horizontal && !clipped.vertical) continue;
+        // A table/map may need two-dimensional layout, but that exception does
+        // not automatically extend to its surrounding page content.
+        let container = element.parentElement, containedScroll = false;
+        while (container && !['html','body'].includes(container.localName)) {
+          const current = getComputedStyle(container), bounds = container.getBoundingClientRect();
+          if (['auto','scroll'].includes(current.overflowX) && bounds.left >= -1 && bounds.right <= innerWidth + 1) { containedScroll = true; break; }
+          container = container.parentElement;
+        }
+        const twoDimensionalCandidate = Boolean(element.closest('table,[role="table"],[role="grid"],canvas,svg,video,[role="img"]'));
+        if (outside && containedScroll && twoDimensionalCandidate && !clipped.horizontal && !clipped.vertical) continue;
+        if (observations.length >= 100) { truncated = true; break; }
+        observations.push({ target: this.target(element), measurements: { left: box.left, right: box.right, viewportWidth: innerWidth,
+          excessX: clipped.excessX, excessY: clipped.excessY, horizontal: outside || clipped.horizontal, vertical: clipped.vertical,
+          twoDimensionalCandidate } });
+      }
+    } catch { status = signal?.aborted ? 'interrupted' : 'limited'; reason = signal?.aborted ? 'stopped-by-user' : 'viewport-unavailable'; }
+    finally {
+      try { await restore(); } catch { status = 'interrupted'; reason = 'restoration-failed'; }
+      if (location.href === address) scrollTo(savedScroll.x, savedScroll.y);
+    }
+    return { id:'reflow', name:'Reflow at 320 CSS pixels', criteria:['1.4.10'], recordedAt, finishedAt:new Date().toISOString(),
+      status:truncated && status === 'completed-for-scope' ? 'limited' : status, reason, reviewRequired:true, truncated,
+      inspectedElements:sampledElements, observations, completeEnumeration:false };
+  },
   async textSpacing({ settle = () => new Promise(resolve => setTimeout(resolve, 100)), signal } = {}) {
     const sampled = this.elements(), originals = [], findings = [], overrides = [];
     const startedAt = new Date().toISOString();

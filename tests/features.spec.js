@@ -130,6 +130,7 @@ test('settings save pause, route identity, exclusions, and staleness controls', 
     window.accessLensSettings = { read: async () => preferences, write: async value => { preferences = value; } };
   });
   await scripts(page, ['options.js']);
+  await page.getByRole('tab', { name: 'Scanning', exact: true }).click();
   await page.locator('#paused').check(); await page.locator('#queryKeys').fill('view, tab');
   await page.locator('#hashRoutes').check(); await page.locator('#exclusions').fill('/private/*\n/logout'); await page.locator('#staleDays').fill('3');
   await page.locator('#savePolicy').click();

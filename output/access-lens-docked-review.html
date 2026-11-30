@@ -1,0 +1,202 @@
+<style>
+  #al-docked-concept{--ar-bg:light-dark(#f5f7fb,#111a27);--ar-paper:light-dark(#fff,#1b2737);--ar-text:light-dark(#18263a,#edf3ff);--ar-muted:light-dark(#52647d,#b4c2d6);--ar-border:light-dark(#dce3ed,#394b63);--ar-blue:light-dark(#255bc2,#a4c3ff);--ar-blue-text:light-dark(#fff,#122447);--ar-blue-soft:light-dark(#edf3ff,#263c5e);--ar-danger:light-dark(#a3293d,#ffb2c0);--ar-danger-bg:light-dark(#fff0f3,#422735);--ar-amber:light-dark(#7b5100,#f3d097);--ar-amber-bg:light-dark(#fff5df,#423624);--ar-green:light-dark(#21674c,#a1dfc1);--ar-green-bg:light-dark(#eaf6ef,#243e34);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ar-text)}
+  #al-docked-concept *{box-sizing:border-box}
+  #al-docked-concept h1,#al-docked-concept h2,#al-docked-concept h3,#al-docked-concept p{margin:0}
+  #al-docked-concept button,#al-docked-concept select{font:inherit}
+  #al-docked-concept button{cursor:var(--cursor-interaction,pointer)}
+  #al-docked-concept button:disabled{opacity:.45;cursor:not-allowed}
+  #al-docked-concept button:focus-visible,#al-docked-concept select:focus-visible,#al-docked-concept summary:focus-visible{outline:3px solid var(--ar-blue);outline-offset:3px}
+  #al-docked-concept .ar-stage{min-height:970px}
+  #al-docked-concept .ar-browser{--ar-panel:300px;--ar-row:12px;background:var(--ar-paper);border:1px solid var(--ar-border);border-radius:12px;min-height:910px;display:flex;flex-direction:column;overflow:clip}
+  #al-docked-concept .ar-browser-bar{padding:11px 16px;background:var(--ar-bg);border-bottom:1px solid var(--ar-border);display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--ar-muted)}
+  #al-docked-concept .ar-address{display:flex;align-items:center;gap:7px;overflow-wrap:anywhere;min-width:0}
+  #al-docked-concept .ar-body{display:grid;grid-template-columns:var(--ar-panel) minmax(0,1fr);flex:1;position:relative;min-width:0}
+  #al-docked-concept .ar-panel{background:var(--ar-paper);border-right:1px solid var(--ar-border);display:flex;flex-direction:column;min-width:0}
+  #al-docked-concept .ar-panel-head{padding:15px;border-bottom:1px solid var(--ar-border)}
+  #al-docked-concept .ar-brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #al-docked-concept .ar-brand{display:flex;align-items:center;gap:8px;font-weight:650;letter-spacing:-.2px}
+  #al-docked-concept .ar-brand-mark{display:grid;place-items:center;width:27px;height:27px;border-radius:7px;background:var(--ar-blue);color:var(--ar-blue-text)}
+  #al-docked-concept .ar-icon-button{display:inline-flex;justify-content:center;align-items:center;padding:7px;min-width:32px;min-height:32px;border:1px solid var(--ar-border);border-radius:6px;background:var(--ar-paper);color:var(--ar-text)}
+  #al-docked-concept .ar-tabs{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}
+  #al-docked-concept .ar-tab{padding:7px 8px;border:0;border-radius:6px;color:var(--ar-muted);background:transparent;font-size:12px;display:flex;gap:5px;align-items:center}
+  #al-docked-concept .ar-tab[aria-pressed=true]{background:var(--ar-blue-soft);color:var(--ar-blue);font-weight:600}
+  #al-docked-concept .ar-queue{border-bottom:1px solid var(--ar-border)}
+  #al-docked-concept .ar-task{display:flex;align-items:flex-start;gap:9px;padding:var(--ar-row) 14px;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:transparent;color:var(--ar-text)}
+  #al-docked-concept .ar-task[aria-pressed=true]{background:var(--ar-blue-soft);border-left-color:var(--ar-blue)}
+  #al-docked-concept .ar-task:hover{background:var(--ar-bg)}
+  #al-docked-concept .ar-task span{min-width:0}
+  #al-docked-concept .ar-task strong{display:block;font-size:13px;font-weight:600}
+  #al-docked-concept .ar-muted{font-size:12px;color:var(--ar-muted)}
+  #al-docked-concept .ar-detail{padding:17px;display:flex;flex-direction:column;gap:15px;min-width:0}
+  #al-docked-concept .ar-detail h2{font-size:17px;font-weight:650;line-height:1.35;letter-spacing:-.25px}
+  #al-docked-concept .ar-detail h3{font-size:13px;font-weight:650}
+  #al-docked-concept .ar-copy{font-size:13px;color:var(--ar-muted)}
+  #al-docked-concept .ar-status{display:inline-flex;align-self:flex-start;gap:5px;align-items:center;font-size:11px;font-weight:600;padding:3px 7px;border-radius:5px;background:var(--ar-danger-bg);color:var(--ar-danger)}
+  #al-docked-concept .ar-status.manual{background:var(--ar-amber-bg);color:var(--ar-amber)}
+  #al-docked-concept .ar-status.reviewed{background:var(--ar-green-bg);color:var(--ar-green)}
+  #al-docked-concept .ar-selected{display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid var(--ar-border);border-radius:7px;background:var(--ar-bg)}
+  #al-docked-concept .ar-selected-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+  #al-docked-concept .ar-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  #al-docked-concept .ar-button{padding:8px 10px;border:1px solid var(--ar-border);border-radius:6px;background:var(--ar-paper);color:var(--ar-text);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:550;min-height:35px}
+  #al-docked-concept .ar-button:hover:not(:disabled),#al-docked-concept .ar-icon-button:hover{background:var(--ar-bg)}
+  #al-docked-concept .ar-button.primary{background:var(--ar-blue);border-color:var(--ar-blue);color:var(--ar-blue-text)}
+  #al-docked-concept .ar-wide-button{width:100%}
+  #al-docked-concept .ar-decision{padding-top:14px;border-top:1px solid var(--ar-border);display:flex;flex-direction:column;gap:10px}
+  #al-docked-concept .ar-technical{padding-top:12px;border-top:1px solid var(--ar-border);font-size:12px;color:var(--ar-muted)}
+  #al-docked-concept .ar-technical summary{cursor:var(--cursor-interaction,pointer)}
+  #al-docked-concept .ar-technical code{display:block;margin-top:9px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ar-bg);color:var(--ar-text);border-radius:6px;font-size:11px}
+  #al-docked-concept .ar-panel-foot{margin-top:auto;padding:13px 17px;border-top:1px solid var(--ar-border);display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--ar-muted);font-size:11px}
+  #al-docked-concept .ar-message{padding:10px 14px;font-size:12px;color:var(--ar-blue);background:var(--ar-blue-soft)}
+  #al-docked-concept .ar-page{min-width:0;background:var(--ar-bg);padding:27px 24px 65px}
+  #al-docked-concept .ar-site-top{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:19px;margin-bottom:24px;border-bottom:1px solid var(--ar-border);font-size:12px;color:var(--ar-muted)}
+  #al-docked-concept .ar-site-title{font-size:26px;letter-spacing:-.5px;font-weight:650}
+  #al-docked-concept .ar-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:27px}
+  #al-docked-concept .ar-card{min-width:0;border:1px solid var(--ar-border);border-radius:9px;background:var(--ar-paper);padding:17px;display:flex;flex-direction:column;gap:13px}
+  #al-docked-concept .ar-art{background:var(--ar-blue-soft);color:var(--ar-blue);padding:24px 12px;min-height:125px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;border-radius:5px;text-align:center;font-size:13px}
+  #al-docked-concept .ar-art i{width:24px;height:24px}
+  #al-docked-concept .ar-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  #al-docked-concept .ar-card h2{font-size:17px;font-weight:650;line-height:1.4}
+  #al-docked-concept .ar-page-more{font:17px/1.3 system-ui;padding:0 7px;background:var(--ar-paper);border:1px solid var(--ar-border);border-radius:4px;color:var(--ar-text);flex:0 0 auto;min-height:26px}
+  #al-docked-concept .ar-card p{font-size:13px;color:var(--ar-muted)}
+  #al-docked-concept .ar-date{font-size:12px!important}
+  #al-docked-concept .ar-record{align-self:flex-start;border:0;border-radius:5px;background:var(--ar-blue);color:var(--ar-blue-text);padding:9px 12px;font-size:12px;font-weight:600;margin-top:auto}
+  #al-docked-concept .ar-share{display:flex;gap:3px;align-items:center;margin-top:1px}
+  #al-docked-concept .ar-share span{display:grid;place-items:center;width:20px;height:20px;background:var(--ar-bg);color:var(--ar-muted);border:1px solid var(--ar-border);font-size:11px}
+  #al-docked-concept .ar-target{position:relative}
+  #al-docked-concept .ar-active{outline:3px solid var(--ar-blue);outline-offset:5px;z-index:1}
+  #al-docked-concept .ar-active::after{content:attr(data-selection-label);position:absolute;bottom:calc(100% + 9px);right:0;background:var(--ar-blue);color:var(--ar-blue-text);padding:4px 7px;border-radius:4px;white-space:nowrap;font-size:11px;line-height:1.5;font-weight:550;pointer-events:none}
+  #al-docked-concept .ar-share .ar-active::after{left:0;right:auto;top:calc(100% + 8px);bottom:auto}
+  #al-docked-concept .ar-page-note{font-size:12px;color:var(--ar-muted);margin-top:25px;display:flex;align-items:center;gap:8px}
+  #al-docked-concept .ar-collapsed .ar-body{display:flex}
+  #al-docked-concept .ar-collapsed .ar-page{flex:1}
+  #al-docked-concept .ar-mini{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:absolute;bottom:18px;left:18px;max-width:calc(100% - 36px);padding:10px 12px;border:1px solid var(--ar-border);border-radius:9px;background:var(--ar-paper);color:var(--ar-text);box-shadow:0 5px 20px light-dark(#10213b1a,#0005);font-size:12px;z-index:3}
+  #al-docked-concept .ar-mini-label{display:flex;flex-direction:column;gap:2px;margin-right:5px}
+  #al-docked-concept .ar-mini-label strong{font-weight:600}
+  #al-docked-concept .ar-bottom .ar-body{display:flex;flex-direction:column}
+  #al-docked-concept .ar-bottom .ar-page{order:0;padding-bottom:25px}
+  #al-docked-concept .ar-bottom .ar-panel{order:1;border-right:0;border-top:1px solid var(--ar-border);display:grid;grid-template-columns:245px minmax(0,1fr)}
+  #al-docked-concept .ar-bottom .ar-panel-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 17px}
+  #al-docked-concept .ar-bottom .ar-tabs{margin-top:0}
+  #al-docked-concept .ar-bottom .ar-queue{border-right:1px solid var(--ar-border);border-bottom:0;grid-column:1;grid-row:2}
+  #al-docked-concept .ar-bottom .ar-detail{grid-column:2;grid-row:2;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.9fr);gap:12px 22px;align-items:start}
+  #al-docked-concept .ar-bottom .ar-heading{grid-column:1}
+  #al-docked-concept .ar-bottom .ar-selected{grid-column:2;grid-row:1/3}
+  #al-docked-concept .ar-bottom .ar-detail>.ar-copy{grid-column:1}
+  #al-docked-concept .ar-bottom .ar-decision{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;padding-top:10px}
+  #al-docked-concept .ar-bottom .ar-technical{grid-column:1/-1}
+  #al-docked-concept .ar-bottom .ar-panel-foot{grid-column:1/-1;padding:8px 17px}
+  #al-docked-concept .ar-bottom .ar-art{min-height:85px;padding:15px}
+  #al-docked-concept .ar-bottom .ar-cards{margin-top:17px;gap:20px}
+  #al-docked-concept .ar-bottom .ar-page-note{margin-top:15px}
+  #al-docked-concept .ar-bottom .ar-message{grid-column:1/-1}
+  #al-docked-concept .ar-heading{display:flex;flex-direction:column;gap:8px}
+  #al-docked-concept .ar-empty{padding:18px;font-size:13px;color:var(--ar-muted)}
+  #al-docked-concept select{width:100%;max-width:100%;padding:9px;border:1px solid var(--ar-border);border-radius:6px;background:var(--ar-paper);color:var(--ar-text);font-size:12px}
+  #al-docked-concept [hidden]{display:none!important}
+  @media(pointer:coarse){#al-docked-concept .ar-icon-button,#al-docked-concept .ar-tab,#al-docked-concept .ar-button{min-height:44px;min-width:44px}}
+  @media(max-width:850px){#al-docked-concept .ar-cards{grid-template-columns:1fr}#al-docked-concept .ar-art{min-height:85px;padding:15px}#al-docked-concept .ar-stage{min-height:1230px}#al-docked-concept .ar-bottom .ar-cards{grid-template-columns:repeat(2,minmax(0,1fr))}#al-docked-concept .ar-bottom .ar-detail{display:flex;flex-direction:column}}
+  @media(max-width:650px){#al-docked-concept .ar-stage{min-height:1750px}#al-docked-concept .ar-body{display:flex;flex-direction:column}#al-docked-concept .ar-page{order:0;padding:20px 18px 75px}#al-docked-concept .ar-panel{order:1;border-right:0;border-top:1px solid var(--ar-border)}#al-docked-concept .ar-bottom .ar-panel{display:flex;flex-direction:column}#al-docked-concept .ar-bottom .ar-panel-head{display:block}#al-docked-concept .ar-bottom .ar-tabs{margin-top:12px}#al-docked-concept .ar-bottom .ar-queue{border-right:0;border-bottom:1px solid var(--ar-border)}#al-docked-concept .ar-bottom .ar-cards{grid-template-columns:1fr}#al-docked-concept .ar-site-top{flex-wrap:wrap}#al-docked-concept .ar-mini{position:relative;bottom:auto;left:auto;max-width:none;margin:0 12px 15px}#al-docked-concept .ar-browser{min-height:0}#al-docked-concept .ar-button{min-height:42px}#al-docked-concept .ar-mini .ar-icon-button{min-width:42px;min-height:42px}}
+</style>
+<div id="al-docked-concept">
+  <div class="viz-carousel" aria-label="Compact Access Lens layouts">
+    <section class="ar-stage" data-variant="Compact side panel" aria-label="Compact side panel design"><div id="ar-side" class="ar-browser" aria-label="Compact side panel mockup"></div></section>
+    <section class="ar-stage" data-variant="Bottom dock" aria-label="Bottom dock design" hidden><div id="ar-bottom" class="ar-browser ar-bottom" aria-label="Bottom dock mockup"></div></section>
+  </div>
+</div>
+<script>
+(() => {
+  const root=document.getElementById('al-docked-concept');
+  const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tasks=[
+    {id:'name',kind:'issue',title:'Unlabeled options button',short:'Unlabeled button',rule:'4.1.2',targets:['more'],what:'A screen reader announces “button” without describing its action.',evidence:'No text or accessible name was found.',fix:'Give it a name such as “More webinar options”.',code:'<button class="more-options">…</button>'},
+    {id:'size',kind:'issue',title:'Share controls are too close',short:'Small, closely spaced targets',rule:'2.5.8',targets:['share-one','share-two'],what:'These small targets do not have enough space between them.',evidence:'Target: 20 × 20 px · spacing diameter: 20 px · required: 24 px.',fix:'Increase the clickable area or the space between controls.',code:'.share-control { width:20px; height:20px; }'},
+    {id:'images',kind:'manual',title:'Does this image need a better description?',short:'Review image descriptions',rule:'1.1.1',targets:['image-one','image-two'],what:'Compare this image’s purpose with its alt text and nearby heading.',evidence:'Alt text exists; its quality needs your judgment.',question:'Does the description communicate the image’s purpose?',code:'<img alt="Webinar artwork">'},
+    {id:'keyboard',kind:'manual',title:'Can you complete this flow by keyboard?',short:'Review keyboard flow',rule:'2.1.1, 2.4.3',targets:['recording'],what:'Reach and operate the recording control, then check the dialog and return focus.',evidence:'A sampled run is evidence, not a full usability check.',question:'Can you reach, operate and leave this flow?',code:'<a class="webinar-cta">Watch recording</a>'},
+    {id:'contrast',kind:'reviewed',title:'Recording button contrast verified',short:'Button text contrast',rule:'1.4.3',targets:['recording'],what:'The selected button’s CSS color pair meets the required threshold.',evidence:'White on #0d6efd · 4.5008:1 · required 4.5:1.',code:'color: #ffffff; background: #0d6efd;'}
+  ];
+  const taskBy=id=>tasks.find(task=>task.id===id);
+  const defaults=()=>({lane:'issues',selected:'name',element:0,collapsed:false,fixed:{},decisions:{images:[null,null],keyboard:[null]},message:'',reasonOpen:false,tested:false});
+  const views=[{id:'ar-side',layout:'side',state:defaults(),design:{panelWidth:300,density:'Comfortable'}},{id:'ar-bottom',layout:'bottom',state:defaults(),design:{panelWidth:300,density:'Comfortable'}}];
+  function restore(saved){
+    const stored=saved?.privateContent?.accessLensDocked || saved?.accessLensDocked;if(!stored)return;
+    for(const view of views){
+      const value=stored[view.id];if(!value||!['issues','manual','reviewed'].includes(value.lane)||!taskBy(value.selected))continue;
+      if(JSON.stringify({...view.state,message:''})===JSON.stringify({...value,message:''}))continue;
+      const next={...defaults(),...value,message:''};if(!next.fixed||typeof next.fixed!=='object')next.fixed={};
+      if(!next.decisions||!Array.isArray(next.decisions.images)||!Array.isArray(next.decisions.keyboard))next.decisions=defaults().decisions;
+      next.element=Math.max(0,Math.min(taskBy(next.selected).targets.length-1,Number.isInteger(next.element)?next.element:0));view.state=next;
+    }
+  }
+  restore(window.openai?.widgetState);
+  const inLane=(view,task,lane)=>{
+    if(task.kind==='issue')return lane===(view.state.fixed[task.id]?'reviewed':'issues');
+    if(task.kind==='reviewed')return lane==='reviewed';
+    const decisions=view.state.decisions[task.id];return lane==='issues'?decisions.includes('fail'):lane==='manual'?decisions.includes(null):decisions.every(value=>value&&value!=='fail');
+  };
+  const laneItems=(view,lane)=>tasks.filter(task=>inLane(view,task,lane));
+  function save(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{accessLensDocked:views.map(view=>({layout:view.layout,collapsed:view.state.collapsed,section:view.state.lane,selected:view.state.selected,element:view.state.element+1}))},privateContent:{accessLensDocked:Object.fromEntries(views.map(view=>[view.id,{...view.state,message:''}]))}}).catch(()=>{});}
+  function tabs(view){return `<nav class="ar-tabs" aria-label="Review sections">${[['issues','Issues'],['manual','Manual'],['reviewed','Reviewed']].map(([lane,label])=>`<button type="button" class="ar-tab" data-action="lane" data-value="${lane}" aria-pressed="${view.state.lane===lane}">${label}<span>${laneItems(view,lane).length}</span></button>`).join('')}</nav>`;}
+  function queue(view){const items=laneItems(view,view.state.lane);return items.length?items.map(task=>`<button type="button" class="ar-task" data-action="select" data-value="${task.id}" aria-pressed="${task.id===view.state.selected}">${icon(view.state.lane==='issues'?'circle-alert':view.state.lane==='manual'?'clipboard-list':'check')}<span><strong>${task.short}</strong><span class="ar-muted">WCAG ${task.rule} · ${task.targets.length} element${task.targets.length===1?'':'s'}</span></span></button>`).join(''):'<div class="ar-empty">Nothing left in this queue. Manual review remains separate.</div>';}
+  function selected(view,target){return taskBy(view.state.selected).targets[view.state.element]===target;}
+  const marker=(view,target)=>selected(view,target)?' ar-active':'';
+  const selectedLabel=view=>`Selected · ${view.state.element+1} of ${taskBy(view.state.selected).targets.length}`;
+  function page(view){
+    const label=escape(selectedLabel(view));
+    return `<main class="ar-page" aria-label="Example page being inspected"><div class="ar-site-top"><strong>SECURITY INSIGHTS</strong><span>News · Tutorials · Webinars</span></div><h1 class="ar-site-title">Webinars</h1><p class="ar-muted" style="margin-top:5px">Upcoming sessions and on-demand recordings</p><div class="ar-cards"><article class="ar-card"><div class="ar-art ar-target${marker(view,'image-one')}" data-selection-label="${label}" role="img" aria-label="Example webinar artwork: Google Workspace security">${icon('video')}<span>GOOGLE WORKSPACE<br>Security webcast</span></div><div class="ar-card-heading"><h2>Breach autopsy: How fast-growing companies are breached</h2><button type="button" class="ar-page-more ar-target${marker(view,'more')}" data-selection-label="${label}" data-action="page-select" data-value="name" aria-label="Inspect the example options button">…</button></div><p class="ar-date">September 23, 2026 · 02:00 PM EST</p><p>How attackers breach cloud accounts through social engineering and overlooked access, and what teams can do next.</p><button type="button" class="ar-record ar-target${marker(view,'recording')}" data-selection-label="${label}" data-action="page-select" data-value="keyboard">Watch recording</button><div class="ar-share" aria-label="Example share controls"><span class="ar-target${marker(view,'share-one')}" data-selection-label="${label}" role="img" aria-label="First undersized share target">+</span><span class="ar-target${marker(view,'share-two')}" data-selection-label="${label}" role="img" aria-label="Second undersized share target">↗</span></div></article><article class="ar-card"><div class="ar-art ar-target${marker(view,'image-two')}" data-selection-label="${label}" role="img" aria-label="Example webinar artwork: Email security">${icon('mail-check')}<span>EMAIL SECURITY<br>On-demand webinar</span></div><h2>Stop chasing alerts: Automating email security</h2><p class="ar-date">July 8, 2026 · 02:00 PM EST</p><p>Explore phishing, business email compromise and how security teams can respond to emerging threats.</p><button type="button" class="ar-record" data-action="page-select" data-value="contrast">Watch recording</button></article></div><p class="ar-page-note">${icon('crosshair')}Only the selected element is highlighted.</p></main>`;
+  }
+  function elementControls(view,mini=false){const task=taskBy(view.state.selected);return `<div class="ar-actions"><button type="button" class="ar-icon-button" data-action="element" data-value="-1" aria-label="Previous element" ${view.state.element===0?'disabled':''}>${icon('chevron-left')}</button><span class="ar-muted">${view.state.element+1} / ${task.targets.length}</span><button type="button" class="ar-icon-button" data-action="element" data-value="1" aria-label="Next element" ${view.state.element===task.targets.length-1?'disabled':''}>${icon('chevron-right')}</button>${mini?'':`<button type="button" class="ar-button" data-action="focus-page">${icon('panel-left-close')}Focus page</button>`}</div>`;}
+  function detail(view){
+    const task=taskBy(view.state.selected),done=inLane(view,task,'reviewed'),manual=task.kind==='manual',decision=manual?view.state.decisions[task.id][view.state.element]:null;
+    const label=done?'Reviewed':manual&&decision==='fail'?'Found during review':manual?'Your judgment needed':'Detected issue';
+    const headline=task.kind==='issue'&&done?'Example recheck verified this fix':task.title;
+    let decisionUI='';
+    if(task.kind==='issue'&&!done)decisionUI=`<div class="ar-decision"><p class="ar-copy">${task.fix}</p><button type="button" class="ar-button primary ar-wide-button" data-action="verify">Verify after fixing</button></div>`;
+    else if(manual&&!done&&decision!=='fail')decisionUI=`<div class="ar-decision">${task.id==='keyboard'?`<button type="button" class="ar-button" data-action="run">${icon('play')}Run dialog check</button>`:''}${view.state.tested&&task.id==='keyboard'?'<p class="ar-copy">Example sample: focus entered and returned. Check the remaining flow yourself.</p>':''}<h3>${escape(task.question)}</h3><div class="ar-actions"><button type="button" class="ar-button primary" data-action="decide" data-value="pass">Meets this check</button><button type="button" class="ar-button" data-action="decide" data-value="fail">Needs a fix</button></div><button type="button" class="ar-button" data-action="na">Not applicable to this element</button>${view.state.reasonOpen?'<button type="button" class="ar-button" data-action="decide" data-value="na">Record: nearby text provides the same information</button>':''}</div>`;
+    else if(manual&&decision==='fail')decisionUI='<div class="ar-decision"><p class="ar-copy">This element needs a fix based on your review.</p><button type="button" class="ar-button primary" data-action="reopen">Review this element again</button></div>';
+    else decisionUI='<div class="ar-decision"><p class="ar-copy">The scoped evidence stays in Reviewed.</p><button type="button" class="ar-button primary" data-action="next-task">Next item</button></div>';
+    return `<div class="ar-heading"><span class="ar-status ${done?'reviewed':manual?'manual':''}">${label}</span><h2>${escape(headline)}</h2><p class="ar-copy">${escape(task.what)}</p></div><div class="ar-selected"><div class="ar-selected-top"><strong>Selected on page</strong><span>${view.state.element+1} of ${task.targets.length}</span></div>${elementControls(view)}${task.id==='images'?`<p class="ar-muted">Alt text: “Webinar artwork”<br>Reviewed ${view.state.decisions.images.filter(Boolean).length} of 2 images.</p>`:''}</div><p class="ar-copy">${task.kind==='issue'&&done?'Original evidence: ':''}${escape(task.evidence)}</p>${decisionUI}<details class="ar-technical"><summary>Developer details</summary><code>${escape(task.code)}</code></details>`;
+  }
+  function render(view){
+    const app=document.getElementById(view.id),focus=app.contains(document.activeElement)?document.activeElement:null,focusKey=focus?.dataset.action?{action:focus.dataset.action,value:focus.dataset.value}:null;
+    app.classList.toggle('ar-collapsed',view.state.collapsed);app.style.setProperty('--ar-panel',view.design.panelWidth+'px');app.style.setProperty('--ar-row',view.design.density==='Compact'?'9px':'12px');
+    const task=taskBy(view.state.selected);
+    const panel=`<aside class="ar-panel" aria-label="Access Lens compact review panel"><header class="ar-panel-head"><div class="ar-brand-row"><div class="ar-brand"><span class="ar-brand-mark">${icon('scan-eye')}</span>Access Lens</div><button type="button" class="ar-icon-button" data-action="toggle" aria-label="Collapse review panel">${icon('panel-left-close')}</button></div>${tabs(view)}</header><div class="ar-queue" aria-label="Review queue">${queue(view)}</div>${view.state.message?`<div class="ar-message" role="status">${escape(view.state.message)}</div>`:''}<section class="ar-detail" aria-label="Selected finding">${detail(view)}</section><footer class="ar-panel-foot"><span>Current page and state</span><button type="button" class="ar-button" data-action="scan">Rescan</button></footer></aside>`;
+    const mini=`<div class="ar-mini" aria-label="Collapsed review toolbar"><div class="ar-mini-label"><strong>Access Lens</strong><span>${escape(task.short)}</span></div>${elementControls(view,true)}<button type="button" class="ar-button" data-action="next-task">Next item</button><button type="button" class="ar-button primary" data-action="toggle">Show review</button></div>`;
+    app.innerHTML=`<div class="ar-browser-bar"><span class="ar-address">${icon('lock-keyhole')}bleepingcomputer.com/webinars/</span><span>Design concept · sample findings</span></div><div class="ar-body">${view.state.collapsed?'':panel}${page(view)}${view.state.collapsed?mini:''}</div>`;
+    globalThis.lucide?.createIcons({attrs:{width:15,height:15}});
+    if(focusKey){const match=[...app.querySelectorAll('[data-action]')].find(control=>control.dataset.action===focusKey.action&&control.dataset.value===focusKey.value&&!control.disabled);(match||app.querySelector('.ar-detail button:not(:disabled)'))?.focus({preventScroll:true});}
+  }
+  function choose(view,id){view.state.selected=id;const task=taskBy(id);view.state.element=task.kind==='manual'?Math.max(0,view.state.decisions[id].findIndex(value=>value===null)):0;view.state.reasonOpen=false;}
+  function nextTask(view){const remaining=laneItems(view,view.state.lane),index=remaining.findIndex(task=>task.id===view.state.selected);if(remaining.length)choose(view,remaining[(index+1)%remaining.length].id);else{view.state.lane='manual';const pending=laneItems(view,'manual')[0];if(pending)choose(view,pending.id);else{view.state.lane='reviewed';choose(view,laneItems(view,'reviewed')[0].id);}}}
+  for(const view of views){
+    const app=document.getElementById(view.id);
+    app.addEventListener('click',event=>{
+      const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;
+      const action=button.dataset.action,value=button.dataset.value;view.state.message='';
+      if(action==='toggle')view.state.collapsed=!view.state.collapsed;
+      if(action==='focus-page')view.state.collapsed=true;
+      if(action==='lane'){view.state.lane=value;const first=laneItems(view,value)[0];if(first)choose(view,first.id);}
+      if(action==='select')choose(view,value);
+      if(action==='page-select'){choose(view,value);view.state.lane=taskBy(value).kind==='issue'?'issues':taskBy(value).kind==='reviewed'?'reviewed':'manual';}
+      if(action==='element'){view.state.element=Math.max(0,Math.min(taskBy(view.state.selected).targets.length-1,view.state.element+Number(value)));view.state.reasonOpen=false;}
+      if(action==='verify'){view.state.fixed[view.state.selected]=true;view.state.lane='reviewed';view.state.message='Example recheck verified the fix.';}
+      if(action==='run'){view.state.tested=true;view.state.message='Example test finished. Your judgment is still needed.';}
+      if(action==='na')view.state.reasonOpen=!view.state.reasonOpen;
+      if(action==='decide'){
+        const decisions=view.state.decisions[view.state.selected];decisions[view.state.element]=value;view.state.reasonOpen=false;
+        if(value==='fail'){view.state.lane='issues';view.state.message='Recorded an issue for this element.';}
+        else if(decisions.includes(null)){view.state.element=decisions.indexOf(null);view.state.message='Decision recorded. The next element is now highlighted.';}
+        else{view.state.lane=decisions.includes('fail')?'issues':'reviewed';view.state.message='Review recorded for all elements in this group.';}
+      }
+      if(action==='reopen'){view.state.decisions[view.state.selected][view.state.element]=null;view.state.lane='manual';}
+      if(action==='next-task')nextTask(view);
+      if(action==='scan')view.state.message='Example scan refreshed; manual decisions remain separate.';
+      render(view);save();
+    });
+    render(view);
+    if(globalThis.Tweak){const tweak=new Tweak({container:app,onChange:()=>render(view)});if(view.layout==='side')tweak.addSlider(view.design,'panelWidth',{label:'Panel width',min:260,max:360,step:20,unit:'px'});tweak.addSelect(view.design,'density',{label:'Queue density',options:['Comfortable','Compact']});}
+  }
+  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);views.forEach(render);}});
+})();
+</script>

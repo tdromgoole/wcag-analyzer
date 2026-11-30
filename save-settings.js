@@ -35,13 +35,17 @@ globalThis.accessLensSettings = {
         currentRun.id === olderRun.id && Date.parse(olderRun.assessment?.checkedAt) > Date.parse(currentRun.assessment?.checkedAt || 0)) incoming.keyboardTest = olderRun;
     }
     for (const key of ['textSpacingTest']) if (previous[key] && (!incoming[key] || Date.parse(previous[key].finishedAt) > Date.parse(incoming[key].finishedAt))) incoming[key] = previous[key];
-    for (const discovered of previous.supplementalChecks?.checks?.filter(check => check.id==='listener-interaction') || []) {
+    for (const discovered of previous.supplementalChecks?.checks?.filter(check => ['listener-interaction','reflow'].includes(check.id)) || []) {
       const current = incoming.supplementalChecks?.checks?.find(check => check.id === discovered.id);
       if (!current || Date.parse(discovered.finishedAt) > Date.parse(current.finishedAt)) {
         incoming.supplementalChecks = { ...(incoming.supplementalChecks || previous.supplementalChecks), checks: [...(incoming.supplementalChecks?.checks || []).filter(check => check.id !== discovered.id), discovered] };
       }
     }
     const tooltipRuns=[...(incoming.supplementalChecks?.checks || []),...(previous.supplementalChecks?.checks || [])].filter(check=>check.id==='tooltip-interaction');
+    for(const check of previous.supplementalChecks?.checks?.filter(check=>['state-contrast','dialog-behavior'].includes(check.id)) || []){
+      const current=incoming.supplementalChecks?.checks?.find(item=>item.id===check.id&&JSON.stringify(item.target)===JSON.stringify(check.target));
+      if(!current||Date.parse(check.finishedAt)>Date.parse(current.finishedAt))incoming.supplementalChecks={...(incoming.supplementalChecks || previous.supplementalChecks),checks:[...(incoming.supplementalChecks?.checks || []).filter(item=>item!==current),check]};
+    }
     if(tooltipRuns.length)incoming.supplementalChecks={...(incoming.supplementalChecks || previous.supplementalChecks),checks:[...(incoming.supplementalChecks?.checks || []).filter(check=>check.id!=='tooltip-interaction'),...accessLensMergeTooltipInteractions(tooltipRuns)]};
     if (globalThis.accessLensWorkflow?.coverage) incoming.wcagCoverage = accessLensWorkflow.coverage(incoming, staleDays);
     return incoming;
@@ -374,7 +378,7 @@ globalThis.accessLensSettings = {
       (!run.assessment || run.assessment.status === 'not-reviewed' || ['pass', 'fail'].includes(run.assessment.status) && run.assessment.runId === run.id && Number.isFinite(Date.parse(run.assessment.checkedAt))) && Number.isFinite(Date.parse(run.startedAt)) &&
       run.entries.every(entry => Array.isArray(entry.target) && entry.target.length <= 30 &&
         entry.target.every(part => typeof part === 'string' && part.length <= 4000 && /^(?:[a-z*]+:nth-child\(\d+\))(?: > [a-z*]+:nth-child\(\d+\))*$/.test(part)) &&
-        Array.isArray(entry.flags) && entry.flags.every(flag => ['document-boundary', 'frame-requires-separate-review', 'not-visibly-rendered', 'outside-viewport', 'center-may-be-covered', 'repeated-focus', 'no-obvious-focus-indicator'].includes(flag)))
+        Array.isArray(entry.flags) && entry.flags.every(flag => ['document-boundary', 'frame-requires-separate-review', 'not-visibly-rendered', 'outside-viewport', 'center-may-be-covered', 'repeated-focus', 'no-obvious-focus-indicator', 'sampled-focus-covered', 'sampled-focus-partially-covered', 'focus-visibility-uncertain'].includes(flag)))
       ? { id: run.id, status: run.status, startedAt: run.startedAt,
           ...(run.freshTraversalAfter !== undefined ? { freshTraversalAfter: accessLensFreshTraversalAfter(run) } : {}), finishedAt: Number.isFinite(Date.parse(run.finishedAt)) ? run.finishedAt : undefined,
           scannedAt: Number.isFinite(Date.parse(run.scannedAt)) ? run.scannedAt : undefined,
@@ -387,6 +391,7 @@ globalThis.accessLensSettings = {
             ...(run.assessment.attribution !== undefined ? { attribution: accessLensAttribution(run.assessment.attribution) } : {}) } } : {}),
           entries: run.entries.map(entry => ({
             target: entry.target, flags: entry.flags,
+            ...(entry.visibility?.method === 'grid-hit-testing' && ['sampledPoints','visiblePoints','coveredPoints','unknownPoints','outsideViewportPoints'].every(key => Number.isInteger(entry.visibility[key]) && entry.visibility[key] >= 0 && entry.visibility[key] <= 49) ? {visibility:{method:'grid-hit-testing',...Object.fromEntries(['sampledPoints','visiblePoints','coveredPoints','unknownPoints','outsideViewportPoints'].map(key=>[key,entry.visibility[key]]))}} : {}),
             direction: ['forward', 'reverse', 'initial'].includes(entry.direction) ? entry.direction : 'initial',
             key: ['Tab', 'Shift+Tab', 'Start'].includes(entry.key) ? entry.key : 'Start',
             step: Number.isSafeInteger(entry.step) ? entry.step : 0,

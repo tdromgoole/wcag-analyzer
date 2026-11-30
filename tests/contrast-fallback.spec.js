@@ -43,7 +43,7 @@ test('login fallback crops real rendered pixels at high DPI, records evidence, a
     await scripts(page, ['inspection.js','workflow.js','features.js','export.js','contrast.js','contrast-background.js','content.js']);
     const ui = page.locator('#access-lens-extension');
     await expect(ui.locator('#export')).toBeEnabled();
-    await expect(ui.locator('#buildVersion')).toHaveText('v1.12.0');
+    await expect(ui.locator('#buildVersion')).toHaveText('v' + require('../manifest.json').version);
     let captures = 0;
     await page.exposeFunction('takeScreenshot', async () => {
       captures++;

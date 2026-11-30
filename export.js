@@ -58,6 +58,59 @@ globalThis.accessLensListenerDiscovery = value => {
   });
   return { ...value, criteria: [...criteria], observations, attribution: accessLensAttribution(value.attribution) };
 };
+globalThis.accessLensDialogCheck = value => {
+  const allowed=['id','name','runId','scanId','recordedAt','finishedAt','status','reason','criteria','target','triggerTarget','dialogMeasurements','observations','truncated','reviewRequired','completeEnumeration'];
+  const reasons=['sequence-complete','stopped-by-user','time-limit','driver-unavailable','driver-disconnected','page-navigated','dialog-changed','not-modal','initial-focus-outside','focus-escaped','browser-boundary','frame-boundary'];
+  if(!value||Object.keys(value).some(key=>!allowed.includes(key))||value.id!=='dialog-behavior'||value.name!=='Modal dialog behavior'||
+      JSON.stringify(value.criteria)!=='["2.1.1","2.1.2","2.4.3"]'||!['completed-for-scope','interrupted'].includes(value.status)||!reasons.includes(value.reason)||
+      !Number.isFinite(Date.parse(value.recordedAt))||!Number.isFinite(Date.parse(value.finishedAt))||Date.parse(value.finishedAt)<Date.parse(value.recordedAt)||
+      value.truncated!==false||value.reviewRequired!==true||value.completeEnumeration!==false||!Array.isArray(value.dialogMeasurements)||value.dialogMeasurements.length>18)throw new Error('Invalid dialog evidence.');
+  const target=target=>accessLensElementReviews([{reviewId:value.runId,scanId:value.scanId,target,status:'not-tested',checkedAt:value.recordedAt,attribution:null}])[0].target;
+  target(value.target);if(value.triggerTarget!==null)target(value.triggerTarget);
+  const phases=['entry',...Array(8).fill('tab'),...Array(8).fill('shift-tab'),'escape'];
+  const booleans=['dialogVisible','nativeModal','declaredModal','focusInside','documentFocused','browserBoundary','frameBoundary','triggerConnected'];
+  for(const [index,item] of value.dialogMeasurements.entries()){
+    const m=item?.measurements;
+    if(!item||Object.keys(item).some(key=>!['target','measurements'].includes(key))||!m||Object.keys(m).some(key=>!['phase','step','triggerReturned',...booleans].includes(key))||
+        m.phase!==phases[index]||m.step!==index||booleans.some(key=>typeof m[key]!=='boolean')||![true,false,null].includes(m.triggerReturned)||
+        !m.triggerConnected&&m.triggerReturned!==null)throw new Error('Invalid dialog observation.');
+    target(item.target);
+  }
+  if(value.status==='completed-for-scope'&&(value.reason!=='sequence-complete'||value.dialogMeasurements.length!==18)||value.status==='interrupted'&&value.reason==='sequence-complete')throw new Error('Invalid dialog completion.');
+  const observations=value.dialogMeasurements.filter(item=>item.measurements.phase==='escape'?item.measurements.dialogVisible||item.measurements.triggerReturned!==true:!item.measurements.focusInside&&!item.measurements.browserBoundary);
+  if(JSON.stringify(observations)!==JSON.stringify(value.observations))throw new Error('Invalid dialog candidates.');
+  return structuredClone(value);
+};
+
+globalThis.accessLensStateContrastCheck = value => {
+  const allowed=['id','name','runId','scanId','recordedAt','finishedAt','status','reason','criteria','target','observations','stateMeasurements','truncated','reviewRequired','completeEnumeration'];
+  if(!value||Object.keys(value).some(key=>!allowed.includes(key))||value.id!=='state-contrast'||value.name!=='Hover and focus contrast'||
+      JSON.stringify(value.criteria)!=='["1.4.3","1.4.11","2.4.7"]'||!['completed-for-scope','interrupted'].includes(value.status)||
+      !['states-measured','interrupted','state-unavailable'].includes(value.reason)||!Number.isFinite(Date.parse(value.recordedAt))||!Number.isFinite(Date.parse(value.finishedAt))||Date.parse(value.finishedAt)<Date.parse(value.recordedAt)||
+      value.truncated!==false||value.reviewRequired!==true||value.completeEnumeration!==false||!Array.isArray(value.stateMeasurements)||value.stateMeasurements.length>3)throw new Error('Invalid state contrast evidence.');
+  const review=accessLensElementReviews([{reviewId:value.runId,scanId:value.scanId,target:value.target,status:'not-tested',checkedAt:value.recordedAt,attribution:null}])[0];
+  const fields=['phase','stateActivated','textStatus','indicatorStatus','contrastRatio','expectedContrastRatio','fgColor','bgColor','method','indicatorRatio','indicatorExpectedRatio','indicatorForeground','indicatorBackground','indicatorMethod'];
+  const color=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
+  const ratio=value=>typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=21;
+  for(const [index,item] of value.stateMeasurements.entries()){
+    const m=item?.measurements;
+    if(!item||Object.keys(item).some(key=>!['target','measurements'].includes(key))||JSON.stringify(item.target)!==JSON.stringify(review.target)||!m||Object.keys(m).some(key=>!fields.includes(key))||
+        m.phase!==['normal','hover','focus'][index]||typeof m.stateActivated!=='boolean'||!['pass','fail','unresolved','not-activated'].includes(m.textStatus)||
+        !['not-tested','not-observed','unsupported','meets-threshold','below-threshold'].includes(m.indicatorStatus)||!m.stateActivated&&m.textStatus!=='not-activated'||
+        ['fgColor','bgColor','indicatorForeground','indicatorBackground'].some(key=>m[key]!==undefined&&!color(m[key]))||
+        ['contrastRatio','indicatorRatio'].some(key=>m[key]!==undefined&&!ratio(m[key]))||
+        m.expectedContrastRatio!==undefined&&![3,4.5].includes(m.expectedContrastRatio)||m.indicatorExpectedRatio!==undefined&&m.indicatorExpectedRatio!==3||
+        m.method!==undefined&&!['computed-css-solid-background','rendered-background-with-text-temporarily-hidden'].includes(m.method)||
+        m.indicatorMethod!==undefined&&m.indicatorMethod!=='css-solid-outline-with-pixel-verification')throw new Error('Invalid state contrast measurement.');
+    if(['pass','fail'].includes(m.textStatus)&&(!m.stateActivated||!ratio(m.contrastRatio)||![3,4.5].includes(m.expectedContrastRatio)||!color(m.fgColor)||!color(m.bgColor)||(m.contrastRatio>=m.expectedContrastRatio)!==(m.textStatus==='pass')))throw new Error('Invalid text contrast outcome.');
+    if(['meets-threshold','below-threshold'].includes(m.indicatorStatus)&&(m.phase!=='focus'||!m.stateActivated||!ratio(m.indicatorRatio)||m.indicatorExpectedRatio!==3||!color(m.indicatorForeground)||!color(m.indicatorBackground)||(m.indicatorRatio>=3)!==(m.indicatorStatus==='meets-threshold')))throw new Error('Invalid outline contrast outcome.');
+  }
+  if(value.status==='completed-for-scope'&&(value.stateMeasurements.length!==3||value.reason!=='states-measured'))throw new Error('Incomplete state sequence.');
+  const candidates=value.stateMeasurements.filter(item=>item.measurements.textStatus!=='pass'||item.measurements.phase==='focus'&&item.measurements.indicatorStatus!=='meets-threshold');
+  if(JSON.stringify(value.observations)!==JSON.stringify(candidates))throw new Error('Inconsistent state contrast candidates.');
+  return structuredClone(value);
+};
+
 globalThis.accessLensReadTooltipInteractions = (...lists) => {
   const groups=new Map(), checks=[], conflicts=[];
   const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
@@ -274,6 +327,13 @@ globalThis.accessLensExport = (report, address = report.page?.url || location.hr
   }
   function check(c) {
     const data = {};
+    if(['target-size','target-offset'].includes(c.id)&&globalThis.accessLensFeatures?.targetEvidence){
+      const targetSize=accessLensFeatures.targetEvidence(c),related=Array.isArray(c.relatedNodes)?c.relatedNodes:[];
+      const located=related.slice(0,10).map(node=>element(node)).filter(node=>node.locatorAvailable!==false&&node.target.length&&node.target.length<=30&&node.target.every(part=>part.length<=4000));
+      targetSize.nearbyTargets=[...new Map(located.map(node=>[JSON.stringify(node.target),node.target])).values()];
+      targetSize.neighborsTruncated=related.length>10;targetSize.unlocatedNeighbors=Math.min(related.length,10)-located.length;
+      return {id:c.id,impact:c.impact,measurements:{},targetSize};
+    }
     if (c.id === 'link-in-text-block') {
       const raw=c.data?.linkDistinction, evidence={};
       if(raw && ['isolated-link-context','persistent-underline','unverified-link-cue'].includes(raw.method)) { evidence.method=raw.method; evidence.contextType=['li','p','nav','td','th','h1','h2','h3','h4','h5','h6'].includes(raw.contextType)?raw.contextType:'block'; evidence.staticTextStyles=Number.isInteger(raw.staticTextStyles)&&raw.staticTextStyles>=0?Math.min(raw.staticTextStyles,200):0; evidence.limited=raw.limited===true; evidence.hoverFocusVerified=false; if(typeof raw.minimumLinkToTextRatio==='number'&&Number.isFinite(raw.minimumLinkToTextRatio)) { evidence.minimumLinkToTextRatio=raw.minimumLinkToTextRatio; evidence.requiredLinkToTextRatio=3; } }
@@ -290,6 +350,10 @@ globalThis.accessLensExport = (report, address = report.page?.url || location.hr
       Object.assign(data, evidence.measurements);
       const debug = accessLensFeatures.contrastDebug(c);
       const debugField = debug ? { contrastDebug: debug } : {};
+      if (Array.isArray(c.data?.supplementaryIcons)) {
+        const kinds = [...new Set(c.data.supplementaryIcons.filter(kind => ['calendar','clock'].includes(kind)))];
+        if (kinds.length) debugField.supplementaryIcons = { kinds, reason: 'visible-text-provides-date-or-time', assessment: 'adjacent-text-contrast' };
+      }
       const reasonKeys = new Set(['bgImage','bgGradient','pseudoContent','bgOverlap','elmPartiallyObscuring','outsideViewport','equalRatio','emptyValue','elmPartiallyObscured','imgNode','fgOnShadowColor','shadowOnBgColor']);
       const originalCode = c.data?.originalReviewCode ?? c.data?.messageKey;
       if (reasonKeys.has(originalCode)) debugField.engineReviewCode = originalCode; else if (typeof originalCode === 'string') debugField.engineReviewCode = 'other';
@@ -299,7 +363,7 @@ globalThis.accessLensExport = (report, address = report.page?.url || location.hr
       if (runs && ['total','passed','failed','unresolved'].every(key => Number.isInteger(runs[key]) && runs[key] >= 0 && runs[key] <= 80)) debugField.textRunSummary = { total:runs.total, passed:runs.passed, failed:runs.failed, unresolved:runs.unresolved, limited:runs.limited === true };
       if (debugField.textRunSummary && runs.unresolvedReasons) debugField.textRunSummary.unresolvedReasons = Object.fromEntries(Object.entries(runs.unresolvedReasons).filter(([reason,count]) => accessLensFeatures.secondPassReasons[reason] && Number.isInteger(count) && count >= 0 && count <= 80));
       const automatic = c.data?.automaticBackground;
-      if (automatic?.method === 'rendered-background-with-text-temporarily-hidden' && ['minimumContrastRatio','maximumContrastRatio','sampledPixels'].every(key => typeof automatic[key] === 'number' && Number.isFinite(automatic[key]))) {
+      if (['rendered-background-with-text-temporarily-hidden','computed-css-solid-background'].includes(automatic?.method) && ['minimumContrastRatio','maximumContrastRatio','sampledPixels'].every(key => typeof automatic[key] === 'number' && Number.isFinite(automatic[key]))) {
         return { id: c.id, impact: c.impact, measurements: data, ...debugField, automaticBackground: { method: automatic.method, minimumContrastRatio: automatic.minimumContrastRatio, maximumContrastRatio: automatic.maximumContrastRatio, sampledPixels: automatic.sampledPixels, ...(Number.isInteger(automatic.textRegions) && automatic.textRegions > 0 ? { textRegions: automatic.textRegions } : {}) } };
       }
       return { id: c.id, impact: c.impact, measurements: data, ...debugField, reviewReason: evidence.reason };

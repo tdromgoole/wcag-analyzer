@@ -146,6 +146,7 @@ test('Settings downloads portable Git rules without choosing or modifying an aud
   window.accessLensSettings={read:async()=>({}),write:async()=>{writes++;}};
  });
  await page.addScriptTag({path:path.resolve('options.js')});
+ await page.getByRole('tab',{name:'Evidence',exact:true}).click();
  await page.getByText('Git collaboration setup',{exact:true}).click();
  const pending=page.waitForEvent('download');await page.getByRole('link',{name:'Download Git merge rules'}).click();
  const download=await pending;let text='';for await(const chunk of await download.createReadStream())text+=chunk;

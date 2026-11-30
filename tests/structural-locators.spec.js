@@ -45,6 +45,7 @@ test('identifier-free nested and shadow elements resolve from sanitized ancestry
   await page.addScriptTag({ path: path.resolve('content.js') });
   const ui = page.locator('#access-lens-extension');
   await expect(ui.locator('#scan')).toBeEnabled();
+  await ui.locator('#viewSelect').selectOption('Details');
   const shadowRow = await ui.locator('.node').evaluateAll(rows => rows.findIndex(row => Array.isArray(row._node?.target?.[0])));
   expect(shadowRow).toBeGreaterThanOrEqual(0);
   await ui.locator('.node').nth(shadowRow).evaluate(row => { row.closest('details').open = true; });
