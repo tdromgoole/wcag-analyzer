@@ -12,7 +12,7 @@
     .actions{display:flex;gap:8px;padding:16px 18px 10px} button.primary{background:#255caa;color:white;border:0} .actions button{padding:9px 12px;border:1px solid #c7d0df;border-radius:7px;background:white;color:#233b5d;font-weight:650} button:disabled{opacity:.5;cursor:wait}
     .meta{padding:0 20px 12px;font-size:11px;color:#53647b;overflow-wrap:anywhere} .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 18px 14px} .stat{border:1px solid #d9e0e9;border-radius:8px;background:white;text-align:left;padding:10px;color:#31435d} .stat strong{font-size:25px;display:block} .stat[aria-pressed=true]{outline:2px solid #255caa} .stat[data-kind=violations] strong{color:#b42335}.stat[data-kind=incomplete] strong{color:#956100}.stat[data-kind=passes] strong{color:#257253}
     .toolbar{display:flex;justify-content:space-between;padding:12px 20px;border-block:1px solid #dce2eb;background:white} .toolbar label{display:flex;align-items:center;gap:7px} .results{overflow:auto;flex:1;padding:16px 18px} .rule{background:white;border:1px solid #dae1eb;border-radius:8px;margin-bottom:10px;padding:12px} summary{cursor:pointer;font-weight:650} .tag{display:inline-block;font-size:10px;padding:2px 6px;background:#edf1f7;border-radius:4px;margin:7px 4px 4px 0} .rule p{font-size:12px;color:#53647b} a{color:#19549e} .node{width:100%;text-align:left;border:1px solid #dce2eb;background:#f8faff;border-radius:5px;padding:8px;margin-top:6px;color:#243b5a;overflow-wrap:anywhere;font-size:12px} .node.selected{outline:2px solid #255caa} code{display:block;white-space:pre-wrap;font:11px/1.5 monospace;max-height:80px;overflow:auto;margin-top:6px} footer{padding:12px 18px;background:white;border-top:1px solid #dae1eb;font-size:11px;color:#596b82}.status{padding:16px;background:white;border-radius:8px} .marker{pointer-events:auto;position:absolute;width:27px;height:27px;border:2px solid white;border-radius:7px;background:#b42335;color:white;box-shadow:0 1px 6px #0006;font:bold 12px system-ui;transform:translate(-50%,-50%)} .marker.review{background:#946100}.highlight{position:absolute;border:3px solid #2465bd;background:#2465bd19;pointer-events:none;border-radius:3px}
-  </style><aside aria-label="Access Lens accessibility analyzer"><header><div class="top"><div><div class="eyebrow">Accessibility inspector</div><div class="brand">◉ Access Lens <span id="buildVersion" style="font-size:10px;font-weight:400">v1.14.0</span></div></div><button class="close" aria-label="Close analyzer">×</button></div><p>A clearer view of a more accessible web.</p></header><div class="actions"><button class="primary" id="scan">Scan page</button><button id="export" disabled>↓ Export JSON</button></div><div class="meta" id="meta"></div><div class="stats"></div><div class="toolbar"><strong id="viewTitle">Findings</strong><label><input id="markers" type="checkbox" checked> Page markers</label></div><div class="results" aria-live="polite"></div><footer>Automated checks are a starting point. Manual testing is required to evaluate WCAG conformance.</footer></aside><div id="overlay"></div>`;
+  </style><aside aria-label="Access Lens accessibility analyzer"><header><div class="top"><div><div class="eyebrow">Accessibility inspector</div><div class="brand">◉ Access Lens <span id="buildVersion" style="font-size:10px;font-weight:400">v1.15.0</span></div></div><button class="close" aria-label="Close analyzer">×</button></div><p>A clearer view of a more accessible web.</p></header><div class="actions"><button class="primary" id="scan">Scan page</button><button id="export" disabled>↓ Export JSON</button></div><div class="meta" id="meta"></div><div class="stats"></div><div class="toolbar"><strong id="viewTitle">Findings</strong><label><input id="markers" type="checkbox" checked> Page markers</label></div><div class="results" aria-live="polite"></div><footer>Automated checks are a starting point. Manual testing is required to evaluate WCAG conformance.</footer></aside><div id="overlay"></div>`;
   document.documentElement.append(host);
   const $ = (s) => root.querySelector(s);
   const collapse = document.createElement('button'); collapse.className = 'close'; collapse.textContent = '-'; collapse.setAttribute('aria-label', 'Collapse sidebar'); collapse.setAttribute('aria-expanded', 'true');
@@ -66,6 +66,8 @@
   scanDetails.append($('#meta'), saveStatus, saveDetail, stateLabel, workflowStatus, historyConflictNotice, pauseButton);
   retry.style.cssText = 'margin:0 12px 6px;padding:5px 9px;align-self:flex-start;border:1px solid #c7d0df;border-radius:5px;background:white;color:#233b5d;font-size:12px';
   scanDetails.after(retry);
+  const scanFreshness=document.createElement('p');scanFreshness.id='scanFreshness';scanFreshness.className='meta';scanFreshness.hidden=true;scanFreshness.setAttribute('role','status');retry.after(scanFreshness);
+  const reviewSaveNotice=document.createElement('p');reviewSaveNotice.id='reviewSaveNotice';reviewSaveNotice.className='meta';reviewSaveNotice.hidden=true;reviewSaveNotice.setAttribute('role','status');scanFreshness.after(reviewSaveNotice);
   let reviewConflict = null, resolvingReview = false;
   const resolveReviewButton = document.createElement('button'); resolveReviewButton.id = 'resolveReviewConflict'; resolveReviewButton.textContent = 'Resolve review conflict'; resolveReviewButton.hidden = true;
   resolveReviewButton.style.cssText = retry.style.cssText; retry.after(resolveReviewButton);
@@ -195,7 +197,7 @@
   const tabs=document.createElement('div'); tabs.className='tabs'; tabs.setAttribute('aria-label','Inspection views');
   const viewLabel = document.createElement('label'); viewLabel.textContent = 'View'; viewLabel.htmlFor = 'viewSelect';
   const viewSelect = document.createElement('select'); viewSelect.id = 'viewSelect';
-  for(const name of ['Review','Details','Reference','Order','Structure','Contrast','Changes','Manual','Keyboard test','Additional checks','Sitemap','Site report']) {
+  for(const name of ['Review','Test tools','Details','Reference','Order','Structure','Contrast','Changes','Manual','Keyboard test','Additional checks','Sitemap','Site report']) {
     const option = document.createElement('option'); option.value = name; option.textContent = name === 'Manual' ? 'WCAG coverage & manual' : name; viewSelect.append(option);
   }
   viewSelect.onchange = async () => { view=viewSelect.value; guidedCriterion=''; selected=null; if(['Sitemap','Site report'].includes(view)) await refreshSitemap(); if(!disposed) { if (view === 'Site report') await loadSavedSiteReport(); else render(); } };
@@ -212,9 +214,16 @@
   extraStyle.textContent += '.manual-item{padding:12px;border:1px solid #dce2eb;border-radius:6px;background:white}.criterion-evidence{font-size:11px;color:#52657d} #wcagCoverageSummary{font-weight:650} .sitemap{padding-left:12px;overflow-wrap:anywhere}.sitemap ul{padding-left:16px}.sitemap li{margin:12px 0;list-style:none}.sitemap small{display:block;color:#52657d;font-size:11px}.sitemap details{font-size:11px}.sitemap-status{display:inline-block;text-align:center;min-width:20px;font-weight:800}.sitemap-status.issues{color:#b42335}.sitemap-status.clean{color:#257253}.sitemap-status.review{color:#956100}.sitemap-status.unknown{color:#53647b}';
   extraStyle.textContent += `header{padding:7px 12px}.brand{font-size:18px}.close{font-size:23px;line-height:24px}.actions{padding:8px 12px 6px;gap:6px;flex-wrap:nowrap}.actions button{padding:6px 9px;font-size:12px}.stats{gap:4px;padding:6px 12px 8px}.stat{padding:4px 7px;font-size:11px;white-space:nowrap}.stat strong{font-size:17px;display:inline;margin-right:5px}.tabs{margin:0;padding:6px 12px;gap:8px;align-items:center;flex-wrap:nowrap;border-top:1px solid #dce2eb}.tabs label{font-size:12px}.tabs select{flex:1;min-width:0;padding:5px;font:12px system-ui;border:1px solid #c7d0df;border-radius:5px;background:white;color:#233b5d}.toolbar{padding:6px 12px;font-size:12px}.results{flex:1 1 0;min-height:120px;padding:10px 12px}footer{padding:5px 12px;font-size:10px}#scanDetails{margin:0 12px;font-size:11px;max-height:30vh;overflow:auto}#scanDetails>summary{padding:4px 0;color:#53647b}#scanDetails[data-attention=true]>summary{color:#956100}#scanDetails .meta{padding:5px 0;font-size:11px}#scanDetails #pauseBrowsing{font-size:12px;padding:5px 8px;margin:4px 0 8px;border:1px solid #c7d0df;border-radius:5px;background:white;color:#233b5d}.view-help{font-size:11px;margin:0 0 8px;color:#53647b}.view-help summary{font-weight:500}.view-help p{margin:6px 0}.rule{margin-bottom:8px;padding:10px}`;
   $('.toolbar').before(tabs);
-  viewLabel.textContent = 'Tools';
+  viewLabel.textContent = 'All views';
   const reviewNav = document.createElement('nav'); reviewNav.className = 'review-nav'; reviewNav.setAttribute('aria-label', 'Review queues');
   tabs.before(reviewNav);
+  const workspaceNav=document.createElement('nav');workspaceNav.className='workspace-nav';workspaceNav.setAttribute('aria-label','Workspace');
+  $('.actions').after(workspaceNav);
+  for(const [name,label] of [['Review','Review'],['Test tools','Test tools'],['Site report','Reports']]){
+    const button=document.createElement('button');button.type='button';button.dataset.workspace=name;button.textContent=label;
+    button.onclick=()=>navigateWorkspace(name);workspaceNav.append(button);
+  }
+
   const pageBar = document.createElement('div'); pageBar.id = 'pageReviewBar'; pageBar.hidden = true;
   root.append(pageBar);
   const originalCollapse = collapse.onclick, originalExpand = expand.onclick;
@@ -222,9 +231,92 @@
   collapse.onclick = () => { originalCollapse(); updatePageBar(); if (!pageBar.hidden) pageBar.querySelector('button:not(:disabled)')?.focus(); };
   expand.onclick = () => { originalExpand(); pageBar.hidden = true; };
   extraStyle.textContent += `
-    aside{width:320px;background:#f5f7fb;font-size:13px;overflow:hidden}header{padding:12px;background:#fff;color:#18263a;border-bottom:1px solid #dce3ed}.brand{font-size:18px;letter-spacing:-.6px}.close{color:#33465f}.actions{padding:10px;gap:5px}.actions button{padding:6px;font-size:11px}#scan{background:#255bc2;color:#fff;border-color:#255bc2}#scanDetails{margin:0 10px}aside[data-review=true] .stats,aside[data-review=true] .toolbar,aside[data-review=true] #findingFilter,aside[data-review=true] label[for=findingFilter]{display:none}.tabs{order:8;border-top:1px solid #dce3ed;padding:8px 10px;background:#fff}.tabs select{max-width:250px}.review-nav{display:flex;flex-wrap:wrap;padding:4px 10px 0;gap:4px;border-bottom:1px solid #dce3ed}.review-nav button{flex:1 1 85px;border:0;border-bottom:3px solid transparent;padding:9px 3px;background:transparent;color:#52647d;font-size:12px}.review-nav button[aria-pressed=true]{color:#184d96;border-bottom-color:#255bc2;font-weight:700}.results{padding:12px 10px;min-height:0;overscroll-behavior:contain}footer{order:9}.review-summary{color:#52647d;font-size:12px;margin:0 0 10px}.review-picker{width:100%;padding:9px;border:1px solid #c7d0df;border-radius:6px;background:white;color:#18263a;font:inherit;margin-bottom:12px}.review-card{padding:14px;background:#fff;border:1px solid #dce3ed;border-radius:10px}.review-card h2{font-size:17px;line-height:1.35;margin:8px 0 12px}.review-card h3{font-size:12px;margin:16px 0 4px}.review-card p{font-size:12px;overflow-wrap:anywhere}.review-status{display:inline-block;background:#fff0f3;color:#a3293d;border-radius:4px;padding:3px 6px;font-size:11px;font-weight:700}.review-status.manual{background:#fff5df;color:#7b5100}.review-status.reviewed{background:#eaf6ef;color:#21674c}.review-card button,.review-shortcuts button,#pageReviewBar button{border:1px solid #c7d0df;background:#fff;color:#233b5d;border-radius:6px;padding:7px 9px;font:inherit}.review-card button.primary{background:#255bc2;color:white;border-color:#255bc2}.element-navigation{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}.element-navigation span{font-size:12px;font-weight:650}.review-card details{font-size:12px;border-top:1px solid #dce3ed;padding-top:10px;margin-top:14px}.review-card code{max-height:150px}.review-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.review-shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:11px}#pageReviewBar{pointer-events:auto;position:absolute;top:12px;left:12px;max-width:calc(100vw - 24px);padding:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#172b48;color:white;box-shadow:0 3px 16px #101e3440;border-radius:8px;font:12px/1.4 system-ui}#pageReviewBar[hidden]{display:none}#pageReviewBar span{padding:0 4px}select:focus-visible,summary:focus-visible{outline:3px solid #146cce;outline-offset:2px}
+    aside{width:320px;background:#f5f7fb;font-size:13px;overflow:hidden}header{padding:12px;background:#fff;color:#18263a;border-bottom:1px solid #dce3ed}.brand{font-size:18px;letter-spacing:-.6px}.close{color:#33465f}.actions{padding:10px;gap:5px}.actions button{padding:6px;font-size:11px}#scan{background:#255bc2;color:#fff;border-color:#255bc2}#scanDetails{margin:0 10px}aside[data-review=true] .stats,aside[data-review=true] .toolbar,aside[data-review=true] #findingFilter,aside[data-review=true] label[for=findingFilter]{display:none}.tabs{order:8;border-top:1px solid #dce3ed;padding:8px 10px;background:#fff}.tabs select{max-width:250px}.review-nav{display:flex;flex-wrap:wrap;padding:4px 10px 0;gap:4px;border-bottom:1px solid #dce3ed}.review-nav button{flex:1 1 85px;border:0;border-bottom:3px solid transparent;padding:5px 3px;background:transparent;color:#52647d;font-size:12px}.review-nav button[aria-pressed=true]{color:#184d96;border-bottom-color:#255bc2;font-weight:700}.results{padding:12px 10px;min-height:0;overscroll-behavior:contain}footer{order:9}.review-summary{color:#52647d;font-size:12px;margin:0 0 10px}.review-picker{width:100%;padding:9px;border:1px solid #c7d0df;border-radius:6px;background:white;color:#18263a;font:inherit;margin-bottom:12px}.review-card{padding:14px;background:#fff;border:1px solid #dce3ed;border-radius:10px}.review-card h2{font-size:17px;line-height:1.35;margin:8px 0 12px}.review-card h3{font-size:12px;margin:16px 0 4px}.review-card p{font-size:12px;overflow-wrap:anywhere}.review-status{display:inline-block;background:#fff0f3;color:#a3293d;border-radius:4px;padding:3px 6px;font-size:11px;font-weight:700}.review-status.manual{background:#fff5df;color:#7b5100}.review-status.reviewed{background:#eaf6ef;color:#21674c}.review-card button,.review-shortcuts button,#pageReviewBar button{border:1px solid #c7d0df;background:#fff;color:#233b5d;border-radius:6px;padding:7px 9px;font:inherit}.review-card button.primary{background:#255bc2;color:white;border-color:#255bc2}.element-navigation{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}.element-navigation span{font-size:12px;font-weight:650}.review-card details{font-size:12px;border-top:1px solid #dce3ed;padding-top:10px;margin-top:14px}.review-card code{max-height:150px}.review-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.review-shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:11px}#pageReviewBar{pointer-events:auto;position:absolute;top:12px;left:12px;max-width:calc(100vw - 24px);padding:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#172b48;color:white;box-shadow:0 3px 16px #101e3440;border-radius:8px;font:12px/1.4 system-ui}#pageReviewBar[hidden]{display:none}#pageReviewBar span{padding:0 4px}select:focus-visible,summary:focus-visible{outline:3px solid #146cce;outline-offset:2px}
   `;
   extraStyle.textContent += '.manual-item select{width:100%;padding:8px;border:1px solid #c7d0df;border-radius:6px;background:white;color:#233b5d;font:inherit}.results>button{padding:7px 9px;border:1px solid #c7d0df;border-radius:6px;background:white;color:#233b5d;font:inherit;margin-bottom:8px}';
+  let toolSearch='';
+  let layoutBatchPresentation=null;
+  const layoutInstructionsOpen=new Map();
+  const layoutStages=[['orientation-portrait','Portrait layout'],['orientation-landscape','Landscape layout'],['reflow','Reflow at 320px'],['text-resize','Text at 200%'],['text-spacing','Text spacing']];
+  const layoutLimits=Object.fromEntries(layoutStages.map(([id])=>[id,{observationLimit:100,elementLimit:5000}]));
+  let layoutLimitsEdited=false;
+  const layoutPreferencesReady=accessLensFeatures.sendRuntime({type:'access-lens-layout-limits'}).then(response=>{
+    if(layoutLimitsEdited)return;
+    for(const [id] of layoutStages)for(const key of ['observationLimit','elementLimit']){
+      const value=response?.limits?.[id]?.[key];if(Number.isSafeInteger(value)&&value>=0)layoutLimits[id][key]=value;
+    }
+  }).catch(()=>{});
+  const toolCatalog=[
+    {id:'layout',name:'Layout test batch',group:'Layout and appearance',description:'Check orientation, narrow layouts, enlarged text and spacing, with repeated cards, rows and controls grouped in the results.',view:'Additional checks',anchor:'runLayoutBatch',criteria:['1.3.4','1.4.4','1.4.10','1.4.12']},
+    {id:'contrast',name:'Contrast review',group:'Layout and appearance',description:'Inspect text contrast findings and unresolved measurements.',view:'Contrast',criteria:['1.4.3']},
+    {id:'state-contrast',name:'Hover and focus contrast',group:'Layout and appearance',description:'Choose a control and measure its hover, focus and supported outline contrast.',view:'Additional checks',anchor:'stateContrastTarget',criteria:['1.4.3','1.4.11','2.4.7']},
+    {id:'spacing',name:'Text spacing',group:'Layout and appearance',description:'Run the text-spacing measurement on its own.',view:'Additional checks',anchor:'runTextSpacing',criteria:['1.4.12']},
+    {id:'reflow',name:'Reflow at 320px',group:'Layout and appearance',description:'Measure narrow-screen overflow and clipping on its own.',view:'Additional checks',anchor:'runReflow',criteria:['1.4.10']},
+    {id:'keyboard',name:'Keyboard traversal',group:'Interaction and feedback',description:'Record real Tab navigation and automatically group focus observations.',view:'Keyboard test',anchor:'runKeyboard',criteria:['2.1.1','2.1.2','2.4.3','2.4.7','2.4.11']},
+    {id:'pointer',name:'Pointer cancellation',group:'Interaction and feedback',description:'Choose a control and observe what changes before and after release.',view:'Additional checks',anchor:'pointerTarget',criteria:['2.5.2']},
+    {id:'bypass',name:'Bypass-link behavior',group:'Interaction and feedback',description:'Choose a same-page link and observe activation and the next Tab.',view:'Additional checks',anchor:'bypassTarget',criteria:['2.4.1','2.4.3']},
+    {id:'feedback',name:'Form and status feedback',group:'Interaction and feedback',description:'Observe form error references and status updates as you use the page.',view:'Additional checks',anchor:'watchFeedback',criteria:['3.3.1','3.3.2','3.3.3','4.1.3']},
+    {id:'dialog',name:'Modal dialog behavior',group:'Interaction and feedback',description:'Open a dialog and measure focus entry, traversal, Escape and return.',view:'Additional checks',anchor:'watchDialog',criteria:['2.1.2','2.4.3','4.1.2']},
+    {id:'tooltip',name:'Hover and focus content',group:'Interaction and feedback',description:'Choose a tooltip or popup trigger and prepare its active test.',view:'Additional checks',anchor:'runTooltip',criteria:['1.4.13']},
+    {id:'discovery',name:'Discover interactive controls',group:'Interaction and feedback',description:'Find additional listener-based controls for review.',view:'Additional checks',anchor:'runControlDiscovery',criteria:['2.1.1','2.5.1','2.5.7']},
+    {id:'manual',name:'Full checklist and scope',group:'Review and reporting',description:'Record criterion decisions and project scope reviews.',view:'Manual',criteria:[]},
+    {id:'changes',name:'Verify prior fixes',group:'Review and reporting',description:'Compare earlier findings with the current scan.',view:'Changes',criteria:[]},
+    {id:'site',name:'Saved site report',group:'Review and reporting',description:'Review saved pages, findings and remaining coverage gaps.',view:'Site report',criteria:[]},
+    {id:'sitemap',name:'Page coverage',group:'Review and reporting',description:'Explore recorded pages and page states.',view:'Sitemap',criteria:[]},
+    {id:'evidence',name:'All additional measurements and evidence',group:'Review and reporting',description:'Browse all measurements, run controls and their recorded observations.',view:'Additional checks',criteria:[]}
+  ];
+  async function navigateWorkspace(name){
+    view=name;guidedCriterion='';selected=null;if(!expand.hidden)expand.onclick();
+    if(['Site report','Sitemap'].includes(name))await refreshSitemap();
+    if(disposed)return;
+    if(name==='Site report')await loadSavedSiteReport();else render();
+  }
+  async function openCatalogTool(tool){
+    await navigateWorkspace(tool.view);
+    if(disposed)return;
+    const control=tool.id==='layout'&&root.getElementById('layoutBatchResults') || tool.anchor&&root.getElementById(tool.anchor);
+    if(control?.id==='layoutBatchResults')focusLayoutResults();
+    else if(control){control.scrollIntoView({block:'center'});control.focus({preventScroll:true});}
+    else if(tool.anchor){const note=document.createElement('p');note.setAttribute('role','status');note.textContent='This tool is unavailable in the current session. Reload the latest extension and refresh the page to load its supporting tools.';$('.results').prepend(note);}
+  }
+  function appendCriterionTools(container,id){
+    const tools=toolCatalog.filter(tool=>tool.criteria.includes(id));if(!tools.length)return;
+    const section=document.createElement('section');section.className='criterion-tools';section.setAttribute('aria-label','Tools for this criterion');
+    const heading=document.createElement('h3');heading.textContent='Tools for this check';section.append(heading);
+    for(const tool of tools){const button=document.createElement('button');button.type='button';button.dataset.openTool=tool.id;button.textContent=tool.name;button.onclick=()=>openCatalogTool(tool);section.append(button);}
+    container.append(section);
+  }
+  function renderToolCatalog(results){
+    const heading=document.createElement('h2');heading.textContent='Test tools';results.append(heading);
+    const intro=document.createElement('p');intro.textContent='Find a test here, or open a suggested tool directly from a review task. Opening a tool shows its controls and instructions; it does not start a test.';results.append(intro);
+    const label=document.createElement('label');label.htmlFor='toolSearch';label.textContent='Find a tool';const input=document.createElement('input');input.type='search';input.id='toolSearch';input.placeholder='Search by task or WCAG number';input.value=toolSearch;results.append(label,input);
+    const count=document.createElement('p');count.id='toolSearchStatus';count.setAttribute('role','status');results.append(count);
+    const list=document.createElement('div');list.id='toolCatalog';results.append(list);
+    const update=()=>{
+      toolSearch=input.value;const query=toolSearch.trim().toLowerCase();list.replaceChildren();
+      const matches=toolCatalog.filter(tool=>[tool.name,tool.description,...tool.criteria].join(' ').toLowerCase().includes(query));
+      count.textContent=`${matches.length} tools available${query?' matching your search':''}.`;
+      for(const group of [...new Set(matches.map(tool=>tool.group))]){
+        const section=document.createElement('section'),title=document.createElement('h3');title.textContent=group;section.append(title);
+        for(const tool of matches.filter(tool=>tool.group===group)){
+          const card=document.createElement('article');card.className='tool-card';card.dataset.tool=tool.id;
+          const button=document.createElement('button');button.type='button';button.textContent=tool.name;button.dataset.openTool=tool.id;button.onclick=()=>openCatalogTool(tool);
+          const description=document.createElement('p');description.textContent=tool.description;card.append(button,description);
+          if(tool.criteria.length){const criteria=document.createElement('small');criteria.textContent='WCAG '+tool.criteria.join(', ');card.append(criteria);}
+          section.append(card);
+        }
+        list.append(section);
+      }
+      if(!matches.length){const empty=document.createElement('p');empty.textContent='No matching tools. Try a task such as keyboard, pointer, form, or layout.';list.append(empty);}
+    };
+    input.oninput=update;update();
+  }
+  extraStyle.textContent += 'header{padding:8px 12px}.actions{padding:6px 10px}.review-nav{padding-top:2px}.review-nav button{padding-block:4px}#scanFreshness,#reviewSaveNotice{margin:0;padding:3px 10px;line-height:1.45}#scanNotice{margin:4px 10px;padding:0}';
+  extraStyle.textContent += '.workspace-nav{display:flex;gap:5px;padding:4px 10px;background:white;border-bottom:1px solid #dce3ed}.workspace-nav button{flex:1;min-width:0;padding:7px 4px;font:600 12px system-ui;color:#344861;background:#fff;border:1px solid #c7d0df;border-radius:6px}.workspace-nav button[aria-pressed=true]{background:#e8effc;color:#184d96;border-color:#255bc2}.review-nav[hidden]{display:none}.tool-card{border:1px solid #dce3ed;border-radius:8px;background:white;padding:12px;margin:8px 0}.tool-card button,.criterion-tools button{border:1px solid #c7d0df;border-radius:6px;background:white;color:#184d96;padding:7px 9px;font:600 12px system-ui;text-align:left}.tool-card p{font-size:12px;margin:7px 0}.tool-card small{color:#52647d}.criterion-tools{border-top:1px solid #dce3ed;padding-top:8px;margin-top:12px}.criterion-tools h3{font-size:12px;margin:0 0 6px}.criterion-tools button{display:block;margin:5px 0;max-width:100%}#toolSearch{display:block;width:100%;border:1px solid #c7d0df;border-radius:6px;padding:9px;margin:6px 0;font:inherit}.results:has(#toolCatalog) h2{font-size:18px;margin-top:0}';
+  extraStyle.textContent += '.workspace-nav{padding-block:3px}.workspace-nav button{padding-block:5px}';
+  extraStyle.textContent += '.inline-review{padding:10px 0}.inline-review label{display:block;font-weight:650}.inline-review select{display:block;width:100%;margin:5px 0;padding:7px;color:#18263a;background:white;border:1px solid #c7d0df;border-radius:5px}.inline-review-status:empty{display:none}.layout-review-card{border:1px solid #c7d0df;border-radius:8px;padding:12px;margin:12px 0;background:white;min-width:0}.layout-review-card h3{font-size:16px}.layout-review-card [data-manual-status]{font-weight:650}.layout-next-step{padding:8px;background:#fff5df;color:#624600}.layout-review-card .layout-result-row{border:0;padding:0}.layout-review-card p{overflow-wrap:anywhere}';
+  extraStyle.textContent += '.layout-results{background:#fff;border:2px solid #8da9d8;border-radius:8px;padding:12px;margin:0 0 16px}.layout-results:focus{outline:3px solid #146cce;outline-offset:2px}.layout-results h2{font-size:18px;margin:0 0 8px}.layout-results h3{font-size:14px;margin:0 0 5px}.layout-results p{font-size:12px}.layout-result-row{padding:10px 0;border-top:1px solid #dce3ed}.layout-stage-outcome{font-weight:650;margin:5px 0}.layout-result-row small{display:block;color:#52647d;font-size:11px;overflow-wrap:anywhere}.layout-results button{border:1px solid #c7d0df;border-radius:5px;background:#f5f8ff;color:#184d96;padding:7px;margin-top:7px;font:12px system-ui}.layout-results details{margin:8px 0}';
+  extraStyle.textContent += '.results>*{min-width:0;max-width:100%}.results select{display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box}.results label,.layout-results{overflow-wrap:anywhere}.layout-results{min-width:0;max-width:100%}.results code{max-width:100%}';
   function reviewTasks() {
     const coverage = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays);
     return {
@@ -233,6 +325,7 @@
         ...coverage.criteria.filter(c => c.manual.status === 'fail' || c.manual.elementReviews?.some(r => r.scanId === exportReport.scanId && r.status === 'fail')).map(c => ({ key: 'criterion:' + c.id, criterion: c, title: c.id + ' · ' + c.name, nodes: [], status: 'Recorded manual failure' }))
       ],
       manual: [
+        ...accessLensFeatures.keyboardReview(exportReport).groups.map(rule=>({key:rule.id,rule,title:rule.help,nodes:rule.nodes,status:'Keyboard observation — review required'})),
         ...report.results.incomplete.map(rule => ({ key: 'gap:' + rule.id, rule, title: rule.id === 'color-contrast' ? 'Contrast measurement gaps' : rule.help, nodes: rule.nodes, status: 'No failure confirmed' })),
         ...report.inventory.alerts.map(rule => ({ key: 'alert:' + rule.id, rule, title: rule.help, nodes: rule.nodes, status: 'Review candidate' })),
         ...coverage.scopeChecks.filter(c => c.status !== 'pass' && c.status !== 'not-tested').map(c => ({ key: 'scope:' + c.id, criterion: c, title: c.name, nodes: [], status: c.status.replaceAll('-', ' ') })),
@@ -288,6 +381,80 @@
       button.onclick = () => { view = 'Review'; reviewQueue = key; reviewKey = ''; reviewElement = 0; render(); root.querySelector(`[data-queue="${key}"]`)?.focus(); }; reviewNav.append(button);
     }
   }
+  let freshnessBaseline=null,freshnessChanged=false;
+  function isInspectorNode(node){
+    const element=node?.nodeType===1?node:node?.parentElement;
+    return Boolean(element?.closest('#access-lens-extension')||element?.getRootNode().host?.id==='access-lens-extension');
+  }
+  function showScanFreshness(){
+    if(!freshnessBaseline||!exportReport)return;
+    scanFreshness.hidden=false;scanFreshness.dataset.freshness=freshnessChanged?'changed':'current';
+    const message=`${freshnessBaseline.automatic?'Automatic scan':'Scan'} · ${new Date(exportReport.scannedAt).toLocaleString()}`+(freshnessChanged?'. Page changed — scan again.':'');if(scanFreshness.textContent!==message)scanFreshness.textContent=message;scanFreshness.title=freshnessChanged?'The page changed after this scan. Choose Scan page to refresh the findings.':'Showing the completed scan for this page state.';
+  }
+  function checkScanFreshness(){
+    if(!freshnessBaseline||scanController||globalThis.__accessLensScanLock||globalThis.__accessLensMeasuring)return;
+    if(location.href!==freshnessBaseline.address||innerWidth!==freshnessBaseline.width||innerHeight!==freshnessBaseline.height)freshnessChanged=true;
+    showScanFreshness();
+  }
+  const freshnessObserver=new MutationObserver(records=>{
+    if(!freshnessBaseline||scanController||globalThis.__accessLensScanLock||globalThis.__accessLensMeasuring)return;
+    if(records.some(record=>!isInspectorNode(record.target)&&!(record.type==='childList'&&[...record.addedNodes,...record.removedNodes].every(node=>isInspectorNode(node)||node.nodeType===1&&node.localName==='script'))))freshnessChanged=true;
+    showScanFreshness();
+  });
+  function watchScanFreshness(automatic){
+    freshnessObserver.disconnect();freshnessChanged=false;
+    freshnessBaseline={automatic,address:location.href,width:innerWidth,height:innerHeight};
+    const watch=scope=>{freshnessObserver.observe(scope,{subtree:true,childList:true,characterData:true,attributes:true});for(const element of scope.querySelectorAll('*'))if(element.id!=='access-lens-extension'&&element.shadowRoot)watch(element.shadowRoot);};
+    watch(document.documentElement);showScanFreshness();
+  }
+  const onFreshnessInput=event=>{if(!freshnessBaseline||event.composedPath().some(node=>node.id==='access-lens-extension')||scanController||globalThis.__accessLensMeasuring)return;freshnessChanged=true;showScanFreshness();};
+  window.addEventListener('input',onFreshnessInput,true);window.addEventListener('change',onFreshnessInput,true);
+  const freshnessTimer=setInterval(checkScanFreshness,1000);
+  const pendingReviewSaves=new Set();
+  async function recordInlineDecision(id,status){
+    const snapshot=exportReport,session=activeSession;
+    const attribution=await auditorAttribution();
+    if(snapshot!==exportReport||session!==activeSession||$('#scan').disabled)throw new Error('The scan changed. Review the current result before saving.');
+    session.checklist[id]={status,checkedAt:new Date().toISOString(),attribution,
+      ...(session.checklist[id]?.elementReviews?{elementReviews:session.checklist[id].elementReviews}:{})};
+    snapshot.manualChecks=session.checklist;snapshot.wcagCoverage=accessLensWorkflow.coverage(snapshot,scanPolicy.staleDays);
+    renderReviewNavigation();
+    await remember();
+    if(snapshot!==exportReport)return {changed:true};
+    await refreshSitemap(true);
+    if(snapshot!==exportReport)return {changed:true};
+    const saved=await saveReport(true,true);
+    if(!saved||saved.error)throw new Error('The decision is in this panel, but saving failed. Use Retry save before closing.');
+    return saved;
+  }
+  function appendInlineReview(container,id,onSaved){
+    const controls=document.createElement('div');controls.className='inline-review';controls.dataset.inlineReview=id;
+    const label=document.createElement('label');label.textContent='Your manual review ';
+    const select=document.createElement('select');select.dataset.manualDecision=id;select.setAttribute('aria-label',`Manual review for ${accessLensWorkflow.criteria.find(criterion=>criterion.id===id)?.title||id}`);
+    for(const [value,text] of [['not-tested','Not reviewed yet'],['pass','Pass'],['fail','Fail'],['not-applicable','Not applicable']]){
+      if(id.startsWith('scope-')&&value==='not-applicable')continue;
+      const option=document.createElement('option');option.value=value;option.textContent=text;select.append(option);
+    }
+    select.value=activeSession.checklist[id]?.status||'not-tested';label.append(select);controls.append(label);
+    const save=document.createElement('button');save.type='button';save.dataset.saveReview=id;save.dataset.layoutReview=id;save.textContent='Save review';
+    const status=document.createElement('p');status.setAttribute('role','status');status.className='inline-review-status';
+    select.disabled=save.disabled=pendingReviewSaves.has(id);
+    save.onclick=async()=>{
+      if(pendingReviewSaves.has(id))return;pendingReviewSaves.add(id);reviewSaveNotice.hidden=true;
+      select.disabled=save.disabled=true;status.textContent='Saving review…';
+      try{
+        const result=await recordInlineDecision(id,select.value);
+        if(disposed)return;
+        if(result.changed){status.textContent='The scan changed. Open the current result.';return;}
+        const scroll=$('.results').scrollTop;
+        onSaved?.();
+        const current=root.querySelector(`[data-inline-review="${id}"]`);
+        if(current){current.querySelector('[role="status"]').textContent=result.queued?'Review recorded and queued locally. Restore folder access to finish saving.':'Review recorded.';current.querySelector('select').focus({preventScroll:true});$('.results').scrollTop=scroll;}else{reviewSaveNotice.hidden=false;reviewSaveNotice.textContent='Manual review saved. Choose the next pending check.';}
+      }catch(error){const target=root.querySelector(`[data-inline-review="${id}"] [role="status"]`)||status;target.textContent=error.message||'The review could not be saved. Check Settings and retry.';}
+      finally{pendingReviewSaves.delete(id);select.disabled=save.disabled=false;const current=root.querySelector(`[data-inline-review="${id}"]`);if(current){current.querySelector('select').disabled=false;current.querySelector('button').disabled=false;}}
+    };
+    controls.append(save,status);container.append(controls);
+  }
   function renderReview(results) {
     const queues = reviewTasks(); renderReviewNavigation(queues);
     const tasks = queues[reviewQueue]; let task = tasks.find(t => t.key === reviewKey);
@@ -302,6 +469,7 @@
     const card = document.createElement('section'); card.className = 'review-card';
     const status = document.createElement('span'); status.className = 'review-status ' + (reviewQueue === 'issues' ? '' : reviewQueue); status.textContent = task.status; card.append(status);
     const heading = document.createElement('h2'); heading.textContent = task.title; card.append(heading);
+    if(task.criterion)appendCriterionTools(card,task.criterion.id);
     const paragraph = (title, text) => { const h = document.createElement('h3'); h.textContent = title; const p = document.createElement('p'); p.textContent = text; card.append(h, p); };
     const action = (text, handler, primary = false) => { const b = document.createElement('button'); b.textContent = text; if (primary) b.className = 'primary'; b.onclick = handler; return b; };
     if (task.nodes.length) {
@@ -319,27 +487,28 @@
       paragraph('Next step', reviewQueue === 'issues' ? guidance.fix : task.rule.icon ? 'Review this candidate in context and record the relevant criterion decision. A review candidate is not a confirmed failure.' : 'Inspect this element and record the relevant criterion review. An incomplete measurement is not a confirmed failure.');
       const details = document.createElement('details'); details.innerHTML = '<summary>Developer details</summary>';
       const selector = document.createElement('code'); selector.className = 'element-selector'; selector.textContent = node.target.join(' → ');
-      const html = document.createElement('code'); html.textContent = node.html || ''; details.append(selector,html,action('Open full evidence', () => { category = reviewQueue === 'issues' ? 'violations' : 'incomplete'; openReviewTool('Details'); revealIssue(node); })); card.append(details);
+      const html = document.createElement('code'); html.textContent = node.html || ''; details.append(selector,html,action('Open full evidence', () => { if(task.rule.id.startsWith('keyboard-'))openReviewTool('Keyboard test');else{category = reviewQueue === 'issues' ? 'violations' : 'incomplete'; openReviewTool('Details'); revealIssue(node);} })); card.append(details);
       if (node.failureSummary) { const explanation = document.createElement('p'); explanation.textContent = node.failureSummary; details.append(explanation); }
       if (!resolve(node.target)) paragraph('Element unavailable', 'The page has changed. Scan again to refresh its location.');
       const actions = document.createElement('div'); actions.className = 'review-actions';
       if (task.rule.id === 'color-contrast' && task.nodes.some(n => ['off-screen','limit-reached'].includes(n.secondPass?.reason))) actions.append(action('Continue measurements', continueContrastScan));
-      actions.append(action(reviewQueue === 'issues' ? 'Rescan after fixing' : 'Review WCAG checks', () => reviewQueue === 'issues' ? scan() : openReviewTool('Manual'))); card.append(actions);
+      actions.append(action(reviewQueue === 'issues' ? 'Rescan after fixing' : 'Review WCAG checks', () => reviewQueue === 'issues' ? scan() : openReviewTool('Manual',task.rule.criteria?.[0]))); card.append(actions);
     } else if (task.rule) {
       selected = null; paragraph('Automated result', `${task.rule.nodes.length} element checks passed this rule in the scanned state. Other requirements and unvisited states remain unevaluated.`);
       card.append(action('View automated evidence', () => { category='passes'; openReviewTool('Details'); }));
     } else {
       selected = null; paragraph('How to check', task.criterion.instruction);
       paragraph('Review scope', 'Check relevant elements and page states before recording a criterion decision. Existing automated failures cannot be overridden by a manual pass.');
+      appendInlineReview(card,task.criterion.id,()=>render());
       card.append(action(reviewQueue === 'reviewed' ? 'View recorded review' : 'Open guided review', () => openReviewTool('Manual', task.criterion.id), true));
     }
     results.append(card);
     const shortcuts = document.createElement('div'); shortcuts.className = 'review-shortcuts';
-    shortcuts.append(action('Keyboard test', () => openReviewTool('Keyboard test')), action('Additional checks', () => openReviewTool('Additional checks')), action('Verify prior fixes', () => openReviewTool('Changes'))); results.append(shortcuts);
+    shortcuts.append(action('Keyboard test', () => openReviewTool('Keyboard test')), action('Test tools', () => openReviewTool('Test tools')), action('Verify prior fixes', () => openReviewTool('Changes'))); results.append(shortcuts);
     updatePageBar(); position();
   }
   function unfilteredRules() {
-    if (['Changes', 'Manual', 'Keyboard test', 'Additional checks', 'Sitemap', 'Site report'].includes(view)) return [];
+    if (['Changes', 'Manual', 'Test tools', 'Keyboard test', 'Additional checks', 'Sitemap', 'Site report'].includes(view)) return [];
     if(view==='Order') return report.inventory.order;
     if(view==='Structure') return report.inventory.structure;
     if(view==='Contrast') return [...report.results.violations,...report.results.incomplete].filter(r=>r.id==='color-contrast');
@@ -579,6 +748,15 @@
     results.insertBefore(setupTitle, help); results.insertBefore(setup, help);
     const run = exportReport.keyboardTest;
     if (!run) { const empty = document.createElement('p'); empty.textContent = 'No keyboard transcript for this page state yet.'; results.append(empty); return; }
+    const triage=accessLensFeatures.keyboardReview(exportReport),analysis=document.createElement('section');analysis.id='keyboardTriage';
+    const heading=document.createElement('h3');heading.textContent='Automatic transcript review';analysis.append(heading);
+    const scope=document.createElement('p');scope.textContent=triage.current?`${triage.groups.reduce((sum,group)=>sum+group.nodes.length,0)} grouped observations across ${triage.groups.length} review topics. Repeated targets are grouped within each topic. ${triage.truncated?'Observation limit reached. ':''}These observations do not automatically pass or fail a keyboard criterion.`:'This transcript belongs to an earlier or unverified scan/state. Run a fresh traversal for current review tasks.';analysis.append(scope);
+    for(const group of triage.groups){
+      const action=document.createElement('button');action.textContent=`${group.help}: ${group.nodes.length}`;
+      action.onclick=()=>{view='Review';reviewQueue='manual';reviewKey=group.id;reviewElement=0;render();};analysis.append(action);
+    }
+    if(triage.current&&!triage.groups.length){const note=document.createElement('p');note.textContent='No supported indicators found in the recorded steps. Task operation, unvisited controls, focus appearance, and meaningful order still need review.';analysis.append(note);}
+    results.append(analysis);
     const summary = document.createElement('p'); summary.id = 'keyboardSummary';
     const reasons = { 'focus-left-document': 'focus moved outside the webpage; keep this tab active and begin traversal from the webpage', 'frame-boundary': 'reached an embedded frame', 'step-limit-reached': 'reached the selected step limit', 'stopped-by-user': 'stopped by the user', 'driver-unavailable': 'keyboard driver disconnected', 'driver-disconnected': 'browser debugger disconnected', 'debugger-canceled': 'canceled from the browser debugging banner; leave the banner open during testing', 'time-limit': 'reached the test time limit', 'disabled-in-settings': 'keyboard testing disabled in Settings', 'page-navigated': 'page navigated', 'browser-or-worker-restarted': 'browser or extension restarted' };
     summary.textContent = `${run.status}: ${reasons[run.reason] || run.reason || 'recording'} - ${Math.max(0, run.entries.length - 1)} key presses. ${run.startedAt}. Human review required. This does not pass WCAG keyboard checks.`;
@@ -879,7 +1057,7 @@
     document.addEventListener('keydown',escape,true);
     host.style.setProperty('display','none','important');
     try {
-      check = await accessLensChecks.reflow({signal:spacingController.signal, resize:async()=>{
+      check = await accessLensChecks.reflow({...layoutLimits.reflow,signal:spacingController.signal, resize:async()=>{
         const response = await accessLensFeatures.sendRuntime({type:'access-lens-reflow',action:'begin'});
         if (!response?.token || response.error) throw new Error(response?.error || 'Reflow driver unavailable.');
         token = response.token;
@@ -898,6 +1076,64 @@
       if (!disposed) {
         render(); root.querySelector('#runReflow')?.focus({preventScroll:true});
         if (check && location.href === address) { await refreshSitemap(true); await saveReport(true,true); }
+      }
+    }
+  }
+  async function runPointerWatch(element) {
+    if(!exportReport||spacingController||keyboardController||tooltipController||discoveryRunning||globalThis.__accessLensScanLock)return;
+    const snapshot=exportReport,address=location.href.split('#')[0],controller=new AbortController();
+    spacingController=controller;globalThis.__accessLensScanLock=true;checksError='';
+    const controls=[$('#scan'),$('#export'),viewSelect,stateSlot],disabled=controls.map(control=>control.disabled);controls.forEach(control=>{control.disabled=true;});
+    const notice=document.createElement('div');notice.id='pointerWatchNotice';notice.setAttribute('role','region');notice.setAttribute('aria-label','Pointer cancellation observation');
+    notice.style.cssText='pointer-events:auto;position:fixed;bottom:12px;right:12px;padding:12px;max-width:340px;background:#172b48;color:white;font:13px system-ui;border-radius:6px';
+    const instructions=document.createElement('p');instructions.textContent='Press and hold the selected control. Wait for the press observation, move outside the control, then release. The tool observes your actions without sending input. You have 30 seconds.';
+    const stop=document.createElement('button');stop.tabIndex=-1;stop.textContent='Stop pointer test';stop.onclick=()=>controller.abort();notice.append(instructions,stop);root.append(notice);
+    const measuring=globalThis.__accessLensMeasuring;globalThis.__accessLensMeasuring=true;$('#overlay').replaceChildren();$('aside').style.display='none';expand.hidden=true;
+    const escape=event=>{if(event.key==='Escape')controller.abort();};document.addEventListener('keydown',escape,true);
+    let check;
+    try{check=await accessLensChecks.watchPointerCancellation({element,signal:controller.signal,onProgress:()=>{instructions.textContent='Press observed. Move outside the control and release to test cancellation.';}});}
+    catch{checksError='Pointer observation was interrupted. Select a current control and retry.';}
+    finally{
+      notice.remove();document.removeEventListener('keydown',escape,true);
+      if(measuring===undefined)delete globalThis.__accessLensMeasuring;else globalThis.__accessLensMeasuring=measuring;
+      spacingController=null;globalThis.__accessLensScanLock=false;controls.forEach((control,index)=>{control.disabled=disabled[index];});
+      if(!disposed){
+        $('aside').style.display='';expand.hidden=true;
+        if(check&&snapshot===exportReport&&location.href.split('#')[0]===address){
+          snapshot.supplementalChecks.checks.push(check);snapshot.wcagCoverage=accessLensWorkflow.coverage(snapshot,scanPolicy.staleDays);
+          view='Additional checks';render();await refreshSitemap(true);await saveReport(true,true);
+        }else render();
+        root.querySelector('#watchPointer')?.focus({preventScroll:true});
+      }
+    }
+  }
+  async function runBypassWatch(element) {
+    if(!exportReport||spacingController||keyboardController||tooltipController||discoveryRunning||globalThis.__accessLensScanLock)return;
+    const snapshot=exportReport,address=location.href.split('#')[0],controller=new AbortController();
+    spacingController=controller;globalThis.__accessLensScanLock=true;checksError='';
+    const controls=[$('#scan'),$('#export'),viewSelect,stateSlot],disabled=controls.map(control=>control.disabled);controls.forEach(control=>{control.disabled=true;});
+    const notice=document.createElement('div');notice.id='bypassWatchNotice';notice.setAttribute('role','region');notice.setAttribute('aria-label','Bypass-link observation');
+    notice.style.cssText='pointer-events:auto;position:fixed;top:12px;right:12px;padding:12px;max-width:340px;background:#172b48;color:white;font:13px system-ui;border-radius:6px';
+    const instructions=document.createElement('p');instructions.textContent='Reach the selected link using the keyboard and activate it with Enter. Then press Tab once. The tool observes your actions without activating the page. You have 30 seconds.';
+    const stop=document.createElement('button');stop.tabIndex=-1;stop.textContent='Stop bypass test';stop.onclick=()=>controller.abort();notice.append(instructions,stop);root.append(notice);
+    const measuring=globalThis.__accessLensMeasuring;globalThis.__accessLensMeasuring=true;$('#overlay').replaceChildren();$('aside').style.display='none';expand.hidden=true;
+    const escape=event=>{if(event.key==='Escape')controller.abort();};document.addEventListener('keydown',escape,true);
+    let check;
+    try{check=await accessLensChecks.watchBypass({element,signal:controller.signal,onProgress:()=>{instructions.textContent='Activation observed. Press Tab once on the page to measure where keyboard navigation continues.';}});}
+    catch{checksError='Select a current same-page link, then retry.';}
+    finally{
+      notice.remove();document.removeEventListener('keydown',escape,true);
+      if(measuring===undefined)delete globalThis.__accessLensMeasuring;else globalThis.__accessLensMeasuring=measuring;
+      spacingController=null;globalThis.__accessLensScanLock=false;controls.forEach((control,index)=>{control.disabled=disabled[index];});
+      if(!disposed){
+        $('aside').style.display='';expand.hidden=true;
+        if(check&&snapshot===exportReport&&location.href.split('#')[0]===address){
+          const previous=(snapshot.supplementalChecks.checks||[]).filter(item=>item.id==='bypass-behavior').length;
+          if(previous>=100){checksError='This scan contains 100 bypass observations. Start a fresh scan before another test.';}
+          else{snapshot.supplementalChecks.checks.push(check);snapshot.wcagCoverage=accessLensWorkflow.coverage(snapshot,scanPolicy.staleDays);}
+          view='Additional checks';render();await refreshSitemap(true);await saveReport(true,true);
+        }else render();
+        root.querySelector('#watchBypass')?.focus({preventScroll:true});
       }
     }
   }
@@ -935,11 +1171,15 @@
   }
   async function runLayoutBatch() {
     if (!exportReport || spacingController || keyboardController || discoveryRunning || tooltipController || globalThis.__accessLensScanLock) return;
+    await layoutPreferencesReady;
+    const invalid=root.querySelector('#layoutBatchConfig input:invalid');if(invalid){root.getElementById('layoutBatchConfig').open=true;invalid.reportValidity();invalid.focus();return;}
     const snapshot=exportReport, address=location.href;
     const display=host.style.getPropertyValue('display'), priority=host.style.getPropertyPriority('display');
     const controls=[$('#scan'),$('#export'),viewSelect,stateSlot], disabled=controls.map(control=>control.disabled);
     spacingController=new AbortController(); const signal=spacingController.signal;
     globalThis.__accessLensScanLock=true; checksError=''; controls.forEach(control=>{control.disabled=true;});
+    layoutBatchPresentation={report:snapshot,startedAt:new Date().toISOString(),checks:new Map(),finishedAt:null};
+    const presentation=layoutBatchPresentation;
     const escape=event=>{if(event.key==='Escape')spacingController?.abort();};
     document.addEventListener('keydown',escape,true); host.style.setProperty('display','none','important');
     let token, changed=false;
@@ -955,17 +1195,24 @@
       if(check.id==='text-spacing')snapshot.textSpacingTest=check;
       else {
         const {id,name,criteria,recordedAt,startedAt,finishedAt,status,reason,observations,truncated,inspectedElements,sampledElements}=check;
-        const entry={id,name,criteria,recordedAt:recordedAt||startedAt,finishedAt,status,reason:reason||'geometric-measurements-only',
-          observations:[...observations,...(check.overrideProblems||[])].slice(0,100),truncated:Boolean(truncated||observations.length+(check.overrideProblems?.length||0)>100),
+        const entry={id,name,criteria,recordedAt:recordedAt||startedAt,finishedAt,status,reason:reason||(check.overrideProblems?.length?'style-overrides-unverified':'geometric-measurements-only'),
+          observations:[...observations,...(check.overrideProblems||[])],truncated:Boolean(truncated),observationLimit:check.observationLimit,elementLimit:check.elementLimit,
           inspectedElements:inspectedElements??sampledElements,reviewRequired:true,completeEnumeration:false};
         snapshot.supplementalChecks.checks=snapshot.supplementalChecks.checks.filter(item=>item.id!==id).concat(entry);
       }
+      presentation.checks.set(check.id,check);
       changed=true; return true;
     };
     try {
+      const budgets=Object.values(layoutLimits).map(value=>value.elementLimit);
+      const components=accessLensChecks.repeatedComponents({elementLimit:budgets.includes(0)?0:Math.max(...budgets)});
+      presentation.groups=components.groups;presentation.componentScope=components;
+      const groups=components.groups.map(group=>({...group,id:'layout-components'}));
+      snapshot.supplementalChecks.checks=snapshot.supplementalChecks.checks.filter(check=>check.id!=='layout-components').concat(groups);
+      changed=true;
       for(const profile of ['portrait','landscape','reflow']) {
         signal.throwIfAborted();
-        const check=await accessLensChecks.reflow({signal,profile,resize:async()=>{
+        const check=await accessLensChecks.reflow({...layoutLimits[profile==='reflow'?'reflow':'orientation-'+profile],signal,profile,resize:async()=>{
           const response=await accessLensFeatures.sendRuntime({type:'access-lens-reflow',action:'begin',profile});
           if(!response?.token || response.error)throw new Error(response?.error||'Viewport testing unavailable');
           token=response.token;
@@ -975,9 +1222,9 @@
         if(check.reason==='viewport-unavailable')checksError='Some viewport tests were unavailable. Close DevTools and retry with this tab active.';
       }
       signal.throwIfAborted();
-      if(!keep(await accessLensChecks.textSpacing({signal,resizeText:true})))return;
+      if(!keep(await accessLensChecks.textSpacing({...layoutLimits['text-resize'],signal,resizeText:true})))return;
       signal.throwIfAborted();
-      keep(await accessLensChecks.textSpacing({signal}));
+      keep(await accessLensChecks.textSpacing({...layoutLimits['text-spacing'],signal}));
     } catch { checksError=signal.aborted?'Layout batch stopped. Completed measurements were retained.':'Layout batch interrupted. Completed measurements were retained; retry remaining checks.'; }
     finally {
       await restore().catch(()=>{checksError='Could not restore the viewport. Reload this tab.';});
@@ -986,8 +1233,10 @@
       spacingController=null;globalThis.__accessLensScanLock=false;controls.forEach((control,index)=>{control.disabled=disabled[index];});
       if(!disposed && snapshot===exportReport && location.href===address){
         snapshot.wcagCoverage=accessLensWorkflow.coverage(snapshot,scanPolicy.staleDays);
-        render();root.querySelector('#runLayoutBatch')?.focus({preventScroll:true});
+        presentation.finishedAt=new Date().toISOString();
+        render();focusLayoutResults();
         if(changed){await refreshSitemap(true);await saveReport(true,true);}
+        if(!disposed&&snapshot===exportReport&&view==='Additional checks')focusLayoutResults();
       }
     }
   }
@@ -999,7 +1248,7 @@
     globalThis.__accessLensScanLock = true;
     $('#scan').disabled = true; $('#export').disabled = true; viewSelect.disabled = true;
     $('#runTextSpacing').disabled = true;
-    try { snapshot.textSpacingTest = await accessLensChecks.textSpacing({ signal: spacingController.signal }); }
+    try { snapshot.textSpacingTest = await accessLensChecks.textSpacing({ ...layoutLimits['text-spacing'], signal: spacingController.signal }); }
     catch { checksError = 'Text-spacing test was interrupted. Review the page and try again.'; }
     finally {
       globalThis.__accessLensScanLock = false; spacingController = null;
@@ -1035,11 +1284,209 @@
   function cancelControlDiscovery() {
     if (discoveryRunning) accessLensFeatures.sendRuntime({ type: 'access-lens-control-discovery', action: 'cancel' }).catch(() => {});
   }
+  function componentNodeWithin(instance,target){
+    return Array.isArray(target)&&target.length>=instance.length&&instance.every((part,index)=>index<instance.length-1?part===target[index]:part===target[index]||target[index]?.startsWith(part+' > '));
+  }
+  function focusLayoutResults(){
+    const summary=root.getElementById('layoutBatchResults');
+    if(summary){
+      const focus=()=>{if(!disposed&&view==='Additional checks'&&summary.isConnected){$('.results').scrollTop=0;summary.focus({preventScroll:true});}};
+      focus();requestAnimationFrame(focus);
+    }
+  }
+  function renderLayoutResults(results){
+    const presentation=layoutBatchPresentation?.report===exportReport?layoutBatchPresentation:null;
+    const definitions=[['orientation-portrait','Portrait layout','1.3.4'],['orientation-landscape','Landscape layout','1.3.4'],['reflow','Reflow at 320px','1.4.10'],['text-resize','Text at 200%','1.4.4'],['text-spacing','Text spacing','1.4.12']];
+    const records=presentation?presentation.checks:new Map((exportReport.supplementalChecks?.checks||[]).filter(check=>definitions.some(([id])=>id===check.id)).map(check=>[check.id,check]));
+    if(!presentation&&exportReport.textSpacingTest)records.set('text-spacing',exportReport.textSpacingTest);
+    if(!presentation&&!records.size)return;
+    const observations=check=>[...(check?.observations||[]),...(check?.overrideProblems||[])];
+    const completed=definitions.filter(([id])=>records.get(id)?.status==='completed-for-scope'&&!records.get(id)?.truncated).length;
+    const total=definitions.reduce((sum,[id])=>sum+observations(records.get(id)).length,0);
+    const interrupted=definitions.filter(([id])=>records.get(id)?.status==='interrupted').length;
+    const limited=records.size-completed-interrupted;
+    const section=document.createElement('section');section.id='layoutBatchResults';section.className='layout-results';section.tabIndex=-1;section.setAttribute('aria-labelledby','layoutResultsTitle');
+    const heading=document.createElement('h2');heading.id='layoutResultsTitle';heading.textContent='Layout batch results';section.append(heading);
+    const outcome=document.createElement('p');outcome.id='layoutBatchOutcome';outcome.setAttribute('role','status');
+    outcome.textContent=presentation
+      ? `${records.size===5&&!interrupted?'Batch finished':'Batch stopped'}: ${records.size} of 5 checks attempted. ${completed} complete, ${limited} limited${interrupted?`, ${interrupted} interrupted`:''}. ${total} review observations, not confirmed WCAG failures.`
+      : `Recorded layout measurements: ${records.size} of 5 checks have saved results. Each check shows its own outcome and time.`;
+    section.append(outcome);
+    const reviewBox=document.createElement('section');reviewBox.setAttribute('aria-label','Record layout review results');
+    const reviewHeading=document.createElement('h3');reviewHeading.textContent='Record your review results';reviewBox.append(reviewHeading);
+    const reviewHelp=document.createElement('p');reviewHelp.textContent='Inspect the observations, follow the manual steps, then save your decision here. Automated failures remain part of the result.';reviewBox.append(reviewHelp);
+    const reviewCards=new Map();
+    const latestCoverage=accessLensWorkflow.coverage(exportReport,scanPolicy.staleDays);
+    const pending=id=>{const criterion=latestCoverage.criteria.find(item=>item.id===id);return !criterion?.manual?.status||criterion.manual.status==='not-tested'||accessLensFeatures.stale(criterion.manual.checkedAt,scanPolicy.staleDays)||criterion.status==='needs-revalidation'||Date.parse(criterion.manual.checkedAt)<Math.max(Date.parse(exportReport.scannedAt),...definitions.filter(([, ,mapped])=>mapped===id).map(([stage])=>Date.parse(records.get(stage)?.finishedAt||records.get(stage)?.recordedAt||records.get(stage)?.startedAt)||0));};
+    const reviewIds=['1.3.4','1.4.10','1.4.4','1.4.12'];
+    const progress=document.createElement('p');progress.id='layoutReviewProgress';progress.textContent=`${reviewIds.filter(id=>!pending(id)).length} of 4 manual reviews recorded for the current evidence.`;reviewBox.append(progress);
+    const next=document.createElement('button');next.type='button';next.id='continueLayoutReview';next.textContent='Continue review';next.disabled=!reviewIds.some(pending);next.onclick=()=>{
+      const id=reviewIds.find(pending),control=root.querySelector(`[data-manual-decision="${id}"]`);control?.scrollIntoView({block:'center'});control?.focus({preventScroll:true});
+    };reviewBox.append(next);
+    for(const [criterion,label] of [['1.3.4','Orientation'],['1.4.10','Reflow'],['1.4.4','Resize text'],['1.4.12','Text spacing']]){
+      const decision=exportReport.manualChecks?.[criterion];
+      const guide=document.createElement('article');guide.className='layout-review-card';guide.dataset.layoutGuide=criterion;reviewCards.set(criterion,guide);
+      const instructions=document.createElement('details');instructions.className='layout-instructions';instructions.open=layoutInstructionsOpen.get(criterion)??false;instructions.ontoggle=()=>layoutInstructionsOpen.set(criterion,instructions.open);
+      const instructionsTitle=document.createElement('summary');instructionsTitle.textContent='How to review';instructions.append(instructionsTitle);
+      const manualLabels={'pass':'Manual review: Pass','fail':'Manual review: Fail','not-applicable':'Manual review: Not applicable','not-tested':'Manual review pending'};
+      const manualLabel=decision?.status&&decision.status!=='not-tested'&&pending(criterion)?'Manual review needs revalidation':manualLabels[decision?.status]||'Manual review pending';
+      const guideTitle=document.createElement('div');
+      const cardTitle=document.createElement('h3');cardTitle.textContent=label;guide.append(cardTitle);
+      const manualTitle=document.createElement('p');manualTitle.dataset.manualStatus=criterion;manualTitle.textContent=manualLabel;guideTitle.append(manualTitle);
+      for(const [id,name,mapped] of definitions){
+        if(mapped!==criterion)continue;
+        const check=records.get(id),items=observations(check),scanSummary=document.createElement('span');scanSummary.dataset.layoutScanSummary=id;scanSummary.style.cssText='display:block;font-weight:normal;margin:4px 0 8px;line-height:1.5';
+        let result=!check?(presentation?'Not run in this attempt.':'No saved measurement.'):
+          check.status==='interrupted'?`Interrupted; ${items.length} observation(s) retained.`:
+          items.length?`${items.length} observation(s) need review.`:'No layout indicators found in the measured scope.';
+        if(check&&(check.status==='limited'||check.truncated)){
+          const reason={'observation-limit':'Observation limit reached.','element-limit':'Element limit reached.','style-overrides-unverified':'Text settings could not be verified.','viewport-unavailable':'Requested viewport unavailable.','page-changed':'Page changed during measurement.'}[check.reason]||(check.overrideProblems?.length?'Text settings could not be verified.':'Measurement could not be fully verified.');
+          result=(items.length?`${items.length} observation(s) retained. `:'')+'Limited: '+reason;
+        }
+        const detected=[
+          [items.filter(item=>item.measurements?.hiddenAfterLayout).length,'hidden after resizing'],
+          [items.filter(item=>item.measurements?.horizontal).length,'horizontal overflow/clipping'],
+          [items.filter(item=>item.measurements?.vertical).length,'vertical clipping'],
+          [items.filter(item=>item.measurements?.afterExcessX!==undefined).length,'clipping after text changes']
+        ].filter(([count])=>count).map(([count,type])=>`${count} ${type}`);
+        if(detected.length)result+=' Observed: '+detected.join('; ')+'.';
+        scanSummary.textContent=`Automated scan — ${name}: ${result}`;guideTitle.append(scanSummary);
+      }
+      guide.append(guideTitle);
+      const criterionCoverage=latestCoverage.criteria.find(item=>item.id===criterion);
+      if(criterionCoverage?.rules.violations.length){
+        const known=document.createElement('p');known.className='layout-known-failures';
+        const failures=exportReport.results.violations.filter(rule=>criterionCoverage.rules.violations.includes(rule.id));
+        known.textContent='Automated issues remain: '+failures.map(rule=>rule.help||rule.id).join('; ')+'. A manual Pass does not clear these findings.';guide.append(known);
+        const inspectIssues=document.createElement('button');inspectIssues.type='button';inspectIssues.textContent='Review detected issues';inspectIssues.onclick=()=>{reviewQueue='issues';reviewKey='issue:'+failures[0].id;navigateWorkspace('Review');};guide.append(inspectIssues);
+      }
+      const steps={
+        '1.3.4':['On a phone or tablet, open this page in portrait, then rotate it to landscape. A desktop viewport check alone does not verify a device orientation lock.','In both orientations, scroll through the page and use menus, forms and dialogs. Check that content and controls remain available.','Record Fail if the site restricts orientation without an essential reason. Record Pass only after reviewing both orientations and any exceptions.'],
+        '1.4.10':['Reset browser zoom to 100%. In browser developer tools, enable the device toolbar and set the viewport width to 320 CSS pixels.','Scroll through the page and use menus, forms and dialogs. Look for missing content, cut-off text or controls, and text that needs both horizontal and vertical scrolling.','Review genuine two-dimensional content, such as data tables or maps, separately; their exception does not cover surrounding text. Restore the viewport after testing.'],
+        '1.4.4':['Use the browser menu to increase Zoom from 100% to 200%. Do not use an operating-system screen magnifier.','Read the whole page, then use menus, fields, buttons and dialogs. Look for text that disappears, overlaps or is cut off, and controls that stop working.','Record Fail for loss of content or functionality caused by resizing, accounting for captions and images-of-text exceptions. Record Pass only after checking the relevant states. Reset zoom to 100% afterward.'],
+        '1.4.12':['Open the Text Spacing Bookmarklet page linked below. Drag its Text Spacing link to your bookmarks bar (or right-click it and save it as a bookmark). Return to the page being tested and select that bookmark.','Apply all four settings together: line height 1.5 times font size, paragraph spacing 2 times font size, letter spacing 0.12em and word spacing 0.16em. Keep the font family and other properties unchanged.','Read the page and use menus, fields, buttons and dialogs. Check for unreadable overlap, unavailable text or controls, and lost functionality. If the settings did not actually apply, leave the result Not tested.','Record Fail when the applied spacing causes loss of content or functionality; consider language/script exceptions. Record Pass only after checking the relevant states. Reload the page to remove the temporary spacing.']
+      };
+      const list=document.createElement('ol');for(const text of steps[criterion]){const item=document.createElement('li');item.textContent=text;list.append(item);}instructions.append(list);
+      if(criterion==='1.4.10'){const decisionHelp=document.createElement('p');decisionHelp.textContent='Record Fail for loss of content or functionality, or two-direction scrolling outside applicable exceptions. Record Pass only after checking the relevant page states.';instructions.append(decisionHelp);}
+      if(criterion==='1.4.12'){const resource=document.createElement('a');resource.href='https://www.html5accessibility.com/tests/tsbookmarklet.html';resource.target='_blank';resource.rel='noopener noreferrer';resource.textContent='Text Spacing Bookmarklet setup';instructions.append(resource);}
+      const requirement=document.createElement('a');requirement.href='https://www.w3.org/WAI/WCAG22/Understanding/'+({'1.3.4':'orientation','1.4.10':'reflow','1.4.4':'resize-text','1.4.12':'text-spacing'}[criterion])+'.html';requirement.target='_blank';requirement.rel='noopener noreferrer';requirement.textContent='Read requirement and exceptions';requirement.style.display='block';instructions.append(requirement);
+      guide.append(instructions);
+      appendInlineReview(guide,criterion,()=>render());
+      const relevant=definitions.filter(([, ,mapped])=>mapped===criterion).map(([id])=>records.get(id)).filter(Boolean);
+      const problems=[...new Set(relevant.filter(check=>check.status==='limited'||check.truncated||check.status==='interrupted').map(check=>check.reason))];
+      for(const reason of problems){
+        const recovery=document.createElement('p');recovery.className='layout-next-step';
+        const messages={'observation-limit':'More observations may exist. Increase the observation limit and retry.','element-limit':'Some elements were not inspected. Increase the element limit and retry.','style-overrides-unverified':'Text settings were not verified. Follow How to review to check them manually.','viewport-unavailable':'Viewport testing was unavailable. Close DevTools, keep this tab active, then retry.','stopped-by-user':'Measurement stopped early. Retry when ready.','restoration-failed':'The viewport could not be restored. Reload this tab before retrying.','page-changed':'The page changed during measurement. Wait for it to settle, then retry.'};
+        recovery.textContent=messages[reason]||'Measurement is incomplete. Check the evidence and follow the manual steps.';guide.append(recovery);
+        const recover=document.createElement('button');recover.type='button';
+        if(['observation-limit','element-limit'].includes(reason)){recover.textContent='Adjust limits';recover.onclick=()=>{const config=root.getElementById('layoutBatchConfig');config.open=true;config.scrollIntoView({block:'start'});config.querySelector('input').focus({preventScroll:true});};}
+        else if(reason==='style-overrides-unverified'){recover.textContent='Show manual steps';recover.onclick=()=>{instructions.open=true;instructionsTitle.focus({preventScroll:true});};}
+        else{recover.textContent='Retry measurements';recover.onclick=runLayoutBatch;}
+        guide.append(recover);
+      }
+      reviewBox.append(guide);
+    }
+    section.append(reviewBox);
+    const limitedChecks=definitions.filter(([id])=>{const check=records.get(id);return check&&(check.status==='limited'||check.truncated);});
+    if(limitedChecks.length){
+      const explanation=document.createElement('details');explanation.id='layoutBatchLimitReasons';
+      const title=document.createElement('summary');title.textContent='Measurement limitations';explanation.append(title);
+      const help=document.createElement('p');help.textContent='The checks ran, but some measurements need a manual check. Follow the steps below.';explanation.append(help);
+      const explained=new Map();
+      for(const [id,name] of limitedChecks){
+        const check=records.get(id),line=document.createElement('p');
+        const reasons={'observation-limit':`The observation limit (${check.observationLimit??100}) was reached. Set this check’s observation limit to 0 to remove it.`,'element-limit':`The inspected-element limit (${check.elementLimit??5000}) was reached. Set this check’s element limit to 0 to remove it.`,'style-overrides-unverified':'The extension could not confirm that its temporary text changes applied. Use the manual steps below; a larger limit will not fix this.','viewport-unavailable':'The requested viewport was unavailable. Keep this tab active, close DevTools and retry.','page-changed':'Elements were removed during the measurement. Retry once the page is stable.'};
+        const reason=reasons[check.reason]||(check.overrideProblems?.length?reasons['style-overrides-unverified']:check.truncated?'A sampling limit was reached. See the selected limits below.':'The measurement could not be fully verified. Follow the manual steps below.');
+        if(!explained.has(reason))explained.set(reason,[]);explained.get(reason).push(name);
+      }
+      for(const [reason,names] of explained){const line=document.createElement('p');line.textContent=names.join(' and ')+': '+reason;explanation.append(line);
+      }
+      section.insertBefore(explanation,reviewBox);
+    }
+    const repeated=presentation?.groups||(exportReport.supplementalChecks?.checks||[]).filter(group=>group.id==='layout-components');
+    const repeatedNote=document.createElement('p');repeatedNote.textContent=`Repeated content: ${repeated.length} group(s), ${repeated.reduce((sum,group)=>sum+(group.observations?.length||0),0)} instance(s) detected. Matching observations are grouped below; every measured instance remains available. Similarity does not establish a pass.`+(presentation?.componentScope?.truncated||repeated.some(group=>group.truncated)?' Repeated-content detection reached the selected element budget; additional groups may be missing.':'');section.append(repeatedNote);
+    if(checksError&&presentation){const error=document.createElement('p');error.setAttribute('role','alert');error.textContent=checksError;section.append(error);}
+    const note=document.createElement('p');note.textContent='Inspect observations at the tested size. Multiple observations can describe the same problem. No indicators found does not establish a WCAG pass.';section.append(note);
+    for(const [id,name,criterion] of definitions){
+      const check=records.get(id),items=observations(check),row=document.createElement('article');row.className='layout-result-row';row.dataset.layoutStage=id;
+      const title=document.createElement('h3');title.textContent=name;row.append(title);
+      const status=document.createElement('p');status.className='layout-stage-outcome';
+      status.textContent=!check?(presentation?'Not run in this attempt':'No saved result'):check.status==='interrupted'?`Interrupted — ${items.length} observation(s) retained`:check.status==='limited'||check.truncated?`Limited measurement — ${items.length} observation(s)`:items.length?`Review ${items.length} observation(s)`:'No indicators found';row.append(status);
+      if(check){
+        const inspected=check.inspectedElements??check.sampledElements;
+        const when=check.finishedAt||check.recordedAt||check.startedAt;
+        const timing=document.createElement('small');timing.textContent=(Number.isFinite(inspected)?`${inspected} elements inspected. `:'')+`Recorded ${Number.isFinite(Date.parse(when))?new Date(when).toLocaleString():when}.`;row.append(timing);
+        if(Number.isSafeInteger(check.observationLimit)){const limits=document.createElement('p');limits.textContent=`Selected limits: ${check.observationLimit||'unlimited'} observations; ${check.elementLimit||'unlimited'} elements.`;row.append(limits);}
+        const explanations={'viewport-unavailable':'Viewport measurement was unavailable. Close DevTools, keep this tab active and retry.','restoration-failed':'The viewport could not be restored. Reload this tab.','stopped-by-user':'Stopped before this measurement finished.','observation-limit':`The selected observation limit (${check.observationLimit??100}) was reached. Additional content may remain unmeasured.`,'element-limit':'The element sampling limit was reached. Additional content was not measured.','style-overrides-unverified':'Some requested text settings could not be verified. Review those measurements before interpreting the result.'};
+        if(check.status!=='limited'&&!check.truncated&&(explanations[check.reason]||check.overrideProblems?.length)){const detail=document.createElement('p');detail.textContent=explanations[check.reason]||(check.overrideProblems?.length?'Some requested text settings could not be verified. Review these measurements before interpreting the result.':'An element or observation limit was reached. Remaining content was not fully measured.');row.append(detail);}
+        if(items.length){
+          const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=`Locate ${items.length} observation(s)`;details.append(summary);
+          const groups=presentation?.groups||(exportReport.supplementalChecks?.checks||[]).filter(group=>group.id==='layout-components');
+          const buckets=new Map();
+          for(const [index,observation] of items.entries()){
+            let parent=details;
+            outer:for(const [groupIndex,group] of groups.entries())for(const instance of group.observations||[]){
+              if(!componentNodeWithin(instance.target,observation.target))continue;
+              const relative=observation.target.map((part,i)=>i<instance.target.length-1?'':i===instance.target.length-1?part.slice(instance.target[i].length):part);
+              const m=observation.measurements||{},shape=instance.measurements||{};
+              const key=JSON.stringify([groupIndex,shape.variantIndex,shape.contentSize,relative,Boolean(m.hiddenAfterLayout),Boolean(m.horizontal),Boolean(m.vertical),m.afterExcessX!==undefined]);
+              if(!buckets.has(key)){const bucket=document.createElement('details'),label=document.createElement('summary');bucket.append(label);details.append(bucket);buckets.set(key,{bucket,label,count:0,kind:group.reason});}
+              const bucket=buckets.get(key);bucket.count++;bucket.label.textContent=`Repeated ${bucket.kind}: ${bucket.count} observation(s) · variant ${shape.variantIndex??1}, ${shape.contentSize||'content'}`;parent=bucket.bucket;break outer;
+            }
+            const button=document.createElement('button');button.type='button';button.className='node';button.dataset.layoutObservation=id;
+            button._node={target:observation.target,html:'',text:''};
+            const m=observation.measurements||{};
+            const reason=m.hiddenAfterLayout?'Content hidden after the viewport changed':m.horizontal?'Horizontal overflow or clipping':m.vertical?'Vertical clipping':m.afterExcessX!==undefined?'Clipping after text changes':'Measurement needs review';
+            button.textContent=`${index+1}. ${reason}`;button.setAttribute('aria-label',`Locate ${name} observation ${index+1}`);button.onclick=()=>inspect(button._node);parent.append(button);
+          }
+          row.append(details);
+        }
+
+      }
+      const technical=document.createElement('details');technical.className='layout-technical';
+      const technicalTitle=document.createElement('summary');technicalTitle.textContent=`${name}: measurement details`;technical.append(technicalTitle);
+      for(const child of [...row.children])if(child.tagName!=='DETAILS')technical.append(child);
+      row.append(technical);reviewCards.get(criterion).append(row);
+    }
+    const adjust=document.createElement('button');adjust.type='button';adjust.textContent='Adjust layout limits';adjust.onclick=()=>{const config=root.getElementById('layoutBatchConfig');config.open=true;config.scrollIntoView({block:'start'});config.querySelector('input').focus();};section.append(adjust);
+    const again=document.createElement('button');again.type='button';again.id='rerunLayoutBatch';again.textContent='Run layout batch again';again.disabled=!globalThis.chrome?.runtime?.id||Boolean(spacingController||keyboardController||tooltipController||discoveryRunning);again.onclick=runLayoutBatch;section.append(again);
+    results.append(section);
+  }
   function renderAdditional(results) {
+    const config=document.createElement('details');config.id='layoutBatchConfig';
+    const configTitle=document.createElement('summary');configTitle.textContent='Layout batch limits';config.append(configTitle);
+    const info=document.createElement('p');info.textContent='Choose limits for each check. Observations default to 100; inspected elements default to 5,000. Enter 0 for no limit. Repeated content is grouped for review; every measured instance is retained. Limits apply before grouping, and unmeasured content remains incomplete.';config.append(info);
+    for(const [id,name] of layoutStages){
+      const group=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=name;group.append(legend);
+      for(const [key,labelText] of [['observationLimit','Observations'],['elementLimit','Elements inspected']]){
+        const label=document.createElement('label');label.textContent=labelText+' ';
+        const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.required=true;input.value=layoutLimits[id][key];input.id=`layout-${id}-${key}`;input.style.width='100%';input.style.boxSizing='border-box';
+        input.oninput=()=>{const value=input.valueAsNumber;const valid=Number.isSafeInteger(value)&&value>=0;input.setCustomValidity(valid?'':'Enter a whole number of 0 or greater.');if(valid){layoutLimitsEdited=true;layoutLimits[id][key]=value;accessLensFeatures.sendRuntime({type:'access-lens-layout-limits',limits:layoutLimits}).catch(()=>{});}};label.append(input);group.append(label);
+      }
+      config.append(group);
+    }
+    results.append(config);
+    renderLayoutResults(results);
     const help = document.createElement('details'); help.className = 'view-help';
     const helpTitle = document.createElement('summary'); helpTitle.textContent = 'About these automated checks'; help.append(helpTitle); results.append(help);
     const note = document.createElement('p'); note.textContent = 'Additional automated evidence for human review. Candidates are not confirmed WCAG failures; no detected indicators is not a pass. Findings cover the current viewport and page state.'; help.append(note);
     if (!globalThis.accessLensChecks) { const unavailable = document.createElement('p'); unavailable.textContent = 'Reload the latest extension and refresh this page to enable these checks.'; results.append(unavailable); return; }
+    const pointerCandidates=accessLensChecks.pointerTargets(),pointerLabel=document.createElement('label');pointerLabel.textContent='Control for pointer cancellation ';
+    const pointerSelect=document.createElement('select');pointerSelect.id='pointerTarget';
+    for(const [index,element] of pointerCandidates.elements.entries()){const option=document.createElement('option');option.value=String(index);option.textContent=`${index+1}: ${(element.textContent||'').trim().slice(0,80)||accessLensChecks.target(element).join(' → ')}`;pointerSelect.append(option);}
+    pointerLabel.append(pointerSelect);results.append(pointerLabel);
+    const pointer=document.createElement('button');pointer.id='watchPointer';pointer.textContent='Test pointer cancellation';
+    pointer.disabled=!pointerCandidates.elements.length||discoveryRunning||Boolean(tooltipController||keyboardController||spacingController)||(exportReport.supplementalChecks?.checks||[]).filter(check=>check.id==='pointer-cancellation').length>=100;
+    pointer.onclick=()=>runPointerWatch(pointerCandidates.elements[Number(pointerSelect.value)]);results.append(pointer);
+    const pointerHelp=document.createElement('p');pointerHelp.textContent='Select a control, press and hold it, then move outside and release. Measures visible text, visibility and selected control-state changes in the containing section/form/main before and after release. No input is generated. Changes may be temporary previews or unrelated updates; business actions, undo, exceptions and touch behavior require review. Short presses or incomplete gestures are limited. Escape stops observation. '+(pointerCandidates.truncated?'Control enumeration reached its limit.':'');results.append(pointerHelp);
+    const bypassCandidates=accessLensChecks.bypassLinks(),bypassLabel=document.createElement('label');bypassLabel.textContent='Same-page link to test ';
+    const bypassSelect=document.createElement('select');bypassSelect.id='bypassTarget';
+    for(const [index,element] of bypassCandidates.elements.entries()){const option=document.createElement('option');option.value=String(index);option.textContent=`${index+1}: ${(element.textContent||'').trim().slice(0,80)||accessLensChecks.target(element).join(' → ')}`;bypassSelect.append(option);}
+    bypassLabel.append(bypassSelect);results.append(bypassLabel);
+    const bypass=document.createElement('button');bypass.id='watchBypass';bypass.textContent='Test bypass-link behavior';
+    bypass.disabled=!bypassCandidates.elements.length||discoveryRunning||Boolean(tooltipController||keyboardController||spacingController)||(exportReport.supplementalChecks?.checks||[]).filter(check=>check.id==='bypass-behavior').length>=100;
+    bypass.onclick=()=>runBypassWatch(bypassCandidates.elements[Number(bypassSelect.value)]);results.append(bypass);
+    const bypassHelp=document.createElement('p');bypassHelp.textContent='Choose a same-page link, start the test, activate the link yourself with Enter, then press Tab once. Records destination presence, focus and scroll movement, and whether the next focus stays within the destination. Does not click links or send keys. Missing destinations and focus patterns are evidence for review; alternative bypass mechanisms, intended destinations and complete page behavior still need judgment. '+(bypassCandidates.truncated?'Link enumeration reached its limit.':'');results.append(bypassHelp);
     const feedback=document.createElement('button');feedback.id='watchFeedback';feedback.textContent='Watch form and status feedback';
     feedback.disabled=discoveryRunning||Boolean(tooltipController||keyboardController||spacingController);feedback.onclick=runFeedbackWatch;results.append(feedback);
     const feedbackHelp=document.createElement('p');feedbackHelp.textContent='Start watching, use the page normally, then choose Finish feedback check. Records invalid-field/error-reference structure and visible text changes with live-region semantics. Does not enter values, submit forms, or record message text or field values. Shows final-state changes in the sampled document/open shadow roots; brief updates, navigation, complete processes, message quality and actual screen-reader announcements require separate review. Escape stops watching.';results.append(feedbackHelp);
@@ -1090,6 +1537,8 @@
     summary.textContent = snapshot ? `${snapshot.checks.length} evidence checks; passive snapshot recorded at ${snapshot.recordedAt}. Active runs show their own times. Viewport: ${snapshot.viewport.width} x ${snapshot.viewport.height} CSS pixels; document width: ${snapshot.viewport.documentWidth}. ${snapshot.truncated ? 'Element limit reached; scope is limited.' : ''}` : 'No supplemental evidence was recorded. Scan again.';
     results.append(summary);
     const records = [...(exportReport.textSpacingTest ? [exportReport.textSpacingTest] : []), ...(snapshot?.checks || [])];
+    const technicalEvidence=document.createElement('details');technicalEvidence.id='additionalTechnicalEvidence';
+    const technicalTitle=document.createElement('summary');technicalTitle.textContent='Layout measurement data';technicalEvidence.append(technicalTitle);results.append(technicalEvidence);
     for (const check of records) {
       const card = document.createElement('details'); card.className = 'rule supplemental'; card.dataset.check = check.id;if(check.id==='tooltip-interaction')card.dataset.trigger=JSON.stringify(check.target);
       const heading = document.createElement('summary'); heading.textContent = `${check.name}${check.id==='tooltip-interaction'?' — '+check.target.join(' → ')+' ('+check.status+')':''}: ${check.observations.length}${check.truncated ? '+' : ''} review candidate(s)`; card.append(heading);
@@ -1100,6 +1549,14 @@
       if (check.id === 'tooltip-interaction') { const detail=document.createElement('p');detail.textContent=(check.selectionSource==='auditor-selected-pair'?'Auditor-selected trigger/popup pair. ':check.selectionSource==='declared-association'?'Declared tooltip association. ':'Selection provenance not recorded (legacy). ')+'Latest active result for trigger '+check.target.join(' → ')+'. This records bounded hover/focus/Escape observations for one trigger. A completed observation sequence is not a WCAG Pass. Started '+check.recordedAt+'; last recorded '+check.finishedAt+'. Initial popup visibility: '+check.initialPopupVisible+'. Status: '+check.status+' ('+check.reason+'). Other controls, delays, exceptions and visual judgment remain manual.';card.append(detail); }
       if (check.id === 'fragment-navigation') {
         const detail = document.createElement('p'); detail.textContent = 'These same-document fragment links have no resolved destination in the current document. Review whether each is a skip link, script-driven control or another kind of link; verify keyboard focus and alternative bypass mechanisms. This is a manual review candidate, not a confirmed WCAG failure. Existing targets do not prove successful bypass.'; card.append(detail);
+      }
+      if(check.id==='pointer-cancellation'){
+        const detail=document.createElement('p');detail.textContent=`${check.reason}. Observed user input only. Changes are sampled within the containing section/form/main or tree root. A text/visibility/state change is not proof of a committed action; unchanged DOM does not establish cancellation or undo. Other asynchronous changes, storage, requests, canvas and field values are not measured.`;card.append(detail);
+        for(const observation of check.observations){const m=observation.measurements,line=document.createElement('p');line.textContent=`${m.phase}: ${m.changedElements} sampled element(s) changed from before the press; click ${m.clickObserved?'observed':'not observed'}.${m.phase==='press'?'':` Release ${m.releasedInside?'inside':'outside or canceled'}; sampled state returned to baseline: ${m.returnedToBaseline===null?'not established':m.returnedToBaseline?'yes':'no'}.`}`;card.append(line);}
+      }
+      if(check.id==='bypass-behavior'){
+        const detail=document.createElement('p');detail.textContent=`${check.reason}. The tool observed user activation and the next forward Tab, without sending input. Destination/focus observations are not a whole-criterion pass or failure. Pointer activation is recorded separately from observed keyboard activation; scroll movement alone does not establish a working skip link.`;card.append(detail);
+        for(const observation of check.observations){const m=observation.measurements,line=document.createElement('p');line.textContent=`${m.phase}: destination ${m.fragmentTargetPresent?'found':'not found'}; focus ${m.focusWithinDestination?'within':'outside'} destination; keyboard activation ${m.observedKeyboardActivation?'observed':'not observed'}; scroll ${m.scrollChanged?'changed':'unchanged'}.`;card.append(line);}
       }
       if(check.id==='form-feedback'){
         const detail=document.createElement('p');detail.textContent=`${check.reason}. ${check.inspectedElements} elements inspected. Invalid fields and changed text are observations, not automatic WCAG failures. A description reference may be help text; resolving it does not prove an error is explained. Live-region semantics do not prove speech was announced. Only final-state text/visibility changes are observed; unrelated changes may be included.`;card.append(detail);
@@ -1139,7 +1596,7 @@
         if (observation.measurements) { const code = document.createElement('code'); code.textContent = JSON.stringify(observation.measurements, null, 2); card.append(code); }
       }
       if (!check.observations.length) { const empty = document.createElement('p'); empty.textContent = 'No indicators found by this check. Complete the criterion review, including its exceptions and untested content.'; card.append(empty); }
-      results.append(card);
+      if(['orientation-portrait','orientation-landscape','reflow','text-resize','text-spacing','layout-components'].includes(check.id))technicalEvidence.append(card);else results.append(card);
     }
     if (snapshot) { const limitations = document.createElement('p'); limitations.textContent = snapshot.limitations.join(' '); help.append(limitations); }
   }
@@ -1205,7 +1662,16 @@
     $('.stats').innerHTML = Object.entries(categories).map(([key,label]) => `<button class="stat" data-kind="${key}" aria-pressed="${key===category}"><strong>${report.inventory[key] ? report.inventory[key].reduce((s,r)=>s+r.nodes.length,0) : report.results[key].length}</strong>${label}</button>`).join('');
     root.querySelectorAll('.stat').forEach(b => b.onclick = () => { category=b.dataset.kind; view='Details';selected=null; render(); });
     viewSelect.value = view;
+    const workspace=['Site report','Sitemap'].includes(view)?'Site report':['Review','Manual','Changes'].includes(view)?'Review':'Test tools';
+    for(const button of workspaceNav.children)button.setAttribute('aria-pressed',String(button.dataset.workspace===workspace));
+    reviewNav.hidden=view!=='Review';
+
     $('.stats').style.display = ['Details','Reference','Order','Structure','Contrast'].includes(view) ? '' : 'none';
+    const inspectionView=['Details','Reference','Order','Structure','Contrast'].includes(view);
+    $('.toolbar').style.display=inspectionView?'':'none';
+    const filterView=inspectionView||view==='Manual';
+    findingFilter.hidden=!filterView;filterLabel.hidden=!filterView;filterLabel.textContent=view==='Manual'?'Checklist':'Results';
+
     $('aside').dataset.review = String(view === 'Review' || view === 'Manual' && Boolean(guidedCriterion));
     if (view !== 'Review') { pageBar.hidden = true; expand.style.visibility = ''; }
     if (view !== 'Review') renderReviewNavigation();
@@ -1224,7 +1690,8 @@
       frames.append(review); results.append(frames);
     }
     if (view === 'Review') { renderReview(results); return; }
-    if (attentionOnly && !['Changes', 'Manual', 'Keyboard test', 'Additional checks', 'Sitemap', 'Site report'].includes(view)) {
+    if (view === 'Test tools') { renderToolCatalog(results); position(); return; }
+    if (attentionOnly && !['Changes', 'Manual', 'Test tools', 'Keyboard test', 'Additional checks', 'Sitemap', 'Site report'].includes(view)) {
       const note = document.createElement('p'); note.id = 'findingFilterNote'; note.className = 'inspection-note';
       note.textContent = 'Showing detected issues and review candidates. Show All includes informational inventories and passed checks. Counts above remain totals; manual WCAG review is still required.';
       results.append(note);
@@ -1516,6 +1983,7 @@
         const criterion = coverage.criteria.find(c => c.id === id);
         if (attentionOnly && criterion?.status === 'not-applicable' && !guidedCriterion) continue;
         const label = document.createElement('label'); label.className = 'manual-item'; label.append(document.createTextNode(title));
+        appendCriterionTools(label,id);
         const select = document.createElement('select'); select.dataset.check = id;
         for (const [value, text] of [['not-tested', 'Not tested'], ['pass', 'Pass'], ['fail', 'Fail'], ['not-applicable', 'Not applicable']]) {
           const option = document.createElement('option'); option.value = value; option.textContent = text; select.append(option);
@@ -1858,7 +2326,7 @@
         if (view === 'Contrast') for (const check of nodeChecks.filter(check => check.id === 'color-contrast')) {
           const evidence = accessLensFeatures.contrastEvidence(check), measured = evidence.measurements;
           const details = document.createElement('p'); details.className = 'contrast-measurement';
-          details.textContent = (measured.contrastRatio ? 'Measured ' + measured.contrastRatio + ':1. ' : 'Contrast ratio unavailable. ') + (measured.expectedContrastRatio ? 'Required ' + measured.expectedContrastRatio + ':1. ' : '') + (measured.fgColor ? 'Foreground ' + measured.fgColor + '. ' : '') + (measured.bgColor ? 'Background ' + measured.bgColor + '. ' : '') + (evidence.reason || check.message || '');
+          details.textContent = (measured.contrastRatio ? 'Automatic measurement: ' + measured.contrastRatio + ':1. ' : report.results.incomplete.includes(rule) ? 'Automatic measurement inconclusive — no contrast failure confirmed. ' : 'Automatic contrast ratio unavailable. ') + (measured.expectedContrastRatio ? 'Required ' + measured.expectedContrastRatio + ':1. ' : '') + (measured.fgColor ? 'Foreground ' + measured.fgColor + '. ' : '') + (measured.bgColor ? 'Background ' + measured.bgColor + '. ' : '') + (evidence.reason || check.message || '');
           card.append(details);
         }
       }
@@ -1871,7 +2339,7 @@
     }
     position();
   }
-  async function scan() {
+  async function scan({reuseAutomatic=false}={}) {
     if ($('#scan').disabled) return;
     tooltipPairDialog?.close();tooltipPair=null;
     const controller = new AbortController(); scanController = controller;
@@ -1887,6 +2355,7 @@
       scanPolicy = accessLensFeatures.policy({}, scannedAddress);
       if (extensionContext && !globalThis.chrome?.runtime?.id) throw new Error('EXTENSION_CONTEXT_UNAVAILABLE');
       if (globalThis.chrome?.runtime?.id) {
+        await layoutPreferencesReady;
         const configured = await accessLensFeatures.sendRuntime({ type: 'access-lens-policy', address: scannedAddress });
         if (configured?.error) throw new Error('Could not load scan controls. Reload the extension and page.');
         if (configured?.identity) scanPolicy = configured;
@@ -1896,7 +2365,10 @@
       const map = await accessLensWorkflow.sitemap(scannedAddress, !scanPolicy.excluded), state = scanPolicy.excluded ? { key: '0'.repeat(64) } : await accessLensWorkflow.state(stateSlot.value);
       manualAttempt = { site: map.site, nodes: map.nodes, page: map.current, state: state.key };
       controller.signal.throwIfAborted();
-      if (globalThis.chrome?.runtime?.id) await accessLensFeatures.sendRuntime({ type: 'access-lens-sitemap', site: map.site, update: { ...manualAttempt, status: scanPolicy.excluded ? 'excluded' : 'scanning' } });
+      let automatic=null;
+      if(reuseAutomatic&&!scanPolicy.excluded&&stateSlot.value==='0')automatic=await globalThis.__accessLensAutoScan?.completed?.({signal:controller.signal,stateKey:state.key,identity:scanPolicy.identity});
+      controller.signal.throwIfAborted();
+      if(!automatic&&globalThis.chrome?.runtime?.id)await accessLensFeatures.sendRuntime({ type: 'access-lens-sitemap', site: map.site, update: { ...manualAttempt, status: scanPolicy.excluded ? 'excluded' : 'scanning' } });
       if (scanPolicy.excluded) throw new Error('This path is excluded in Settings. Remove the exclusion before scanning.');
       const scanAttribution = await auditorAttribution();
       controller.signal.throwIfAborted();
@@ -1906,15 +2378,15 @@
       globalThis.__accessLensScanLock = true;
       const scanStarted = Date.now();
       let results;
-      try { results=await accessLensFeatures.runAxe({exclude:[host]}, { signal: controller.signal }); }
+      try { if(automatic)results=automatic.raw.results;else{globalThis.__accessLensAutoScan?.invalidate?.();results=await accessLensFeatures.runAxe({exclude:[host]}, { signal: controller.signal, allowScroll: !reuseAutomatic });} }
       finally { globalThis.__accessLensScanLock = false; }
       controller.signal.throwIfAborted();
       if (location.href !== scannedAddress) throw new Error('The page changed during scanning. Scan the current page again.');
       if(disposed) return;
-      report={schemaVersion:'1.1',tool:{name:'Access Lens',version: '1.14.0',engine:results.testEngine},page:{url:location.href,title:document.title},scannedAt:results.timestamp,scope:{description:'Rendered top-level document, including supported open shadow roots. Embedded frames excluded. Informational inventories also include hidden elements; keyboard order is estimated.',standard:'WCAG 2.2 Level A/AA',limitations:['Automated checks do not establish WCAG conformance.','Scan again after changing page content.','Embedded frames and closed shadow roots are not analyzed.']},summary:Object.fromEntries(Object.keys(labels).map(k=>[k,{rules:results[k].length,elements:results[k].reduce((s,r)=>s+r.nodes.length,0)}])),inventory:globalThis.accessLensInventory(),results};
-      exportReport=globalThis.accessLensExport(report, scannedAddress);
-      exportReport.attribution = scanAttribution;
-      exportReport.completeness.durationMs = Date.now() - scanStarted;
+      report={schemaVersion:'1.1',tool:{name:'Access Lens',version: '1.15.0',engine:results.testEngine},page:{url:location.href,title:document.title},scannedAt:results.timestamp,scope:{description:'Rendered top-level document, including supported open shadow roots. Embedded frames excluded. Informational inventories also include hidden elements; keyboard order is estimated.',standard:'WCAG 2.2 Level A/AA',limitations:['Automated checks do not establish WCAG conformance.','Scan again after changing page content.','Embedded frames and closed shadow roots are not analyzed.']},summary:Object.fromEntries(Object.keys(labels).map(k=>[k,{rules:results[k].length,elements:results[k].reduce((s,r)=>s+r.nodes.length,0)}])),inventory:globalThis.accessLensInventory(),results};
+      if(automatic)report=automatic.raw;
+      exportReport=automatic?automatic.report:globalThis.accessLensExport(report, scannedAddress);
+      if(!automatic){exportReport.attribution = scanAttribution;exportReport.completeness.durationMs = Date.now() - scanStarted;}
       exportReport.pageState = await accessLensWorkflow.state(stateSlot.value);
       manualAttempt.state = exportReport.pageState.key;
       exportFilename=await globalThis.accessLensFilename(scannedAddress, exportReport.pageState.key);
@@ -1964,11 +2436,11 @@
       workflowStatus.textContent += ` State ${stateSlot.value}: ${stateInfo.dialogs} dialogs, ${stateInfo.selectedTabs} selected tabs, ${stateInfo.expandedControls} expanded controls. ` + (comparison ? `${comparison.new.length} new, ${comparison.remaining.length} still present, ${comparison.noLongerDetected.length} no longer detected.` : 'First scan of this state.');
       if (exportReport.completeness.status === 'limited') workflowStatus.textContent += ` Limited scope: ${exportReport.completeness.excludedFrames} excluded frames; ${exportReport.completeness.hiddenTabPanels} hidden tab panels need separate scans.`;
       if (exportReport.completeness.assetPreloadStatus === 'failed' || exportReport.completeness.mediaMetadataUnavailable) workflowStatus.textContent += ' Some stylesheet/media assets could not be preloaded; related checks need review.';
-      try { await remember(); } catch { workflowStatus.textContent += ' Could not remember history across sessions.'; }
-      await refreshSitemap(true);
+      if(!automatic){try { await remember(); } catch { workflowStatus.textContent += ' Could not remember history across sessions.'; }}
+      await refreshSitemap(!automatic);
       if (disposed) return;
-      $('#meta').textContent=`${location.hostname || 'Local page'} · ${new Date(results.timestamp).toLocaleTimeString()} · ${results.testEngine.name} ${results.testEngine.version}`; render(); $('#export').disabled=false;
-      await saveReport(true);
+      $('#meta').textContent=`${location.hostname || 'Local page'} · ${new Date(results.timestamp).toLocaleTimeString()} · ${results.testEngine.name} ${results.testEngine.version}`; render(); $('#export').disabled=false;watchScanFreshness(Boolean(automatic));
+      if(automatic){scanNotice.hidden=true;scanNotice.textContent='Showing the completed automatic scan from '+new Date(exportReport.scannedAt).toLocaleString()+'. Choose Scan page to run a fresh scan.';saveStatus.textContent=automatic.queued?'Automatic scan results are queued locally for saving.':'Showing saved automatic scan results.';}else await saveReport(true);
     } catch(error) {
       const cancelled = controller.signal.aborted;
       let attemptRecorded = false;
@@ -2145,6 +2617,7 @@
         saveStatus.textContent = 'JSON sent to browser downloads.';
         saveDetail.textContent = `Last download requested: ${new Date().toLocaleString()} · ${filename}. Check browser downloads for completion.`;
       }
+      return response;
     } catch (error) {
       if (!disposed) {
         saveStatus.textContent = accessLensFeatures.contextInvalid(error)
@@ -2155,7 +2628,7 @@
     }
   }
   $('#export').onclick=()=>saveReport();
-  function close() { tooltipPairDialog?.close();cancelControlDiscovery(); tooltipController?.abort(); scanController?.abort(); spacingController?.abort(); keyboardController?.abort(); if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {}); disposed=true; statusObserver.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll',position,true); window.removeEventListener('resize',position); window.removeEventListener('pagehide',onPageHide); host.remove(); delete globalThis.__accessLens; }
+  function close() { tooltipPairDialog?.close();cancelControlDiscovery(); tooltipController?.abort(); scanController?.abort(); spacingController?.abort(); keyboardController?.abort(); if (keyboardToken) keyboardMessage('end', { token: keyboardToken }).catch(() => {}); disposed=true; freshnessObserver.disconnect();clearInterval(freshnessTimer);window.removeEventListener('input',onFreshnessInput,true);window.removeEventListener('change',onFreshnessInput,true);statusObserver.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll',position,true); window.removeEventListener('resize',position); window.removeEventListener('pagehide',onPageHide); host.remove(); delete globalThis.__accessLens; }
   $('[aria-label="Close analyzer"]').onclick=close; globalThis.__accessLens=() => { if (scanController) cancelScan(); else close(); };
   window.addEventListener('scroll',position,true); window.addEventListener('resize',position);
   const onPageHide = async () => {
@@ -2170,7 +2643,7 @@
     } catch { /* Reloaded extensions cannot receive final page messages. */ }
   };
   window.addEventListener('pagehide', onPageHide);
-  scan();
+  scan({reuseAutomatic:true});
 })();
 
 

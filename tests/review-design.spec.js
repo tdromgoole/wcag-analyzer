@@ -40,6 +40,7 @@ test('manual queue opens the real saved checklist and reviewed decisions reflect
   await expect(ui.locator('.manual-item')).toHaveCount(1);
   await expect(ui.locator('[data-check="1.2.1"]')).toBeFocused();
   await ui.locator('[data-check="1.2.1"]').selectOption('not-applicable');
+  await ui.locator('[data-workspace=Review]').click();
   await ui.locator('[data-queue=reviewed]').click();
   await expect(ui.locator('#reviewTask')).toContainText('1.2.1');
   await expect(ui.locator('.review-status')).toHaveText('Recorded not applicable');
@@ -54,6 +55,7 @@ test('manual queue opens the real saved checklist and reviewed decisions reflect
   await ui.locator('#reviewTask').selectOption('criterion:1.2.1');
   await ui.getByRole('button',{name:'Open guided review'}).click();
   await ui.locator('[data-check="1.2.1"]').selectOption('fail');
+  await ui.locator('[data-workspace=Review]').click();
   await ui.locator('[data-queue=issues]').click();
   await ui.locator('#reviewTask').selectOption('criterion:1.2.1');
   await expect(ui.locator('.review-status')).toHaveText('Recorded manual failure');
@@ -87,4 +89,16 @@ test('review queues distinguish candidates, unevaluated criteria and passed rule
   await expect(ui.locator('.review-summary')).toContainText('do not establish a complete WCAG criterion pass');
   await ui.getByRole('button',{name:'View automated evidence'}).click();
   await expect(ui.locator('#viewSelect')).toHaveValue('Details');
+});
+
+
+test('criterion review decisions can be recorded in place without opening a separate checklist',async({page})=>{
+  const ui=await setup(page);await ui.locator('[data-queue=untested]').click();await ui.locator('#reviewTask').selectOption('criterion:1.2.1');
+  await ui.locator('[data-manual-decision="1.2.1"]').selectOption('not-applicable');await ui.locator('[data-save-review="1.2.1"]').click();
+  await expect(ui.locator('#viewSelect')).toHaveValue('Review');
+  await expect(ui.locator('#reviewSaveNotice')).toContainText('Manual review saved');
+  await ui.locator('[data-queue=reviewed]').click();await ui.locator('#reviewTask').selectOption('criterion:1.2.1');
+  await expect(ui.locator('[data-manual-decision="1.2.1"]')).toHaveValue('not-applicable');
+  await expect(ui.locator('.review-status')).toHaveText('Recorded not applicable');
+  await ui.locator('[data-queue=issues]').click();await expect(ui.locator('#reviewTask')).toContainText('alternative text');
 });

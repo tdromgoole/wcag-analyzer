@@ -4,6 +4,45 @@ globalThis.accessLensFeatures = {
     return await chrome.runtime.sendMessage(message);
   },
   contextInvalid(error) { return /Extension context invalidated|EXTENSION_CONTEXT_UNAVAILABLE/i.test(error?.message || ''); },
+  keyboardReview(report) {
+    const run=report?.keyboardTest;
+    if(!run || !['completed','interrupted'].includes(run.status) || run.scannedAt!==report.scannedAt ||
+      !report.pageState?.key || run.pageStateKey!==report.pageState.key || !Number.isFinite(Date.parse(run.finishedAt)) || !Array.isArray(run.entries))return {groups:[],checks:[],current:false};
+    const definitions=[
+      ['covered','Focused controls covered in the visibility sample',['2.4.11'],'Every sampled point was covered by opaque content. Review the control in context; hit testing is bounded and does not establish a complete WCAG failure.'],
+      ['partial','Partially covered focus targets',['2.4.11'],'Some sampled points were covered. Partial obstruction alone does not fail Focus Not Obscured (Minimum). Review the actual focused component.'],
+      ['outside','Focus targets outside the viewport',['2.4.7','2.4.11'],'Focus was recorded outside the viewport. Review scrolling, author overlays, and whether the control and focus indication can be perceived.'],
+      ['hidden','Focus targets not visibly rendered',['2.4.7'],'A focused target was recorded without visible rendering. Review the current page state and possible dynamic changes.'],
+      ['indicator','Focus targets without an outline or shadow',['2.4.7'],'No outline or box shadow was observed. Background, border, text, pseudo-elements, and other valid indicators are not assessed by this observation.'],
+      ['repeat','Consecutive repeated focus stops',['2.1.2','2.4.3'],'Consecutive Tab presses in the same direction stayed on the same target. Composite widgets, event handlers, and intentional behavior require review; this is not proof of a keyboard trap.'],
+      ['uncertain','Focus visibility measurements needing review',['2.4.11'],'Some sampled points could not be classified. Inspect transparent overlays, stacking, and the visible focused component.']
+    ];
+    const groups=new Map(definitions.map(([code,help,criteria,description])=>[code,{id:'keyboard-'+code,help,criteria,description,icon:'⌨',nodes:[]}]));
+    const seen=new Set();let count=0,truncated=run.entries.length>201;
+    const add=(code,entry)=>{
+      const group=groups.get(code),key=code+JSON.stringify(entry.target);if(seen.has(key))return;seen.add(key);
+      if(count>=100){truncated=true;return;}
+      group.nodes.push({target:[...entry.target],step:entry.step,html:'',text:''});count++;
+    };
+    for(const [index,entry] of run.entries.slice(0,201).entries()){
+      if(entry.boundary || entry.documentFocused!==true || !['forward','reverse'].includes(entry.direction) ||
+        !Array.isArray(entry.target) || !entry.target.length || entry.target.some(part=>typeof part!=='string') || entry.flags?.includes('frame-requires-separate-review'))continue;
+      const flags=entry.flags||[],v=entry.visibility;
+      if(flags.includes('not-visibly-rendered'))add('hidden',entry);
+      if(flags.includes('outside-viewport'))add('outside',entry);
+      if(v?.sampledPoints>0 && v.coveredPoints===v.sampledPoints)add('covered',entry);
+      else if(v?.coveredPoints>0)add('partial',entry);
+      if(v?.unknownPoints>0)add('uncertain',entry);
+      if(v?.visiblePoints>0 && entry.indicator && (entry.indicator.outlineStyle==='none'||entry.indicator.outlineWidth===0) && entry.indicator.boxShadowPresent===false)add('indicator',entry);
+      const previous=run.entries[index-1];
+      if(previous && previous.direction===entry.direction && previous.documentFocused===true && !previous.boundary && entry.key===previous.key &&
+        ['Tab','Shift+Tab'].includes(entry.key) && JSON.stringify(previous.target)===JSON.stringify(entry.target))add('repeat',entry);
+    }
+    const found=[...groups.values()].filter(group=>group.nodes.length);
+    return {current:true,groups:found,truncated,checks:[...groups.values()].map(group=>({id:group.id,name:group.help,criteria:group.criteria,recordedAt:run.startedAt,
+      finishedAt:run.finishedAt,status:run.status==='interrupted'?'interrupted':truncated?'limited':'completed-for-scope',truncated,completeEnumeration:false,reviewRequired:true,
+      observations:group.nodes.map(node=>({target:node.target,measurements:{phase:group.id,step:node.step}}))}))};
+  },
   scanOptions() {
     // Select only rules mapped to active WCAG 2.2 A/AA criteria. Some legacy
     // engine rules still carry the removed 4.1.1 tag; tags alone are insufficient.
@@ -13,7 +52,7 @@ globalThis.accessLensFeatures = {
     return { runOnly: { type: 'rule', values: rules.map(rule => rule.ruleId) }, iframes: false };
   },
   async runAxe(context, options = {}) {
-    const { signal, ...engineOptions } = options;
+    const { signal, allowScroll = true, ...engineOptions } = options;
     signal?.throwIfAborted();
     // Excluding our DOM from axe does not exclude it from browser hit testing.
     // Remove the fixed inspector and all shadow overlays from rendering while
@@ -43,7 +82,7 @@ globalThis.accessLensFeatures = {
     try {
       const results = await axe.run(context, { ...engineOptions, ...this.scanOptions() });
       signal?.throwIfAborted();
-      await this.secondPass(results, { signal });
+      await this.secondPass(results, { signal, allowScroll });
       signal?.throwIfAborted();
       results.accessLensEngineDiagnostics = diagnostics;
       return results;
@@ -179,7 +218,7 @@ globalThis.accessLensFeatures = {
     'resolved': 'Access Lens resolved the original axe review using additional automatic measurement.'
   },
   reviewReason(code) { return this.secondPassReasons[code] || this.secondPassReasons['unsupported-check']; },
-  async secondPass(results, { signal } = {}) {
+  async secondPass(results, { signal, allowScroll = true } = {}) {
     signal?.throwIfAborted();
     const buckets = ['violations','incomplete','passes','inapplicable'];
     if (!buckets.every(bucket => Array.isArray(results[bucket]))) return;
@@ -204,7 +243,7 @@ globalThis.accessLensFeatures = {
       if (!group.length || !handler.run) continue;
       const working = Object.fromEntries(buckets.map(bucket => [bucket, structuredClone(results[bucket])]));
       try {
-        await handler.run(working, { signal });
+        await handler.run(working, { signal, allowScroll });
         signal?.throwIfAborted();
         const found = new Map();
         for (const bucket of buckets) for (const rule of working[bucket]) if (rule.id === handler.rule) for (const node of rule.nodes) {
@@ -397,10 +436,12 @@ globalThis.accessLensFeatures = {
       ...(['completed-for-scope','limited','interrupted'].includes(check.status) ? { status: check.status } : {}),
       ...(Number.isFinite(Date.parse(check.finishedAt || check.recordedAt)) ? { recordedAt: check.finishedAt || check.recordedAt } : {}),
       id: typeof check.id === 'string' ? check.id.slice(0, 100) : 'additional-check',
-      truncated: check.truncated === true || check.observations?.length > 100,
+      truncated: check.truncated === true || check.observations?.length > (Number.isSafeInteger(check.observationLimit)?check.observationLimit||Infinity:check.id==='layout-components'?Infinity:100),
+      ...(Number.isSafeInteger(check.observationLimit)?{observationLimit:check.observationLimit,elementLimit:check.elementLimit}:{}),
       criteria: (Array.isArray(check.criteria) ? check.criteria : []).filter(id => accessLensWorkflow.criteria.some(criterion => criterion.id === id)),
-      observations: Array.isArray(check.observations) ? check.observations.slice(0, 100).map(locationEvidence) : []
+      observations: Array.isArray(check.observations) ? check.observations.slice(0, Number.isSafeInteger(check.observationLimit)?check.observationLimit||Infinity:check.id==='layout-components'?Infinity:100).map(locationEvidence) : []
     }));
+    checks.push(...this.keyboardReview(report).checks);
     const keyboard = report.keyboardTest;
     const keyboardTest = keyboard && { id: typeof keyboard.id === 'string' ? keyboard.id.slice(0, 100) : 'unknown',
       status: ['completed','interrupted'].includes(keyboard.status) ? keyboard.status : 'interrupted',
@@ -418,11 +459,11 @@ globalThis.accessLensFeatures = {
       ...(keyboardTest ? { keyboardTest } : {}),
       comparison: report.comparison ? Object.fromEntries(['new','remaining','noLongerDetected'].map(key => [key, Array.isArray(report.comparison[key]) ? report.comparison[key].length : 0])) : null
     };
-    if (report.textSpacingTest) evidence.textSpacingTest = { criteria: ['1.4.12'], finishedAt: report.textSpacingTest.finishedAt,
+    if (report.textSpacingTest) evidence.textSpacingTest = { ...(Number.isSafeInteger(report.textSpacingTest.observationLimit)?{observationLimit:report.textSpacingTest.observationLimit,elementLimit:report.textSpacingTest.elementLimit}:{}), criteria: ['1.4.12'], finishedAt: report.textSpacingTest.finishedAt,
       status: ['completed-for-scope','limited','interrupted'].includes(report.textSpacingTest.status) ? report.textSpacingTest.status : undefined,
-      truncated: report.textSpacingTest.truncated === true || report.textSpacingTest.observations?.length > 100 || report.textSpacingTest.overrideProblems?.length > 100,
-      overrideProblems: Array.isArray(report.textSpacingTest.overrideProblems) ? report.textSpacingTest.overrideProblems.slice(0, 100).map(locationEvidence) : [],
-      observations: Array.isArray(report.textSpacingTest.observations) ? report.textSpacingTest.observations.slice(0, 100).map(locationEvidence) : [] };
+      truncated: report.textSpacingTest.truncated === true || (Number.isSafeInteger(report.textSpacingTest.observationLimit)?(report.textSpacingTest.observations?.length||0)+(report.textSpacingTest.overrideProblems?.length||0) > (report.textSpacingTest.observationLimit||Infinity):report.textSpacingTest.observations?.length > 100 || report.textSpacingTest.overrideProblems?.length > 100),
+      overrideProblems: Array.isArray(report.textSpacingTest.overrideProblems) ? report.textSpacingTest.overrideProblems.slice(0, Number.isSafeInteger(report.textSpacingTest.observationLimit)?report.textSpacingTest.observationLimit||Infinity:100).map(locationEvidence) : [],
+      observations: Array.isArray(report.textSpacingTest.observations) ? report.textSpacingTest.observations.slice(0, Number.isSafeInteger(report.textSpacingTest.observationLimit)?report.textSpacingTest.observationLimit||Infinity:100).map(locationEvidence) : [] };
     return { filename: match[1] + '.json', sourceFile: filename, pageKey: pageKey || address.href, explicitPageKey: Boolean(pageKey), pagePath: address.href, origin: address.origin, report: evidence };
   },
   siteReportCollection() {

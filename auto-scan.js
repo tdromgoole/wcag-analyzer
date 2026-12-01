@@ -1,7 +1,9 @@
 (() => {
   if (globalThis.__accessLensAutoScan) { globalThis.__accessLensAutoScan.rescan(); return; }
   let stopped = false, busy = false, due = Date.now() + 1500, requested = Date.now(), changed = Date.now(), address = location.href;
-  let lastSignature = '', retries = 0;
+  let lastSignature = '', retries = 0, revision = 0, completed = null;
+  const identityKey=value=>JSON.stringify({queryKeys:value?.queryKeys||[],hashRoutes:Boolean(value?.hashRoutes)});
+  let scanAttributes=null, scanOtherChanges=false;
   let attemptCache = null, announced = '', blocked = false;
   async function send(message) {
     try { return await accessLensFeatures.sendRuntime(message); }
@@ -24,13 +26,25 @@
   }
   const schedule = () => { due = Date.now() + 1000; requested = Date.now(); };
   const stateSelector = 'dialog[open],[role="dialog"],[role="alertdialog"],[role="tab"][aria-selected="true"],[aria-expanded="true"],details[open]';
-  const options = { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'aria-expanded', 'open', 'hidden', 'aria-hidden', 'role'] };
+  const options = { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true };
   function watch(scope) {
     observer.observe(scope, options);
     for (const el of scope.querySelectorAll('*')) if (el.shadowRoot) watch(el.shadowRoot);
   }
   const observer = new MutationObserver(records => {
-    changed = Date.now();
+    records=records.filter(record=>{
+      const element=record.target.nodeType===1?record.target:record.target.parentElement;
+      if(element?.closest('script')||element?.closest('#access-lens-extension')||element?.getRootNode().host?.id==='access-lens-extension')return false;
+      if(record.type==='childList'&&[...record.addedNodes,...record.removedNodes].every(node=>node.nodeType===1&&(node.id==='access-lens-extension'||node.localName==='script')))return false;
+      return true;
+    });
+    if(!records.length)return;
+    if(scanAttributes)for(const record of records){
+      if(record.type!=='attributes'){scanOtherChanges=true;continue;}
+      if(!scanAttributes.has(record.target))scanAttributes.set(record.target,new Map());
+      const attributes=scanAttributes.get(record.target);if(!attributes.has(record.attributeName))attributes.set(record.attributeName,record.oldValue);
+    }
+    revision++;changed = Date.now();
     let stateChanged = false;
     for (const record of records) {
       if (record.type === 'attributes' && (['aria-selected', 'aria-expanded', 'open'].includes(record.attributeName) || record.target.matches(stateSelector))) stateChanged = true;
@@ -45,6 +59,8 @@
     if (stateChanged) schedule();
   });
   const rescan = () => { lastSignature = ''; retries = 0; schedule(); };
+  const onInput=event=>{if(event.composedPath?.().some(node=>node.id==='access-lens-extension'))return;revision++;};
+  addEventListener('input',onInput,true);addEventListener('change',onInput,true);
   const onShow = event => { if (event.persisted) rescan(); };
   addEventListener('pageshow', onShow);
   const onHide = () => {
@@ -54,6 +70,7 @@
   const stop = () => {
     stopped = true; clearInterval(timer); observer.disconnect(); removeEventListener('pageshow', onShow); removeEventListener('pagehide', onHide);
     try { chrome.runtime.onMessage.removeListener(onMessage); } catch { /* Context may already be gone. */ }
+    completed=null;removeEventListener('input',onInput,true);removeEventListener('change',onInput,true);
     delete globalThis.__accessLensAutoScan;
   };
   const onMessage = message => {
@@ -96,16 +113,21 @@
       await send({ type: 'access-lens-auto-progress' });
       await send({ type: 'access-lens-auto-attempt', address, sitemap: attemptCache, status: 'scanning' });
       globalThis.__accessLensScanLock = true;
+      const scanRevision=revision,scanViewport=[innerWidth,innerHeight];
       const scanStarted = Date.now(), settledBeforeScan = scanStarted - changed >= 750;
-      let results;
+      let results,stableRevision=scanRevision,scanChanged=false;
+      scanAttributes=new Map();scanOtherChanges=false;
       try {
         results = await accessLensFeatures.runAxe({ exclude: ['#access-lens-extension'] });
-      } finally { globalThis.__accessLensScanLock = false; }
+        await Promise.resolve();
+        scanChanged=scanOtherChanges||[...scanAttributes].some(([element,attributes])=>[...attributes].some(([name,before])=>element.getAttribute(name)!==before));
+        if(!scanChanged)stableRevision=revision;
+      } finally { scanAttributes=null;globalThis.__accessLensScanLock = false; }
       if (stopped || location.href !== scannedAddress || (await accessLensWorkflow.state()).key !== state.key) {
         await send({ type: 'access-lens-auto-attempt', address: scannedAddress, sitemap: attemptCache, status: 'interrupted' }); schedule(); return;
       }
       const raw = {
-        tool: { name: 'Access Lens', version: '1.14.0', engine: results.testEngine }, scannedAt: results.timestamp,
+        tool: { name: 'Access Lens', version: '1.15.0', engine: results.testEngine }, scannedAt: results.timestamp,
         scope: { description: 'Automatic browsing scan of the top-level document and supported open shadow roots.', limitations: ['Automated checks do not establish WCAG conformance.', 'Embedded frames and closed shadow roots are excluded.', 'Very brief visits and late-loading content may not be captured.'] },
         summary: Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key, { rules: results[key].length, elements: results[key].reduce((sum, rule) => sum + rule.nodes.length, 0) }])),
         inventory: accessLensInventory(), results
@@ -115,12 +137,15 @@
       report.pageIdentity.pageKey = (await accessLensFilename(scannedAddress)).slice(12, -5);
       report.completeness.durationMs = Date.now() - scanStarted;
       report.completeness.domSettledBeforeScan = settledBeforeScan;
-      report.completeness.domChangedDuringScan = changed > scanStarted;
-      if (!settledBeforeScan || changed > scanStarted) report.completeness.status = 'limited';
+      report.completeness.domChangedDuringScan = scanChanged || revision!==stableRevision;
+      if (!settledBeforeScan || report.completeness.domChangedDuringScan) report.completeness.status = 'limited';
       const response = await send({ type: 'access-lens-auto-result', report, filename,
         address: report.pagePath,
         sitemap: { site: map.site, nodes: map.nodes, page: map.current } });
-      if (response?.saved || response?.queued) { lastSignature = signature; retries = 0; }
+      if (response?.saved || response?.queued) {
+        lastSignature = signature; retries = 0;
+        completed={raw:{...raw,page:{url:scannedAddress,title:document.title}},report,filename,address:scannedAddress,stateKey:state.key,revision:stableRevision,viewport:scanViewport,identity:identityKey(enabled.identity),queued:Boolean(response.queued)};
+      }
       else if (retries++ < 2) { due = Date.now() + 15000; }
     } catch {
       await send({ type: 'access-lens-auto-failed', address: scannedAddress, sitemap: attemptCache }).catch(() => {});
@@ -128,7 +153,16 @@
     } finally { busy = false; }
   }
   const timer = setInterval(tick, 500);
-  globalThis.__accessLensAutoScan = { stop, rescan };
+  globalThis.__accessLensAutoScan = { stop, rescan,
+    invalidate(){completed=null;},
+    async completed({signal,stateKey,identity}={}){
+      while(busy&&!stopped){signal?.throwIfAborted();await new Promise(resolve=>setTimeout(resolve,50));}
+      signal?.throwIfAborted();
+      const cached=completed;
+      if(stopped||!cached||cached.address!==location.href||cached.stateKey!==stateKey||cached.revision!==revision||cached.identity!==identityKey(identity)||JSON.stringify(cached.viewport)!==JSON.stringify([innerWidth,innerHeight]))return null;
+      return structuredClone(cached);
+    }
+  };
 })();
 
 

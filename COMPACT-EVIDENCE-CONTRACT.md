@@ -1,7 +1,8 @@
 # Self-Contained Compact Evidence Bundles
 
-**Version:** Bundle schema 2.0, `reportType: compact-preserved-evidence`  
-**Updated:** November 21, 2026
+**Version:** Bundle schemas 2.0 and 3.0, `reportType: compact-preserved-evidence`
+
+**Updated:** November 30, 2026
 
 Normal scan exports retain their existing schema. Legacy individual archives and full preserved-evidence exports remain supported. Compact bundles are an additional representation; existing archives are not rewritten.
 
@@ -9,7 +10,7 @@ Normal scan exports retain their existing schema. Legacy individual archives and
 
 | Field | Meaning |
 |---|---|
-| `schemaVersion` | Bundle schema version, currently `2.0`; distinct from each original scan's schema |
+| `schemaVersion` | Bundle schema version, `2.0` or `3.0`; distinct from each original scan's schema |
 | `reportType` | `compact-preserved-evidence` |
 | `bundleId` | SHA-256 identity of the canonical bundle body excluding this field |
 | `payloads` | Technical report payloads, each with `payloadId` and `report` |
@@ -58,3 +59,16 @@ A compact bundle contains at most 100 snapshots and 100 technical payloads and i
 ## Read-only bundle inspection
 
 User confirmed that opening a bundle in the extension is read-only historical evidence. Settings validates a user-selected JSON file (up to 25 MiB), reconstructs and checks it, and displays a snapshot summary. It does not stage restored scans, restore manual decisions, modify the auditor profile, write evidence files or mark current pages verified. Selecting an invalid file clears the earlier preview and reports validation failure. No restore/import action is provided. Database import remains a separately authorized application-side process; see REPORTING-DATA-MODEL.md.
+
+
+## Schema 3.0: exact-value dictionary
+
+Version 3.0 adds a `values` array and encodes exact repeated strings, arrays and objects inside technical `payloads[].report`. Review projections, snapshots and events retain their version-2 representation. The writer uses version 3 only when its complete compact JSON body is smaller than the equivalent version-2 body; otherwise it keeps version 2. Both versions remain readable. Normal page-report JSON and individual legacy archives are unchanged. This is lossless storage deduplication, independent of component-discovery suggestions or any representative-sampling decision.
+
+A reference is an object containing exactly one key: `{"$evidenceRef": 0}`. Its nonnegative integer points to `values[0]`. Definitions may reference earlier definitions only; payloads may reference any defined value. References must be in range. Unused definitions, cyclic/forward references and reference objects with extra properties are rejected. If a literal object contains a reserved `$evidenceRef` or `$evidenceLiteral` key, it is escaped as `{"$evidenceLiteral": [["originalKey", encodedValue], ...]}`. The pairs must have unique string keys. Escaping reconstructs the literal object rather than interpreting its own keys as references.
+
+Decode technical reports before validating their `payloadId`: that hash still identifies the complete original technical report. The bundle hash covers the encoded body and dictionary. After restoring review state, the original snapshot ID and derived events must still match. Equal stored values do not imply equal component meaning or shared review outcomes. Every unique locator, state, content-dependent finding, observation and decision remains reconstructable. Reconstructed snapshot objects are independent copies.
+
+Readers limit encoded files to 25 MiB, dictionary size to 200,000 entries, decoding to 2,000,000 encoded nodes and reconstructed nesting depth to 64. Each decoded technical payload is bounded to 25 MiB. Technical-payload expansion and total reconstructed-snapshot expansion each have a 100 MiB budget. The snapshot expansion budget also applies to legacy bundles. Bounds are checked before cloning or serializing inflated reports; unsupported oversized expansions fail without releasing staged evidence. An external/PHP importer must implement this version’s decoding and limits rather than treating references as page-report data.
+
+A synthetic 150-card scan (with one missing alternative in card 137) measured 6,561,257 bytes in a version-2 compact bundle versus 2,600,431 bytes in version 3: 60.37% smaller, with all original report fields, the defect and snapshot identities reconstructed exactly. This is a fixture measurement, not a guaranteed reduction for arbitrary reports. Measurements are retained in `benchmark-results/2026-11-30-compact-structures.json`.

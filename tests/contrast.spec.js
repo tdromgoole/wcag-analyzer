@@ -66,4 +66,5 @@ test('contrast diagnostics reject arbitrary strings and invalid numeric values',
   await expect(card).not.toContainText('Suggested fix and verification');
   await ui.locator('#viewSelect').selectOption('Contrast');
   await expect(ui.locator('#contrastSummary')).toContainText('0 text contrast failure(s); 1 need manual review');
+  await expect(ui.locator('.contrast-measurement')).toContainText('Automatic measurement inconclusive — no contrast failure confirmed');
  });

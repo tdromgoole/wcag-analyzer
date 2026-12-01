@@ -12,7 +12,7 @@ Supported inputs:
 
 - Page reports in supported schema 2.0/2.1, including documented legacy normalization.
 - Preserved-snapshot envelopes in schema 1.0, with report hash checks and derived-event checks when events are supplied.
-- Self-contained compact bundles in schema 2.0, including payload hashes, reconstructed original snapshot identities and derived events.
+- Self-contained compact bundles in schemas 2.0/3.0 (including bounded exact-value dictionary expansion), including payload hashes, reconstructed original snapshot identities and derived events.
 
 Output is one JSON summary with ordinal input indexes and validation/count information. File paths, page paths, auditor names and input prose are omitted. Errors use fixed messages. Inputs stay byte-for-byte unchanged, including rejected files. Exit status is 0 for an all-valid batch, 1 for a read/validation failure and 2 for missing/excessive arguments. Bounds are 100 inputs, 25 MiB per input and 100 MiB aggregate; the existing compact snapshot/payload bounds also apply.
 

@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.15.0 — 2026-11-30
+
+### Easier reviews
+
+- Added persistent **Review**, **Test tools**, and **Reports** navigation, a searchable tool catalog, and relevant tool shortcuts in criterion reviews.
+- Consolidated layout results into four cards: Orientation, Reflow, Resize text, and Text spacing. Each combines automated findings, affected-element links, manual steps, and a saved decision.
+- Added in-place decision saving to layout cards and criterion cards in Review, with clear save errors, layout progress, and **Continue review** navigation.
+- Show scan time and subsequent page changes while keeping most compact-panel space available for findings. Keep instructions and technical evidence expandable, and give limited measurements specific recovery actions.
+- Keep automated findings and manual decisions distinct; a manual Pass never clears an automated failure.
+
+### Smoother automatic scanning
+
+- Reuse the current page's completed automatic scan when opening the inspector, without another scan or duplicate save. Wait for an active scan to finish before deciding whether another is needed.
+- Invalidate reuse after relevant page, state, route, input, or viewport changes; ordinary scrolling and restored measurement styles do not invalidate the result.
+- Preserve page position when opening the panel, including startup scans. Off-screen contrast sweeps remain available through an explicit **Scan page** or continuation action.
+
+### More useful testing
+
+- Show individual outcomes for all five layout measurements, including unavailable, limited, interrupted, and unrun stages. Interrupted reruns do not present older measurements as current results.
+- Group repeated cards, div-based layouts, table rows, and list items inside the layout batch while retaining measured instances and content/state variants. Similarity does not copy review decisions.
+- Added saved limits for each layout check: 100 observations and 5,000 inspected elements by default; 0 removes the selected limit. Larger chosen observation budgets survive export.
+- Give manual contrast comparisons an immediate **Pass** or **Fail**, using the unrounded ratio against the applicable threshold. Distinguish these color-pair results from inconclusive automatic measurements.
+- Added pointer-cancellation and bypass-link behavior tools that observe actual user interaction, retain technical evidence, and revalidate older decisions.
+- Automatically triage recorded keyboard transcripts for focus visibility, off-screen targets, incomplete sampled coverage, and repeated focus, without inferring criterion conformance.
+
+### Evidence and validation
+
+- Added optional compact schema-3 bundles that share exact repeated technical values while reconstructing original reports, snapshot identities, and independent review decisions. Legacy bundles remain supported; ordinary scan JSON is unchanged.
+- Measured 60.37% compact-bundle size reduction on the synthetic 150-card fixture with exact reconstruction; show compact sizes and shared-value counts in Settings.
+- Expanded the laboratory with repeated cards, rows, optional content, long labels, narrow layouts, state changes, and defects beyond instance 100. Current fixture version is 27.
+- Added regression coverage for inline saving, save failures, preserved automated failures, grouped results, configurable limits, scan reuse, page-position preservation, contrast decisions, and evidence reconstruction.
+
+### Release information
+
+- Updated extension, package, panel, and exported report versions to **1.15.0**; added guided-review, contrast, and keyboard-testing keywords. Existing review categories remain appropriate.
+- Rewrote both README editions as user-facing overviews and recorded remaining upgrades in [Usability follow-ups](USABILITY-FOLLOW-UPS.md).
+
 ## 1.14.0 — 2026-11-30
 
 ### Clearer review work

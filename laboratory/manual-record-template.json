@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "reportType": "laboratory-manual-review",
-  "fixtureVersion": "25",
+  "fixtureVersion": "27",
   "environment": {
     "windowsVersion": null,
     "browserName": null,
@@ -872,6 +872,125 @@
     },
     {
       "caseId": "flash-analysis-static",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-empty",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-many-rows",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-sorted",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-paginated",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-selected",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-error",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-clipped-long-text",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-overlay",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-process-start",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-process-review",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-cards-long-headline",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-cards-optional",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-cards-repeated-alt",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-cards-clipped",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-cards-responsive",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-cards-many",
+      "status": "not-tested",
+      "checkedAt": null,
+      "observations": [],
+      "uncertainty": null
+    },
+    {
+      "caseId": "sampling-cards-nested",
       "status": "not-tested",
       "checkedAt": null,
       "observations": [],

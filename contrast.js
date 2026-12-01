@@ -103,7 +103,7 @@ globalThis.accessLensContrast = {
       if (results.accessLensContrastAnalysis) { results.accessLensContrastAnalysis.candidates = initialNodes.filter(node => node.secondPass?.attempted).length; results.accessLensContrastAnalysis.resolved = initialNodes.filter(node => ['passes','violations'].some(bucket => results[bucket].some(rule => rule.id === 'color-contrast' && rule.nodes.includes(node)))).length; }
     }
   },
-  async scanRegions(results, { signal } = {}) {
+  async scanRegions(results, { signal, allowScroll = true } = {}) {
     signal?.throwIfAborted();
     const originalRule = results.incomplete?.find(rule => rule.id === 'color-contrast');
     if (!originalRule) return;
@@ -119,7 +119,7 @@ globalThis.accessLensContrast = {
       signal?.throwIfAborted();
       // Browsing mode never scrolls pages unexpectedly. An explicit inspector scan
       // visits unresolved off-screen text while all extension overlays are absent.
-      while (!browsing && !interrupted && location.href === address && document.visibilityState === 'visible' && viewports < 12 && performance.now() - started < 15000 && ['completed','no-supported-candidates'].includes(results.accessLensContrastAnalysis?.status)) {
+      while (allowScroll && !browsing && !interrupted && location.href === address && document.visibilityState === 'visible' && viewports < 12 && performance.now() - started < 15000 && ['completed','no-supported-candidates'].includes(results.accessLensContrastAnalysis?.status)) {
         const remaining = results.incomplete.find(rule => rule.id === 'color-contrast');
         const node = remaining?.nodes.find(node => !visited.has(node) && ['off-screen','limit-reached'].includes(node.secondPass?.reason));
         if (!node) break;
@@ -144,14 +144,14 @@ globalThis.accessLensContrast = {
       }
     } finally {
       for (const event of ['wheel','touchstart','keydown','pointerdown']) removeEventListener(event, interrupt, true);
-      if (!interrupted && location.href === address) {
+      if (allowScroll && !browsing && !interrupted && location.href === address) {
         for (const [container, saved] of containers) if (container.isConnected && container !== document.scrollingElement) container.scrollTo({ left: saved.x, top: saved.y, behavior: 'instant' });
         scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
       }
       const resolved = originalNodes.filter(node => ['violations','passes'].some(bucket => results[bucket].some(rule => rule.id === 'color-contrast' && rule.nodes.includes(node)))).length;
       const considered = originalNodes.filter(node => node.secondPass?.attempted).length;
       results.accessLensContrastAnalysis = { ...results.accessLensContrastAnalysis, candidates: considered, resolved, viewports, interrupted,
-        pageSweep: browsing ? 'not-run-in-browsing-mode' : interrupted ? 'interrupted' : viewports >= 12 || performance.now() - started >= 15000 ? 'limited' : 'completed' };
+        pageSweep: !allowScroll ? 'not-run-on-panel-open' : browsing ? 'not-run-in-browsing-mode' : interrupted ? 'interrupted' : viewports >= 12 || performance.now() - started >= 15000 ? 'limited' : 'completed' };
     }
   },
   async measureViewport(results, { retry = false, signal } = {}) {
@@ -427,9 +427,11 @@ globalThis.accessLensContrast = {
       const calculate = async () => {
         try {
           const result = accessLensContrast.sample(foreground, input.value);
-          status.textContent = 'Sampled ratio ' + result.contrastRatio.toFixed(3) + ':1; required ' + result.expectedContrastRatio + ':1. Foreground ' + result.fgColor + '; background ' + result.bgColor + '. ' + (result.contrastRatio >= result.expectedContrastRatio ? 'This sampled color pair meets the threshold.' : 'This sampled color pair is below the threshold.') + ' Manual review still required.';
+          const passed=result.contrastRatio >= result.expectedContrastRatio;
+          status.dataset.contrastResult=passed?'pass':'fail';
+          status.textContent = (passed?'Pass':'Fail') + ' — measured color pair: ' + result.contrastRatio.toFixed(3) + ':1; required ' + result.expectedContrastRatio + ':1. Foreground ' + result.fgColor + '; background ' + result.bgColor + '. Result applies to this color pair.';
           await record(result);
-        } catch (error) { status.textContent = error.message; }
+        } catch (error) { delete status.dataset.contrastResult;status.textContent = error.message; }
       };
       canvas.onclick = event => {
         const box = canvas.getBoundingClientRect();

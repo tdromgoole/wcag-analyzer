@@ -75,6 +75,20 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     accessLensKeyboardDriver.handle(message, sender).then(respond, () => respond({ error: 'Keyboard testing was interrupted. Check Settings and try again.' }));
   } else if (message.type.startsWith('access-lens-auto-')) {
     handleAuto(message, sender).then(respond, () => respond({ error: 'Automatic scanning is unavailable. Reload this page or check Settings.' }));
+  } else if (message.type === 'access-lens-layout-limits') {
+    (async()=>{
+      const ids=['orientation-portrait','orientation-landscape','reflow','text-resize','text-spacing'];
+      if(message.limits!==undefined){
+        const limits={};
+        for(const id of ids){limits[id]={};for(const key of ['observationLimit','elementLimit']){
+          const value=message.limits?.[id]?.[key];
+          if(!Number.isSafeInteger(value)||value<0)throw new Error('Invalid layout limit');
+          limits[id][key]=value;
+        }}
+        await accessLensSettings.write(limits,'layout-limits');return {limits};
+      }
+      return {limits:await accessLensSettings.read('layout-limits')};
+    })().then(respond,()=>respond({error:'Layout limits could not be saved or loaded.'}));
   } else if (message.type === 'access-lens-policy') {
     accessLensSettings.read().then(settings => respond(accessLensFeatures.policy(settings, message.address || sender.url)), () => respond({ error: true }));
   } else if (message.type === 'access-lens-attribution') {

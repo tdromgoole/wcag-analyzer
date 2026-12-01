@@ -1,54 +1,47 @@
 # Access Lens
 
-Access Lens helps you find, understand, and work through website accessibility issues in Chrome and Microsoft Edge. Review a page alongside your work, run additional checks, and keep findings and review history on your computer.
+Access Lens helps you find and work through website accessibility issues in Chrome and Microsoft Edge. Review a page alongside your work, understand what each check found, and keep your findings and review history locally.
 
-**Current version: 1.14.0** · [What’s changed](CHANGELOG.md)
+**Current version: 1.15.0** · [Release notes](CHANGELOG.md) · [Remaining upgrades](USABILITY-FOLLOW-UPS.md)
 
-## See what needs your attention
+## Know what to do next
 
-The review panel separates your work into five queues:
+Three workspaces stay available at the top of the panel:
 
-- **Issues:** detected problems and recorded review failures.
-- **Needs review:** specific candidates, uncertain measurements, and decisions that need another look.
-- **Not evaluated:** checks without a recorded evaluation.
-- **Automated passed:** individual automated checks that passed.
-- **Reviewed:** current, completed human review decisions.
+- **Review** brings together detected issues, items needing judgment, checks not yet evaluated, automated passes, and recorded reviews.
+- **Test tools** helps you find the right check without searching through different screens.
+- **Reports** brings together saved pages and remaining review work across a project.
 
-Choose a task, highlight the affected element, and move through the page one item at a time. Use **Focus page** to collapse the panel while keeping review navigation available.
+Locate affected elements on the page and work through them one at a time. Criterion cards let you select and save a manual decision in place. The scan time stays visible, and the panel prompts you to scan again when the page changes.
 
-## Do more with automated assistance
+## Keep findings and decisions together
 
-Access Lens combines automated checks with guided reviews for WCAG 2.2 Level A and AA. It helps you investigate contrast, keyboard navigation, focus, tooltips, dialogs, form feedback, and page layout.
+Layout review cards show the automated findings, affected elements, manual instructions, and your decision together. Orientation, reflow, text resizing, and text spacing each have a card. A progress count and **Continue review** help you work through the pending layout checks.
 
-Two additional tools reduce repetitive checking:
+Expand instructions or technical evidence when you need them. Incomplete measurements explain the next action, such as adjusting limits, retrying, or following the manual steps. Repeated cards, rows, and list items are grouped for easier review while individual observations remain available.
 
-- **Run layout test batch** checks portrait and landscape layouts, narrow-screen reflow, enlarged text, and text spacing. It restores the page’s viewport and styles after testing.
-- **Watch form and status feedback** records error-message references and status-update markup while you use the page normally. It does not enter information or submit forms for you.
+## Get help with difficult checks
 
-Results identify what was measured and what still needs judgment. Passing an automated check does not approve an entire WCAG requirement. Screen-reader announcements, message quality, complete tasks, and other contextual requirements still need review. Access Lens does not certify WCAG conformance.
+Access Lens assists with layout, contrast, keyboard navigation, pointer behavior, skip links, dialogs, tooltips, and form feedback. Manual color comparisons give an immediate **Pass** or **Fail** for the selected color pair. Test limits can be adjusted for each layout check.
 
-## Keep a project’s review history together
+Automated findings and manual decisions are shown separately. A manual Pass does not clear an existing automated failure. Meaning, usability, screen-reader behavior, and complete tasks still need human review; Access Lens does not certify WCAG conformance.
 
-Choose a save folder to keep reports and preserved evidence together. Evidence is automatically archived and verified before local staging fills up. A failed archive retains its local evidence for recovery.
+## Scan while you browse
 
-Site reports bring together saved pages and states, showing findings, review progress, and coverage gaps. Reports read saved files one at a time without the previous total file-count or byte cutoff. Individual oversized or unreadable files are still disclosed as missing coverage.
+Optional browsing scans can analyze pages and save results in the background. Opening the panel shows the completed automatic scan for the unchanged page without scanning or saving it again. It preserves your page position; choose **Scan page** when you want a fresh scan.
 
-Earlier findings and review attempts remain part of the evidence history. New scans and measurements can require previous decisions to be reviewed again.
+## Keep your review history
+
+Choose a save folder to retain reports and review evidence. Project reports bring saved pages, findings, and remaining work together. Compact evidence exports reduce repeated data while preserving the original findings and decisions. Earlier reviews remain in history when new scans require another look.
+
+Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text, HTML, and entered form values, but include page paths and technical findings. Auditor names are included if configured. Keep important evidence in your chosen folder before clearing extension data or uninstalling.
 
 ## Get started
 
-1. Open your browser’s Extensions page and enable **Developer mode**.
-2. Select **Load unpacked** and choose this extracted folder, which contains `manifest.json`.
-3. Open a website you are authorized to review and select the Access Lens toolbar button.
-4. Start with **Issues** and **Needs review**, then use **Not evaluated** to plan remaining checks.
-5. Open **Additional checks** for layout tests and feedback observation. Choose a save folder in Settings to retain project evidence.
+1. Load `dist/access-lens` from your browser's Extensions page using **Developer mode → Load unpacked**.
+2. Open a website and select the Access Lens toolbar button.
+3. Choose a save folder in **Settings**, and enable browsing scans if wanted.
+4. Work through **Issues** and **Needs review**; use **Not evaluated** to plan the remaining checks.
+5. Save your manual decisions and use **Reports** to review project progress.
 
-After an update, reload the extension and refresh the website. Some active tests temporarily change focus, layout, or pointer position. Follow the instructions shown, keep the intended tab active, and use the provided stop controls when needed.
-
-## Local analysis and reports
-
-Analysis runs locally, with no built-in scan upload or AI service. Exported findings omit page text, HTML, and entered form values. Reports include page paths and technical findings; optional auditor names are included when configured.
-
-Export or archive important evidence before clearing extension data or uninstalling. If saving or archival is blocked, restore folder access and resolve the reported problem before retrying.
-
-See [the changelog](CHANGELOG.md) for changes in this release.
+After an update, reload the extension and refresh the website. Follow each tool's instructions: some active tests temporarily change layout, focus, or page position.

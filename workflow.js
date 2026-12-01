@@ -304,6 +304,7 @@ globalThis.accessLensWorkflow = {
   ];
   accessLensWorkflow.checklist.push(...accessLensWorkflow.scopeChecks);
   accessLensWorkflow.coverage = function(report, days = 7) {
+    const keyboardChecks=globalThis.accessLensFeatures?.keyboardReview?.(report)?.checks || [];
     const criteria = this.criteria.map(criterion => {
       const tag = 'wcag' + criterion.id.replaceAll('.', '');
       const rules = {};
@@ -317,7 +318,7 @@ globalThis.accessLensWorkflow = {
         ruleElementChecks[bucket] = ruleNodes[bucket].length;
       }
       const manual = report.manualChecks?.[criterion.id] || { status: 'not-tested' };
-      const mappedChecks = (report.supplementalChecks?.checks || []).filter(check => check.criteria.includes(criterion.id));
+      const mappedChecks = [...(report.supplementalChecks?.checks || []),...keyboardChecks].filter(check => check.criteria.includes(criterion.id));
       const spacing = report.textSpacingTest?.criteria.includes(criterion.id) ? report.textSpacingTest : null;
       const supplemental = mappedChecks.map(check => ({ check: check.id, candidates: check.observations.length, recordedAt: check.finishedAt || check.recordedAt || report.supplementalChecks.recordedAt }));
       if (spacing) supplemental.push({ check: 'text-spacing', candidates: spacing.observations.length + (spacing.overrideProblems?.length || 0), recordedAt: spacing.finishedAt });

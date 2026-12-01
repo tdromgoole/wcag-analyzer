@@ -1,7 +1,7 @@
 {
   "name": "wcag-analyzer",
-  "version": "1.14.0",
-  "description": "Local website accessibility reviews with guided testing, clear review queues, and saved evidence",
+  "version": "1.15.0",
+  "description": "Website accessibility reviews with clear findings, guided checks, in-place decisions, and local reports",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
@@ -28,7 +28,10 @@
     "browser-extension",
     "chrome-extension",
     "edge-extension",
-    "axe-core"
+    "axe-core",
+    "guided-accessibility-review",
+    "contrast-checker",
+    "keyboard-testing"
   ],
   "author": "",
   "license": "ISC",

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Access Lens \u2014 WCAG Analyzer",
-  "version": "1.14.0",
-  "description": "Find accessibility issues, highlight affected elements, complete guided manual checks, and save reports locally.",
+  "version": "1.15.0",
+  "description": "Find website accessibility issues, review results in place, run guided checks, and save your reports locally.",
   "permissions": [
     "activeTab",
     "scripting",

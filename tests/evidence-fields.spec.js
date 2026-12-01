@@ -123,3 +123,21 @@ test('a correctly hashed compact payload with an unsupported nested field is rej
   });
   expect(result).toEqual({ code: 'UNSAFE_EVIDENCE', unchanged: true });
 });
+
+
+test('configured layout limits survive normalization and site projection without a hidden observation cutoff',async({page})=>{
+  const result=await page.evaluate(()=>{
+    const observations=Array.from({length:140},(_,i)=>({target:[`p:nth-child(${i+1})`],measurements:{horizontal:true}}));
+    report.supplementalChecks={recordedAt:report.scannedAt,checks:[{id:'reflow',criteria:['1.4.10'],recordedAt:report.scannedAt,finishedAt:report.scannedAt,status:'completed-for-scope',truncated:false,observationLimit:200,elementLimit:0,observations}]};
+    report.textSpacingTest={id:'text-spacing',criteria:['1.4.12'],startedAt:report.scannedAt,finishedAt:report.scannedAt,status:'completed-for-scope',truncated:false,observationLimit:0,elementLimit:0,observations,overrideProblems:[]};
+    const normalized=accessLensSettings.normalizeEvidence(report);
+    return {normalized,projected:accessLensFeatures.reportEvidence(normalized,filename).report};
+  });
+  for(const report of [result.normalized,result.projected]){
+    expect(report.supplementalChecks.checks[0].observations).toHaveLength(140);
+    expect(report.supplementalChecks.checks[0].truncated).toBe(false);
+    expect(report.textSpacingTest.observations).toHaveLength(140);
+    expect(report.textSpacingTest.truncated).toBe(false);
+    expect(report.textSpacingTest.observationLimit).toBe(0);
+  }
+});

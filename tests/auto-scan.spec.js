@@ -204,3 +204,75 @@ test('background saves content-free scans, updates sitemap, and reports queued f
   expect(saves).toHaveLength(2); expect(badges).toContain('Q');
 });
 
+
+
+test('opening the inspector reuses the completed automatic scan without another scan or save, and Scan page stays fresh',async({page})=>{
+  await page.goto('http://127.0.0.1:4178');await page.evaluate(()=>document.querySelector('main').style.minHeight='4000px');await inject(page);
+  await expect.poll(()=>page.evaluate(()=>savedScans.length)).toBe(1);
+  const scanId=await page.evaluate(()=>savedScans[0].report.scanId);
+  await page.evaluate(()=>scrollTo(0,700));
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(700);
+  await page.evaluate(()=>{window.panelRuns=0;window.panelSaves=[];chrome.runtime.id='test';const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async message=>{if(message.type==='access-lens-save'){panelSaves.push(structuredClone(message.report));return {skipped:true};}return send(message);};const run=accessLensFeatures.runAxe.bind(accessLensFeatures);accessLensFeatures.runAxe=(...args)=>{panelRuns++;return run(...args);};});
+  await page.addScriptTag({path:path.resolve('content.js')});
+  const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#scanNotice')).toContainText('Showing the completed automatic scan');
+  expect(await page.evaluate(()=>panelRuns)).toBe(0);
+  expect(await page.evaluate(()=>scrollY)).toBe(700);
+  expect(await page.evaluate(()=>savedScans.length)).toBe(1);
+  expect(await page.evaluate(()=>panelSaves.length)).toBe(0);
+  await ui.locator('[aria-label="Close analyzer"]').click();
+  await page.addScriptTag({path:path.resolve('content.js')});await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#scanNotice')).toContainText('Showing the completed automatic scan');
+  expect(await page.evaluate(()=>panelRuns)).toBe(0);
+  await ui.locator('#export').click();await expect.poll(()=>page.evaluate(()=>panelSaves.length)).toBe(1);
+  expect(await page.evaluate(()=>panelSaves[0].scanId)).toBe(scanId);
+  expect(await page.evaluate(()=>panelRuns)).toBe(0);
+  await ui.locator('#scan').click();await expect(ui.locator('#export')).toBeEnabled();
+  expect(await page.evaluate(()=>panelRuns)).toBe(1);
+  expect(await page.evaluate(()=>savedScans[0].report.scanId)).toBe(scanId);
+});
+
+test('changed content invalidates automatic reuse even when the named page state is unchanged',async({page})=>{
+  await page.goto('http://127.0.0.1:4178');await inject(page);await expect.poll(()=>page.evaluate(()=>savedScans.length)).toBe(1);
+  await page.evaluate(()=>{window.panelRuns=0;const run=accessLensFeatures.runAxe.bind(accessLensFeatures);accessLensFeatures.runAxe=(...args)=>{panelRuns++;return run(...args);};document.querySelector('main').append(document.createElement('img'));});
+  await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  expect(await page.evaluate(()=>panelRuns)).toBe(1);
+  await expect(ui.locator('#scanNotice')).toBeHidden();
+});
+
+
+test('opening during an automatic scan waits for that scan rather than starting a second one',async({page})=>{
+  await page.goto('http://127.0.0.1:4178');await inject(page);
+  await page.evaluate(()=>{
+    window.scanStarted=false;window.totalRuns=0;window.panelSaves=0;chrome.runtime.id='test';
+    const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async message=>{if(message.type==='access-lens-save'){panelSaves++;return {skipped:true};}return send(message);};
+    const run=accessLensFeatures.runAxe.bind(accessLensFeatures);
+    accessLensFeatures.runAxe=async(...args)=>{totalRuns++;scanStarted=true;await new Promise(resolve=>window.releaseAutomatic=resolve);return run(...args);};
+  });
+  await expect.poll(()=>page.evaluate(()=>scanStarted)).toBe(true);
+  await page.addScriptTag({path:path.resolve('content.js')});
+  await page.evaluate(()=>releaseAutomatic());
+  const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#scanNotice')).toContainText('Showing the completed automatic scan');
+  expect(await page.evaluate(()=>totalRuns)).toBe(1);
+  expect(await page.evaluate(()=>panelSaves)).toBe(0);
+});
+
+
+test('temporary measurement styles restored by the automatic scan do not invalidate its own completed result',async({page})=>{
+  await page.goto('http://127.0.0.1:4178');await inject(page);
+  await page.evaluate(()=>{
+    const run=accessLensFeatures.runAxe.bind(accessLensFeatures);
+    accessLensFeatures.runAxe=async(...args)=>{
+      const element=document.querySelector('main'),before=element.getAttribute('style');
+      element.style.setProperty('color','transparent','important');await new Promise(resolve=>setTimeout(resolve,30));
+      if(before===null)element.removeAttribute('style');else element.setAttribute('style',before);
+      return run(...args);
+    };
+  });
+  await expect.poll(()=>page.evaluate(()=>savedScans.length)).toBe(1);
+  await page.evaluate(()=>{window.extraRuns=0;const run=accessLensFeatures.runAxe.bind(accessLensFeatures);accessLensFeatures.runAxe=(...args)=>{extraRuns++;return run(...args);};});
+  await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#scanNotice')).toContainText('Showing the completed automatic scan');
+  expect(await page.evaluate(()=>extraRuns)).toBe(0);
+});

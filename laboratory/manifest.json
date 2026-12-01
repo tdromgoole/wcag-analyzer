@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "fixtureVersion": "25",
+  "fixtureVersion": "27",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -1162,7 +1162,7 @@
         "count": 1,
         "target": "#case-target"
       },
-      "manualInstructions": "The fixture explicitly collects the current user’s own email. Confirm the purpose requires programmatic identification. Expect one review candidate; an email type or browser autofill guess alone does not establish the required purpose.",
+      "manualInstructions": "The fixture explicitly collects the current user\u2019s own email. Confirm the purpose requires programmatic identification. Expect one review candidate; an email type or browser autofill guess alone does not establish the required purpose.",
       "steps": []
     },
     {
@@ -1202,7 +1202,7 @@
         "count": null,
         "target": "#case-target"
       },
-      "manualInstructions": "Confirm this field collects an emergency contact’s information rather than the current user’s. In this isolated fixture, the user-information condition for 1.3.5 is not met. The scanner must retain human review and must not automatically declare Not Applicable or fail from missing metadata alone.",
+      "manualInstructions": "Confirm this field collects an emergency contact\u2019s information rather than the current user\u2019s. In this isolated fixture, the user-information condition for 1.3.5 is not met. The scanner must retain human review and must not automatically declare Not Applicable or fail from missing metadata alone.",
       "steps": []
     },
     {
@@ -1953,7 +1953,7 @@
         "target": "#case-target"
       },
       "steps": [],
-      "manualInstructions": "Compare 390×844 portrait and 844×390 landscape CSS viewports without reloading. The portrait media query hides the task and requires rotation, although orientation is not essential. This models author CSS restriction, not a hardware sensor or operating-system orientation lock. Real device/orientation, zoom, assistive-technology and essential-exception reviews remain manual.",
+      "manualInstructions": "Compare 390\u00d7844 portrait and 844\u00d7390 landscape CSS viewports without reloading. The portrait media query hides the task and requires rotation, although orientation is not essential. This models author CSS restriction, not a hardware sensor or operating-system orientation lock. Real device/orientation, zoom, assistive-technology and essential-exception reviews remain manual.",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1977,7 +1977,7 @@
         "target": "#case-target"
       },
       "steps": [],
-      "manualInstructions": "Compare 390×844 portrait and 844×390 landscape CSS viewports without reloading. The task remains visible and keyboard operable in both orientations; verify a selected result survives resizing. This models author CSS restriction, not a hardware sensor or operating-system orientation lock. Real device/orientation, zoom, assistive-technology and essential-exception reviews remain manual.",
+      "manualInstructions": "Compare 390\u00d7844 portrait and 844\u00d7390 landscape CSS viewports without reloading. The task remains visible and keyboard operable in both orientations; verify a selected result survives resizing. This models author CSS restriction, not a hardware sensor or operating-system orientation lock. Real device/orientation, zoom, assistive-technology and essential-exception reviews remain manual.",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3328,6 +3328,676 @@
         }
       ],
       "manualInstructions": "Review this static data worksheet without displaying a strobe. The two/four event patterns are modeled rates, not rendered passing/failing media. No general/red-flash classifier is implemented. The static sample contains no modeled events. Preserve uncertainty and obtain qualified analysis of actual rendered media separately. All verdicts remain manual; these synthetic observations do not certify a complete criterion or production media."
+    },
+    {
+      "id": "sampling-standard",
+      "title": "Repeated table: baseline",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/standard.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "button-name",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#first-review"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-repeat",
+      "title": "Same table, different records",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/repeat.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "button-name",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#first-review"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-empty",
+      "title": "Empty records",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/empty.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-long-text",
+      "title": "Long content that wraps",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/long-text.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "button-name",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#first-review"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-many-rows",
+      "title": "Large result set",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/many-rows.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-sorted",
+      "title": "Sorting state",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/sorted.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#sort"
+        }
+      ],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-paginated",
+      "title": "Second page of results",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/paginated.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#next"
+        }
+      ],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-selected",
+      "title": "Selected record state",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/selected.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#select-first"
+        }
+      ],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-error",
+      "title": "Loading error and retry",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/error.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#show-error"
+        }
+      ],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-missing-label",
+      "title": "Identical structure with an unnamed action",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/missing-label.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "button-name",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#case-defect"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-clipped-long-text",
+      "title": "Long content with clipping",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/clipped-long-text.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-overlay",
+      "title": "Same control under an overlay",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3",
+        "2.4.11"
+      ],
+      "fixture": "fixtures/sampling/overlay.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-late-defect",
+      "title": "Unnamed action after the first hundred records",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/late-defect.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "button-name",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#case-defect"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-process-start",
+      "title": "Record review: choose a record",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/process-start.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance."
+    },
+    {
+      "id": "sampling-process-review",
+      "title": "Record review: confirm selection",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/process-start.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [
+        {
+          "action": "click",
+          "target": "#select-first"
+        },
+        {
+          "action": "click",
+          "target": "#continue"
+        }
+      ],
+      "manualInstructions": "Review this exact data/layout/state and compare with the baseline. Shared structure is a suggestion only; retain instance-specific findings and never infer a pass for untested or represented instances. Exercise complete selected processes, alternate data lengths and interaction states. A scoped button-name check does not establish whole-criterion conformance.",
+      "evaluatedFixture": "fixtures/sampling/process-review.html"
+    },
+    {
+      "id": "sampling-cards-standard",
+      "title": "Repeated news cards",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-standard.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "pass",
+        "method": "axe",
+        "ruleId": "link-name",
+        "bucket": "passes",
+        "count": 1,
+        "target": "#first-headline"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-long-headline",
+      "title": "Cards with long headlines",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-long-headline.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-optional",
+      "title": "Cards with optional images and metadata",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-optional.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-missing-alt",
+      "title": "One thumbnail missing alternative text",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-missing-alt.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "image-alt",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#card-defect"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-empty-link",
+      "title": "One headline link missing its name",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-empty-link.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "link-name",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#card-defect"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-repeated-alt",
+      "title": "Thumbnail alternative repeats the headline",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-repeated-alt.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-clipped",
+      "title": "Long headline clipped by its container",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-clipped.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-responsive",
+      "title": "Cards in a narrow viewport",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-responsive.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only.",
+      "viewport": {
+        "width": 320,
+        "height": 800
+      }
+    },
+    {
+      "id": "sampling-cards-many",
+      "title": "Large repeated card list",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-many.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-late-defect",
+      "title": "Thumbnail defect after card one hundred",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-late-defect.html",
+      "knownCondition": "fail",
+      "expected": {
+        "outcome": "fail",
+        "method": "axe",
+        "ruleId": "image-alt",
+        "bucket": "violations",
+        "count": 1,
+        "target": "#card-defect"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
+    },
+    {
+      "id": "sampling-cards-nested",
+      "title": "Nested divs inside repeated cards",
+      "category": "Repeated components and sampling",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-nested.html",
+      "knownCondition": "requires-manual-judgment",
+      "expected": {
+        "outcome": "manual",
+        "method": "manual",
+        "ruleId": null,
+        "bucket": null,
+        "count": null,
+        "target": "#case-target"
+      },
+      "steps": [],
+      "manualInstructions": "Compare complete article cards, not every nested div. Check each relevant content/layout variant: alternative meaning, headline purpose, wrapping, optional metadata and nested links. Shared markup or repeated alternative strings do not establish equivalent accessibility or approve untested cards. Fixture family markers are laboratory ground truth only."
     }
   ],
   "manualEnvironment": {

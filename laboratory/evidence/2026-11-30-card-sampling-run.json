@@ -1,0 +1,6716 @@
+{
+  "schemaVersion": "1.0",
+  "reportType": "laboratory-run",
+  "runId": "d409f12b-b102-4f46-b53b-9be724c835f8",
+  "manifestVersion": "1.0",
+  "fixtureVersion": "27",
+  "scannerVersion": "1.14.0",
+  "axeVersion": "4.14.0",
+  "finishedAt": "2026-12-01T02:20:34.516Z",
+  "suiteStatus": "passed",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "manualEnvironment": {
+    "screenReader": "NVDA",
+    "browsers": [
+      "Chrome",
+      "Edge"
+    ],
+    "protocol": "manual-nvda.html",
+    "verified": false
+  },
+  "results": [
+    {
+      "caseId": "aria-invalid-role",
+      "criterionIds": [
+        "4.1.2"
+      ],
+      "fixture": "fixtures/aria/fail.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "aria-roles",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:26.131Z",
+      "evaluatedFixture": "fixtures/aria/fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "4.1.2",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "7b3d84b7-0759-449e-9fee-b88a4947155f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:26.307Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "aria-valid-role",
+      "criterionIds": [
+        "4.1.2"
+      ],
+      "fixture": "fixtures/aria/pass.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "aria-roles",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:26.384Z",
+      "evaluatedFixture": "fixtures/aria/pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "049bb039-ee54-4a70-aa00-26156a1b875d",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:26.561Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "auth-alternative",
+      "criterionIds": [
+        "3.3.8"
+      ],
+      "fixture": "fixtures/extended/auth-alternative.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:57.407Z",
+      "evaluatedFixture": "fixtures/extended/auth-alternative.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.8",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "06814f35-ca39-49c9-ae84-bb8a308918ff",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:57.591Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "auth-password",
+      "criterionIds": [
+        "3.3.8"
+      ],
+      "fixture": "fixtures/extended/auth-password.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:57.667Z",
+      "evaluatedFixture": "fixtures/extended/auth-password.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.8",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "1cfe518e-1f05-4fe1-b769-465a3b5cbc0f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:57.854Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "auth-puzzle",
+      "criterionIds": [
+        "3.3.8"
+      ],
+      "fixture": "fixtures/extended/auth-puzzle.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:57.148Z",
+      "evaluatedFixture": "fixtures/extended/auth-puzzle.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.8",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "432a5444-f7c8-4a45-a4d5-9912a6724764",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:57.332Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "autoplay-controls",
+      "criterionIds": [
+        "1.4.2"
+      ],
+      "fixture": "fixtures/extended/autoplay-controls.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:03.544Z",
+      "evaluatedFixture": "fixtures/extended/autoplay-controls.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "edf5e2b9-4a43-45f1-aeb0-751a0965ff59",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:03.737Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "autoplay-muted",
+      "criterionIds": [
+        "1.4.2"
+      ],
+      "fixture": "fixtures/extended/autoplay-muted.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:03.813Z",
+      "evaluatedFixture": "fixtures/extended/autoplay-muted.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "cd2acbb1-a7c0-4dc4-8bd7-69edc98484fe",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:04.000Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "autoplay-no-controls",
+      "criterionIds": [
+        "1.4.2"
+      ],
+      "fixture": "fixtures/extended/autoplay-no-controls.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:03.281Z",
+      "evaluatedFixture": "fixtures/extended/autoplay-no-controls.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "fb92afa2-85db-4a59-aa25-504d76267113",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:03.470Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "bypass-broken",
+      "criterionIds": [
+        "2.4.1"
+      ],
+      "fixture": "fixtures/bypass/broken.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "supplemental",
+      "expectedRuleId": "fragment-navigation",
+      "expectedBucket": "observations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:45.163Z",
+      "evaluatedFixture": "fixtures/bypass/broken.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "96c8250b-d63e-4df4-87d1-fbcdc1da55ee",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:45.349Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "bypass-landmarks",
+      "criterionIds": [
+        "2.4.1"
+      ],
+      "fixture": "fixtures/bypass/landmarks.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "bypass",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:45.423Z",
+      "evaluatedFixture": "fixtures/bypass/landmarks.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "8896cdce-747d-4435-b898-1267a9bd52a1",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:45.614Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "bypass-missing",
+      "criterionIds": [
+        "2.4.1"
+      ],
+      "fixture": "fixtures/bypass/missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "bypass",
+      "expectedBucket": "incomplete",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:44.633Z",
+      "evaluatedFixture": "fixtures/bypass/missing.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "3c2c6330-8d8e-49f5-8136-2bfd13f178f8",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:44.819Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "bypass-working",
+      "criterionIds": [
+        "2.4.1"
+      ],
+      "fixture": "fixtures/bypass/working.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "bypass",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:44.896Z",
+      "evaluatedFixture": "fixtures/bypass/working.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "f667d55b-2749-41bf-ae09-433bef5879d9",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:45.083Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "color-aria-only",
+      "criterionIds": [
+        "1.4.1"
+      ],
+      "fixture": "fixtures/color/aria-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:50.982Z",
+      "evaluatedFixture": "fixtures/color/aria-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "9c4ded54-9354-4595-a897-8d790f72f085",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:51.159Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "color-color-only",
+      "criterionIds": [
+        "1.4.1"
+      ],
+      "fixture": "fixtures/color/color-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:50.486Z",
+      "evaluatedFixture": "fixtures/color/color-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "6eedfa93-6031-4a06-94b8-b08552526bd2",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:50.658Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "color-decorative",
+      "criterionIds": [
+        "1.4.1"
+      ],
+      "fixture": "fixtures/color/decorative.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:51.235Z",
+      "evaluatedFixture": "fixtures/color/decorative.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "d71f286d-9e3b-40f6-91eb-34256465f1b9",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:51.408Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "color-visible-status",
+      "criterionIds": [
+        "1.4.1"
+      ],
+      "fixture": "fixtures/color/visible-status.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:50.730Z",
+      "evaluatedFixture": "fixtures/color/visible-status.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "9e5582d1-cb45-4793-9418-c4c30791f5d9",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:50.908Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "context-focus-auto",
+      "criterionIds": [
+        "3.2.1"
+      ],
+      "fixture": "fixtures/context/focus-auto.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:48.392Z",
+      "evaluatedFixture": "fixtures/context/focus-auto.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "bd6c747f-8bc3-446a-94cb-ec776f99867a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:48.575Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "context-focus-request",
+      "criterionIds": [
+        "3.2.1"
+      ],
+      "fixture": "fixtures/context/focus-request.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:48.653Z",
+      "evaluatedFixture": "fixtures/context/focus-request.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "9a704123-d6fe-4ab2-b9ff-7656753cb42d",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:48.839Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "context-input-apply",
+      "criterionIds": [
+        "3.2.2"
+      ],
+      "fixture": "fixtures/context/input-apply.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:49.175Z",
+      "evaluatedFixture": "fixtures/context/input-apply.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "2d62f098-01db-443a-96cb-43dc3806e8dc",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:49.382Z",
+      "interactionStepsApplied": 2,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "context-input-auto",
+      "criterionIds": [
+        "3.2.2"
+      ],
+      "fixture": "fixtures/context/input-auto.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:48.911Z",
+      "evaluatedFixture": "fixtures/context/input-auto.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "2e2eb1e3-0f4a-4c00-9a50-f818f1093a5d",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:49.095Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "context-input-warned",
+      "criterionIds": [
+        "3.2.2"
+      ],
+      "fixture": "fixtures/context/input-warned.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:49.456Z",
+      "evaluatedFixture": "fixtures/context/input-warned.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "0dcff707-0e7b-4a94-a604-522233c09a05",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:49.638Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "contrast-gradient-review",
+      "criterionIds": [
+        "1.4.3"
+      ],
+      "fixture": "fixtures/contrast/manual.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "color-contrast",
+      "expectedBucket": "incomplete",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:25.343Z",
+      "evaluatedFixture": "fixtures/contrast/manual.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.3",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "48154239-55e6-4f57-ab87-dd8fdccada8f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:25.521Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "contrast-low",
+      "criterionIds": [
+        "1.4.3"
+      ],
+      "fixture": "fixtures/contrast/fail.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "color-contrast",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:24.835Z",
+      "evaluatedFixture": "fixtures/contrast/fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.3",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "0d54f013-5a4d-432c-a6f2-092363e8d10c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:25.011Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "contrast-readable",
+      "criterionIds": [
+        "1.4.3"
+      ],
+      "fixture": "fixtures/contrast/pass.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "color-contrast",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:25.089Z",
+      "evaluatedFixture": "fixtures/contrast/pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "c13f45a5-27e5-4ee2-810a-41ffd60b2cbd",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:25.268Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "controls-graphic-fail",
+      "criterionIds": [
+        "1.4.11"
+      ],
+      "fixture": "fixtures/controls/graphic-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:36.208Z",
+      "evaluatedFixture": "fixtures/controls/graphic-fail.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.11",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "fff222fd-fe60-49b1-af6b-2a1a04af4bd9",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:36.399Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "controls-graphic-pass",
+      "criterionIds": [
+        "1.4.11"
+      ],
+      "fixture": "fixtures/controls/graphic-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:36.751Z",
+      "evaluatedFixture": "fixtures/controls/graphic-pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.11",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "c1f3cb76-be27-4055-9e22-c2476d8ed7bf",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:36.939Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "controls-image-fail",
+      "criterionIds": [
+        "1.1.1",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/controls/image-fail.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "input-image-alt",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:35.938Z",
+      "evaluatedFixture": "fixtures/controls/image-fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "fail"
+        },
+        {
+          "id": "4.1.2",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "f6e33eef-98e7-40c3-b7b6-019f6d264a5c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:36.129Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "controls-image-pass",
+      "criterionIds": [
+        "1.1.1",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/controls/image-pass.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "input-image-alt",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:36.479Z",
+      "evaluatedFixture": "fixtures/controls/image-pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "cbb67524-c815-44a7-a85d-3b7897a221c9",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:36.669Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "deletion-immediate",
+      "criterionIds": [
+        "3.3.4"
+      ],
+      "fixture": "fixtures/extended/deletion-immediate.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:56.196Z",
+      "evaluatedFixture": "fixtures/extended/deletion-immediate.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.4",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "6d6818f7-f266-455a-9f41-5882a2b90ad6",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:56.434Z",
+      "interactionStepsApplied": 2,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "deletion-review",
+      "criterionIds": [
+        "3.3.4"
+      ],
+      "fixture": "fixtures/extended/deletion-review.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:56.507Z",
+      "evaluatedFixture": "fixtures/extended/deletion-review.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.4",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "69a6cf9c-d00e-4a57-b1a5-5d5bfd46516d",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:56.756Z",
+      "interactionStepsApplied": 2,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "deletion-undo",
+      "criterionIds": [
+        "3.3.4"
+      ],
+      "fixture": "fixtures/extended/deletion-undo.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:56.833Z",
+      "evaluatedFixture": "fixtures/extended/deletion-undo.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.4",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "234dba9c-38d2-40e1-aca1-0d085d95a970",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:57.071Z",
+      "interactionStepsApplied": 2,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "description-described",
+      "criterionIds": [
+        "1.2.3",
+        "1.2.5"
+      ],
+      "fixture": "fixtures/extended/description-described.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:02.400Z",
+      "evaluatedFixture": "fixtures/extended/description-described.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.3",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.2.5",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "cb44c1df-5448-403e-a0e8-f7ed5cd9a32d",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:02.596Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "description-missing",
+      "criterionIds": [
+        "1.2.3",
+        "1.2.5"
+      ],
+      "fixture": "fixtures/extended/description-missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:01.569Z",
+      "evaluatedFixture": "fixtures/extended/description-missing.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.3",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.2.5",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "a176c175-fffb-44fe-a475-d2b59c77e10b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:01.769Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "description-text-alternative",
+      "criterionIds": [
+        "1.2.3"
+      ],
+      "fixture": "fixtures/extended/description-text-alternative.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:01.844Z",
+      "evaluatedFixture": "fixtures/extended/description-text-alternative.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.3",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "ac02175e-2a6a-4270-a36b-74962a67e01b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:02.041Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "description-text-not-description",
+      "criterionIds": [
+        "1.2.5"
+      ],
+      "fixture": "fixtures/extended/description-text-not-description.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:02.116Z",
+      "evaluatedFixture": "fixtures/extended/description-text-not-description.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.5",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "fcca2cd3-159e-4f4f-8e6e-303893df70b8",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:02.325Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "dragging-keyboard-only",
+      "criterionIds": [
+        "2.5.7"
+      ],
+      "fixture": "fixtures/dragging/keyboard-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:40.414Z",
+      "evaluatedFixture": "fixtures/dragging/keyboard-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.7",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "5c6e3472-dc59-432f-b6ec-9f5cd8391a04",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:40.600Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "dragging-no-alternative",
+      "criterionIds": [
+        "2.5.7"
+      ],
+      "fixture": "fixtures/dragging/drag-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:39.868Z",
+      "evaluatedFixture": "fixtures/dragging/drag-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.7",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "60ce4e9d-1f65-4bce-b1ec-21fb695e9cfc",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:40.061Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "dragging-pointer-alternative",
+      "criterionIds": [
+        "2.5.7"
+      ],
+      "fixture": "fixtures/dragging/pointer-alternative.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:40.141Z",
+      "evaluatedFixture": "fixtures/dragging/pointer-alternative.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.7",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "6f1db5f3-17d4-4fe3-b958-57d673f8aec7",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:40.335Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "dynamic-announced-status",
+      "criterionIds": [
+        "4.1.3"
+      ],
+      "fixture": "fixtures/dynamic/pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:26.939Z",
+      "evaluatedFixture": "fixtures/dynamic/pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "b34ee63f-8a88-4a6e-a4b0-80df22e3e42a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:27.156Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "dynamic-unannounced-status",
+      "criterionIds": [
+        "4.1.3"
+      ],
+      "fixture": "fixtures/dynamic/manual.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:26.638Z",
+      "evaluatedFixture": "fixtures/dynamic/manual.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "ba31d5d6-3172-4e0c-8a31-51920924e117",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:26.862Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "flash-analysis-four",
+      "criterionIds": [
+        "2.3.1"
+      ],
+      "fixture": "fixtures/extended/flash-analysis-four.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:04.360Z",
+      "evaluatedFixture": "fixtures/extended/flash-analysis-four.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.3.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "fd315ad5-f7ee-429c-a934-a0b08934ae99",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:04.566Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "flash-analysis-static",
+      "criterionIds": [
+        "2.3.1"
+      ],
+      "fixture": "fixtures/extended/flash-analysis-static.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:04.641Z",
+      "evaluatedFixture": "fixtures/extended/flash-analysis-static.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.3.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "64bf1ca0-45a4-422b-9d55-71f89bebc60f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:04.845Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "flash-analysis-two",
+      "criterionIds": [
+        "2.3.1"
+      ],
+      "fixture": "fixtures/extended/flash-analysis-two.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:04.074Z",
+      "evaluatedFixture": "fixtures/extended/flash-analysis-two.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.3.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "d4c06a43-d95f-455f-9364-e0938ba46424",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:04.286Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "focus-control-obscured",
+      "criterionIds": [
+        "2.4.11"
+      ],
+      "fixture": "fixtures/focus/obscured-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:33.534Z",
+      "evaluatedFixture": "fixtures/focus/obscured-fail.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.11",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "a6319493-8041-49dc-94d9-1e7dd064b3ff",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:33.721Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "focus-control-unobscured",
+      "criterionIds": [
+        "2.4.11"
+      ],
+      "fixture": "fixtures/focus/obscured-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:33.798Z",
+      "evaluatedFixture": "fixtures/focus/obscured-pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.11",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "c4b87f98-7703-4cbf-9493-39ec4c73aec8",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:33.989Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "focus-indicator-hidden",
+      "criterionIds": [
+        "2.4.7"
+      ],
+      "fixture": "fixtures/focus/indicator-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:32.979Z",
+      "evaluatedFixture": "fixtures/focus/indicator-fail.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.7",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "b56c96cf-ef93-46cf-95d0-f385717bfd77",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:33.171Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "focus-indicator-visible",
+      "criterionIds": [
+        "2.4.7"
+      ],
+      "fixture": "fixtures/focus/indicator-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:33.262Z",
+      "evaluatedFixture": "fixtures/focus/indicator-pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.7",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "a687936e-5668-438b-a36d-02b9a7dc197f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:33.455Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "forms-error-associated",
+      "criterionIds": [
+        "1.3.1",
+        "3.3.1",
+        "3.3.3"
+      ],
+      "fixture": "fixtures/forms/errors-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:30.758Z",
+      "evaluatedFixture": "fixtures/forms/errors-pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "3.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "3.3.3",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "1ba5b88d-0eb6-43a5-8aa7-f98893fb4827",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:30.974Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "forms-error-unassociated",
+      "criterionIds": [
+        "1.3.1",
+        "3.3.1",
+        "3.3.3"
+      ],
+      "fixture": "fixtures/forms/errors-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:30.464Z",
+      "evaluatedFixture": "fixtures/forms/errors-fail.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "3.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "3.3.3",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "321b2c75-fbe7-45d6-9245-6761ce63749a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:30.679Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "forms-labelled",
+      "criterionIds": [
+        "1.3.1",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/forms/pass.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "label",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:25.864Z",
+      "evaluatedFixture": "fixtures/forms/pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "eb64d4cd-5bda-4c77-95bc-76e5e6f4a2bf",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:26.049Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "forms-unlabelled",
+      "criterionIds": [
+        "1.3.1",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/forms/fail.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "label",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:25.601Z",
+      "evaluatedFixture": "fixtures/forms/fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "95c374fd-b8de-4d86-9b80-30c5956f1a07",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:25.785Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "gestures-multipoint-buttons",
+      "criterionIds": [
+        "2.5.1"
+      ],
+      "fixture": "fixtures/gestures/multipoint-buttons.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:41.461Z",
+      "evaluatedFixture": "fixtures/gestures/multipoint-buttons.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e57a0e9e-4910-40a1-9f75-8bb23164330f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:41.646Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "gestures-multipoint-only",
+      "criterionIds": [
+        "2.5.1"
+      ],
+      "fixture": "fixtures/gestures/multipoint-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:41.205Z",
+      "evaluatedFixture": "fixtures/gestures/multipoint-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "c521c36c-3a74-4e39-b552-bd681573b92c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:41.388Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "gestures-path-buttons",
+      "criterionIds": [
+        "2.5.1"
+      ],
+      "fixture": "fixtures/gestures/path-buttons.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:40.947Z",
+      "evaluatedFixture": "fixtures/gestures/path-buttons.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "1130e447-707e-4d78-8349-21734fb1e603",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:41.131Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "gestures-path-only",
+      "criterionIds": [
+        "2.5.1"
+      ],
+      "fixture": "fixtures/gestures/path-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:40.687Z",
+      "evaluatedFixture": "fixtures/gestures/path-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "13e86679-0572-4e38-9357-f178c39ec9fa",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:40.870Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "headings-descriptive",
+      "criterionIds": [
+        "2.4.6"
+      ],
+      "fixture": "fixtures/extended/headings-descriptive.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:54.649Z",
+      "evaluatedFixture": "fixtures/extended/headings-descriptive.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "34a63b6e-6e65-4e58-85b4-ada2117971a4",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:54.834Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "headings-misleading",
+      "criterionIds": [
+        "2.4.6"
+      ],
+      "fixture": "fixtures/extended/headings-misleading.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:54.391Z",
+      "evaluatedFixture": "fixtures/extended/headings-misleading.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "9df9616d-d442-4558-a646-32a0ab96880f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:54.575Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "hover-complete",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/complete.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "supplemental",
+      "expectedRuleId": "tooltip-content",
+      "expectedBucket": "observations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:45.687Z",
+      "evaluatedFixture": "fixtures/hover/complete.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.13",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "50c1e300-df63-4daf-a451-022e747bbae3",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:45.911Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "hover-expires",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/expires.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:46.577Z",
+      "evaluatedFixture": "fixtures/hover/expires.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.13",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e96d5869-8cef-4cc3-9103-77c34d5b796c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:46.792Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "hover-non-dismissible",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/non-dismissible.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:45.990Z",
+      "evaluatedFixture": "fixtures/hover/non-dismissible.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.13",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "27d5eef0-3786-4aa8-9b47-cf270a125bc2",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:46.206Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "hover-non-hoverable",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/non-hoverable.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:46.282Z",
+      "evaluatedFixture": "fixtures/hover/non-hoverable.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.13",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e6b6938b-1dae-4de6-986e-ea1584360208",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:46.497Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "hover-static",
+      "criterionIds": [
+        "1.4.13"
+      ],
+      "fixture": "fixtures/hover/static.html",
+      "expectedOutcome": "manual",
+      "actualCount": 0,
+      "comparison": "matched",
+      "method": "supplemental",
+      "expectedRuleId": "tooltip-content",
+      "expectedBucket": "observations",
+      "expectedCount": 0,
+      "startedAt": "2026-12-01T02:19:46.866Z",
+      "evaluatedFixture": "fixtures/hover/static.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.13",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "b81f82cf-797a-44c9-9acd-362752520e3b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:47.047Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "images-absent",
+      "criterionIds": [
+        "1.1.1"
+      ],
+      "fixture": "fixtures/images/not-applicable.html",
+      "expectedOutcome": "not-applicable",
+      "actualCount": 0,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "image-alt",
+      "expectedBucket": "inapplicable",
+      "expectedCount": 0,
+      "startedAt": "2026-12-01T02:19:24.317Z",
+      "evaluatedFixture": "fixtures/images/not-applicable.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "a1e53610-9219-44d5-bcad-635d0cf74810",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:24.498Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "images-context-review",
+      "criterionIds": [
+        "1.1.1"
+      ],
+      "fixture": "fixtures/images/manual.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "inventory",
+      "expectedRuleId": "alt-suspicious",
+      "expectedBucket": "alerts",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:24.575Z",
+      "evaluatedFixture": "fixtures/images/manual.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "721abce3-1d2f-42b5-90a6-343836c41c0a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:24.760Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "images-decorative",
+      "criterionIds": [
+        "1.1.1"
+      ],
+      "fixture": "fixtures/images/decorative.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "image-alt",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:24.051Z",
+      "evaluatedFixture": "fixtures/images/decorative.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "bfa90c08-db6e-474d-a616-76047160dc5c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:24.238Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "images-described",
+      "criterionIds": [
+        "1.1.1"
+      ],
+      "fixture": "fixtures/images/pass.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "image-alt",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:23.786Z",
+      "evaluatedFixture": "fixtures/images/pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "73caee9a-84cf-4ad0-91c6-e310e6a2933b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:23.975Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "images-missing-alt",
+      "criterionIds": [
+        "1.1.1"
+      ],
+      "fixture": "fixtures/images/fail.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "image-alt",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:23.527Z",
+      "evaluatedFixture": "fixtures/images/fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "4e288bae-7f09-435c-b6f6-5ee8ec1d63a1",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:23.708Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "instructions-missing",
+      "criterionIds": [
+        "3.3.2"
+      ],
+      "fixture": "fixtures/extended/instructions-missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:55.678Z",
+      "evaluatedFixture": "fixtures/extended/instructions-missing.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "520c03e3-cf57-47df-b87d-02de4bd57c3e",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:55.861Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "instructions-provided",
+      "criterionIds": [
+        "3.3.2"
+      ],
+      "fixture": "fixtures/extended/instructions-provided.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:55.933Z",
+      "evaluatedFixture": "fixtures/extended/instructions-provided.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "b6b7ab71-bd7a-4eca-839d-f9709f5d974d",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:56.121Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "keyboard-exit",
+      "criterionIds": [
+        "2.1.2"
+      ],
+      "fixture": "fixtures/keyboard/exit.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:35.646Z",
+      "evaluatedFixture": "fixtures/keyboard/exit.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.1.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "acfec9d2-0279-4247-9078-f2b747eaab79",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:35.856Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "keyboard-native-action",
+      "criterionIds": [
+        "2.1.1",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/keyboard/pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:27.814Z",
+      "evaluatedFixture": "fixtures/keyboard/pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "59147f1d-6958-48b6-a894-8c78187417dc",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:27.995Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "keyboard-pointer-only",
+      "criterionIds": [
+        "2.1.1",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/keyboard/fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:28.080Z",
+      "evaluatedFixture": "fixtures/keyboard/fail.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "62ccc463-633f-4979-be1a-cd0af2a11ddd",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:28.268Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "keyboard-trap",
+      "criterionIds": [
+        "2.1.2"
+      ],
+      "fixture": "fixtures/keyboard/trap.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:35.351Z",
+      "evaluatedFixture": "fixtures/keyboard/trap.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.1.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e2b597a7-968d-4034-97b6-737a2b995585",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:35.565Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "label-contains",
+      "criterionIds": [
+        "2.5.3"
+      ],
+      "fixture": "fixtures/extended/label-contains.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "label-content-name-mismatch",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:55.171Z",
+      "evaluatedFixture": "fixtures/extended/label-contains.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "bc6255db-e9c3-46e8-93bc-c0ac5898f3d3",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:55.351Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "label-icon",
+      "criterionIds": [
+        "2.5.3"
+      ],
+      "fixture": "fixtures/extended/label-icon.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:55.425Z",
+      "evaluatedFixture": "fixtures/extended/label-icon.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "a5617225-770a-4913-b122-b1b2c156a658",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:55.605Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "label-mismatch",
+      "criterionIds": [
+        "2.5.3"
+      ],
+      "fixture": "fixtures/extended/label-mismatch.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "label-content-name-mismatch",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:54.908Z",
+      "evaluatedFixture": "fixtures/extended/label-mismatch.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.3",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "8065c8e0-a699-4051-b2c6-1de8ec030bfc",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:55.090Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "language-declared",
+      "criterionIds": [
+        "3.1.1"
+      ],
+      "fixture": "fixtures/language/declared.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "html-has-lang",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:37.266Z",
+      "evaluatedFixture": "fixtures/language/declared.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.1.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "f2357662-5cd8-4158-b13f-ca0b365fc578",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:37.442Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "language-mismatch-review",
+      "criterionIds": [
+        "3.1.1"
+      ],
+      "fixture": "fixtures/language/mismatch.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:37.514Z",
+      "evaluatedFixture": "fixtures/language/mismatch.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.1.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "b87c0911-0343-4370-8850-15667085cb75",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:37.694Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "language-missing",
+      "criterionIds": [
+        "3.1.1"
+      ],
+      "fixture": "fixtures/language/missing.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "html-has-lang",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:37.015Z",
+      "evaluatedFixture": "fixtures/language/missing.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.1.1",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "c7f2a6c0-1c77-4ef8-9b95-bc1cfb552d49",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:37.188Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "live-captions-missing",
+      "criterionIds": [
+        "1.2.4"
+      ],
+      "fixture": "fixtures/extended/live-captions-missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:02.670Z",
+      "evaluatedFixture": "fixtures/extended/live-captions-missing.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.4",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "132b20de-1e57-42cb-ba8d-52c40e633766",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:02.909Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "live-captions-provided",
+      "criterionIds": [
+        "1.2.4"
+      ],
+      "fixture": "fixtures/extended/live-captions-provided.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:02.985Z",
+      "evaluatedFixture": "fixtures/extended/live-captions-provided.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.4",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e3db99ec-30ce-40c8-aea6-13d70d2fc97c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:03.207Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "media-captions-missing",
+      "criterionIds": [
+        "1.2.2"
+      ],
+      "fixture": "fixtures/media/missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "supplemental",
+      "expectedRuleId": "video-captions",
+      "expectedBucket": "observations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:31.811Z",
+      "evaluatedFixture": "fixtures/media/missing.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "eec381d6-59fd-403c-b422-955185f2b70b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:32.045Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "media-captions-present",
+      "criterionIds": [
+        "1.2.2"
+      ],
+      "fixture": "fixtures/media/captions.html",
+      "expectedOutcome": "manual",
+      "actualCount": 0,
+      "comparison": "matched",
+      "method": "supplemental",
+      "expectedRuleId": "video-captions",
+      "expectedBucket": "observations",
+      "expectedCount": 0,
+      "startedAt": "2026-12-01T02:19:32.132Z",
+      "evaluatedFixture": "fixtures/media/captions.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "35640914-4700-41e4-9919-3e12467b831d",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:32.337Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "media-silent-review",
+      "criterionIds": [
+        "1.2.2"
+      ],
+      "fixture": "fixtures/media/silent.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "supplemental",
+      "expectedRuleId": "video-captions",
+      "expectedBucket": "observations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:32.705Z",
+      "evaluatedFixture": "fixtures/media/silent.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "dcc90113-9eb9-43c8-84f1-657d7930358b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:32.901Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "media-subtitles-review",
+      "criterionIds": [
+        "1.2.2"
+      ],
+      "fixture": "fixtures/media/subtitles.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "supplemental",
+      "expectedRuleId": "video-captions",
+      "expectedBucket": "observations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:32.415Z",
+      "evaluatedFixture": "fixtures/media/subtitles.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.2",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "bf2747d4-90bc-4e4c-b20b-8a872c800d79",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:32.623Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "modal-managed-focus",
+      "criterionIds": [
+        "2.1.1",
+        "2.1.2",
+        "2.4.3",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/modals/pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:27.234Z",
+      "evaluatedFixture": "fixtures/modals/pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "2.1.2",
+          "status": "needs-review"
+        },
+        {
+          "id": "2.4.3",
+          "status": "needs-review"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "128b7fe4-8958-45a1-98bf-bdea2373d9a6",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:27.447Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "modal-missing-focus",
+      "criterionIds": [
+        "2.4.3",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/modals/fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:27.522Z",
+      "evaluatedFixture": "fixtures/modals/fail.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.3",
+          "status": "needs-review"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "5e4a930a-b3be-4689-820d-accb1c10ad8b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:27.736Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "motion-controls",
+      "criterionIds": [
+        "2.5.4"
+      ],
+      "fixture": "fixtures/motion/complete.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:42.254Z",
+      "evaluatedFixture": "fixtures/motion/complete.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "0a9f12a8-107b-45f4-973c-bb492b7a1f65",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:42.446Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "motion-no-alternative",
+      "criterionIds": [
+        "2.5.4"
+      ],
+      "fixture": "fixtures/motion/motion-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:41.722Z",
+      "evaluatedFixture": "fixtures/motion/motion-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "d8edbe67-a37a-4db1-b40a-46e36fd3c094",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:41.909Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "motion-no-disable",
+      "criterionIds": [
+        "2.5.4"
+      ],
+      "fixture": "fixtures/motion/alternative-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:41.986Z",
+      "evaluatedFixture": "fixtures/motion/alternative-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "a0d0be3f-3dfd-4a35-a22f-dcc04bd72c89",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:42.176Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "navigation-named-link",
+      "criterionIds": [
+        "2.4.4",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/navigation/pass.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "link-name",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:29.130Z",
+      "evaluatedFixture": "fixtures/navigation/pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "3a07e118-6477-4864-9b0f-c0b5f941d35b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:29.315Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "navigation-unnamed-link",
+      "criterionIds": [
+        "2.4.4",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/navigation/fail.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "link-name",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:28.868Z",
+      "evaluatedFixture": "fixtures/navigation/fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.4",
+          "status": "fail"
+        },
+        {
+          "id": "4.1.2",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "f19eecf5-6dfb-4121-8bb2-16008b4a7eaa",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:29.052Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "orientation-both-orientations",
+      "criterionIds": [
+        "1.3.4"
+      ],
+      "fixture": "fixtures/orientation/both-orientations.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:48.135Z",
+      "evaluatedFixture": "fixtures/orientation/both-orientations.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scanId": "32b349cc-b358-4553-8944-72d888a910ba",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:48.320Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "orientation-landscape-only",
+      "criterionIds": [
+        "1.3.4"
+      ],
+      "fixture": "fixtures/orientation/landscape-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:47.883Z",
+      "evaluatedFixture": "fixtures/orientation/landscape-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scanId": "97aa2ed2-b7c3-43dc-9857-48f60ea12cd2",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:48.058Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "parts-name-exception",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-name.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:39.336Z",
+      "evaluatedFixture": "fixtures/language/parts-name.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "0565ef8c-9e32-484e-87f8-191607544a3c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:39.526Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "parts-spanish-declared",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-declared.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:38.557Z",
+      "evaluatedFixture": "fixtures/language/parts-declared.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "5f3876f2-355d-4799-b3de-1be304621718",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:38.743Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "parts-spanish-invalid",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-invalid.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "valid-lang",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:39.604Z",
+      "evaluatedFixture": "fixtures/language/parts-invalid.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.1.2",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "3cae7aaa-8d69-42c7-a1d8-a52599accf96",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:39.785Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "parts-spanish-missing",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:38.816Z",
+      "evaluatedFixture": "fixtures/language/parts-missing.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "3d16ac80-058c-488f-bf4e-396de43140b8",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:38.998Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "parts-spanish-wrong",
+      "criterionIds": [
+        "3.1.2"
+      ],
+      "fixture": "fixtures/language/parts-wrong.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:39.075Z",
+      "evaluatedFixture": "fixtures/language/parts-wrong.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "8a67c734-ee6a-465c-86aa-ec27fef36435",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:39.258Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "pointer-down-action",
+      "criterionIds": [
+        "2.5.2"
+      ],
+      "fixture": "fixtures/cancellation/down.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:42.520Z",
+      "evaluatedFixture": "fixtures/cancellation/down.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "6da007a0-6e7a-4949-a27b-a9c5e7fbdf3c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:42.700Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "pointer-release-action",
+      "criterionIds": [
+        "2.5.2"
+      ],
+      "fixture": "fixtures/cancellation/release.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:42.774Z",
+      "evaluatedFixture": "fixtures/cancellation/release.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "76ac3484-66cf-4d54-8fde-673ec3f2dd4e",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:42.955Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "pointer-up-reversal",
+      "criterionIds": [
+        "2.5.2"
+      ],
+      "fixture": "fixtures/cancellation/reversal.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:43.028Z",
+      "evaluatedFixture": "fixtures/cancellation/reversal.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "b5b637f5-e72a-4cfe-b619-9e93dca59d19",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:43.208Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "prerecorded-audio-alternative",
+      "criterionIds": [
+        "1.2.1"
+      ],
+      "fixture": "fixtures/extended/prerecorded-audio-alternative.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:00.762Z",
+      "evaluatedFixture": "fixtures/extended/prerecorded-audio-alternative.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "4ece5110-4985-4882-825b-aaaa5a518b09",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:00.956Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "prerecorded-audio-missing",
+      "criterionIds": [
+        "1.2.1"
+      ],
+      "fixture": "fixtures/extended/prerecorded-audio-missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:00.484Z",
+      "evaluatedFixture": "fixtures/extended/prerecorded-audio-missing.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "84ef36d7-58f6-4283-a373-b88590448ffa",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:00.686Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "prerecorded-video-alternative",
+      "criterionIds": [
+        "1.2.1"
+      ],
+      "fixture": "fixtures/extended/prerecorded-video-alternative.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:01.306Z",
+      "evaluatedFixture": "fixtures/extended/prerecorded-video-alternative.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "4f10af2f-514f-4363-bd65-9c3fb9a2c24e",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:01.496Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "prerecorded-video-missing",
+      "criterionIds": [
+        "1.2.1"
+      ],
+      "fixture": "fixtures/extended/prerecorded-video-missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:01.032Z",
+      "evaluatedFixture": "fixtures/extended/prerecorded-video-missing.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.2.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "5be4e77d-60e3-4b28-930b-fbcc1c4d4c78",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:01.231Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "process-redundant-fail",
+      "criterionIds": [
+        "3.3.7"
+      ],
+      "fixture": "fixtures/process/start-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:34.657Z",
+      "evaluatedFixture": "fixtures/process/repeat-fail.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.7",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "c0e0abd7-5f28-44ff-b23c-b2aa462b9f15",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:34.927Z",
+      "interactionStepsApplied": 2,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "process-redundant-pass",
+      "criterionIds": [
+        "3.3.7"
+      ],
+      "fixture": "fixtures/process/start-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:35.004Z",
+      "evaluatedFixture": "fixtures/process/repeat-pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.3.7",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "8f5ac831-8613-4b1d-a294-5b0e6587cdaf",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:35.276Z",
+      "interactionStepsApplied": 2,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "purpose-other-person-review",
+      "criterionIds": [
+        "1.3.5"
+      ],
+      "fixture": "fixtures/purpose/other-person.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:38.296Z",
+      "evaluatedFixture": "fixtures/purpose/other-person.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.5",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "473ac66a-22be-416e-94b1-34d96508ba01",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:38.483Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "purpose-own-declared",
+      "criterionIds": [
+        "1.3.5"
+      ],
+      "fixture": "fixtures/purpose/declared.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "autocomplete-valid",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:38.031Z",
+      "evaluatedFixture": "fixtures/purpose/declared.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.5",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "055b1226-f3a7-4984-bd4b-7b27022fa444",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:38.217Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "purpose-own-missing",
+      "criterionIds": [
+        "1.3.5"
+      ],
+      "fixture": "fixtures/purpose/missing.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "supplemental",
+      "expectedRuleId": "input-purpose",
+      "expectedBucket": "observations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:37.772Z",
+      "evaluatedFixture": "fixtures/purpose/missing.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.5",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "8ee141ab-2676-4c60-87ef-1309a275a4bc",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:37.956Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "reflow-fixed-width",
+      "criterionIds": [
+        "1.4.10"
+      ],
+      "fixture": "fixtures/responsive/reflow-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:29.931Z",
+      "evaluatedFixture": "fixtures/responsive/reflow-fail.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.10",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "scanId": "117340b5-4e90-4cf2-8110-6acc856f8e79",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:30.116Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "reflow-wrapping",
+      "criterionIds": [
+        "1.4.10"
+      ],
+      "fixture": "fixtures/responsive/reflow-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:30.198Z",
+      "evaluatedFixture": "fixtures/responsive/reflow-pass.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "scanId": "dcf3f667-df4b-4054-8fcd-a9a474092fdb",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:30.375Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "resize-clipped",
+      "criterionIds": [
+        "1.4.4"
+      ],
+      "fixture": "fixtures/extended/resize-clipped.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:51.485Z",
+      "evaluatedFixture": "fixtures/extended/resize-clipped.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.4",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "be715251-7def-461b-a6ef-4a2fb80f6b4e",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:51.701Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "resize-flexible",
+      "criterionIds": [
+        "1.4.4"
+      ],
+      "fixture": "fixtures/extended/resize-flexible.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:51.776Z",
+      "evaluatedFixture": "fixtures/extended/resize-flexible.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "c00c3669-a900-42e6-979b-3d53addb18dd",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:51.993Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-clipped",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-clipped.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:11.810Z",
+      "evaluatedFixture": "fixtures/sampling/cards-clipped.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "needs-review"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "40daa4eb-40ca-46c0-a05d-4aa81058edf0",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:12.025Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-empty-link",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-empty-link.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "link-name",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:11.223Z",
+      "evaluatedFixture": "fixtures/sampling/cards-empty-link.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "fail"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "f236dc6e-1aa8-4211-9863-92110ba89691",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:11.432Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-late-defect",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-late-defect.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "image-alt",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:13.133Z",
+      "evaluatedFixture": "fixtures/sampling/cards-late-defect.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "fail"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e3d6235b-eb01-467a-ae76-572f051c87b2",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:13.815Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-long-headline",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-long-headline.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:10.345Z",
+      "evaluatedFixture": "fixtures/sampling/cards-long-headline.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "538dd08c-dbb3-4545-9cd2-daae34b0be89",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:10.562Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-many",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-many.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:12.385Z",
+      "evaluatedFixture": "fixtures/sampling/cards-many.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e7652897-ba53-4780-b254-1f25dfdc0b96",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:13.058Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-missing-alt",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-missing-alt.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "image-alt",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:10.930Z",
+      "evaluatedFixture": "fixtures/sampling/cards-missing-alt.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "fail"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "311e1954-461e-4999-a422-9de02635c678",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:11.140Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-nested",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-nested.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:13.892Z",
+      "evaluatedFixture": "fixtures/sampling/cards-nested.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "37bc78fe-d22f-4afa-b57b-1f396bdeb4e0",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:14.104Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-optional",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-optional.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:10.640Z",
+      "evaluatedFixture": "fixtures/sampling/cards-optional.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "156c1bf7-5cf7-4507-b9d3-b8f35affa6fe",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:10.854Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-repeated-alt",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-repeated-alt.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:11.508Z",
+      "evaluatedFixture": "fixtures/sampling/cards-repeated-alt.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "92dc7959-6c56-46a9-b3d4-54cb6fd319d5",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:11.726Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-responsive",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-responsive.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:12.097Z",
+      "evaluatedFixture": "fixtures/sampling/cards-responsive.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "scanId": "a966c442-522c-44d4-9bc3-b0b57d29091a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:12.312Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-cards-standard",
+      "criterionIds": [
+        "1.1.1",
+        "1.3.1",
+        "1.4.10",
+        "2.4.4",
+        "2.4.6",
+        "4.1.2"
+      ],
+      "fixture": "fixtures/sampling/cards-standard.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "link-name",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:10.059Z",
+      "evaluatedFixture": "fixtures/sampling/cards-standard.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.1.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.4",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "834b446b-bdc5-42c9-9659-b900c823cbba",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:10.272Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-clipped-long-text",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/clipped-long-text.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:08.189Z",
+      "evaluatedFixture": "fixtures/sampling/clipped-long-text.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "needs-review"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "485b5f78-8277-46b8-aa94-d9092d5c6a3b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:08.392Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-empty",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/empty.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:05.467Z",
+      "evaluatedFixture": "fixtures/sampling/empty.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "723626ea-b314-47e3-a1d4-d4b861e458a3",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:05.654Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-error",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/error.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:07.614Z",
+      "evaluatedFixture": "fixtures/sampling/error.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "af3aa44e-0700-428c-97b9-d075c9818435",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:07.836Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-late-defect",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/late-defect.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "button-name",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:08.741Z",
+      "evaluatedFixture": "fixtures/sampling/late-defect.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "fail"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "bf56d8ff-5f85-4fd1-8aa2-904604ee0df0",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:09.373Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-long-text",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/long-text.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "button-name",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:05.729Z",
+      "evaluatedFixture": "fixtures/sampling/long-text.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "62d6d032-ccaf-4492-951d-24a05aee87bc",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:05.930Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-many-rows",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/many-rows.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:06.004Z",
+      "evaluatedFixture": "fixtures/sampling/many-rows.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "81348fd6-7c6f-4ba5-8578-cb8ea43da994",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:06.631Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-missing-label",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/missing-label.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "button-name",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:07.911Z",
+      "evaluatedFixture": "fixtures/sampling/missing-label.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "fail"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "539d4f0e-b367-4b83-b670-a7fd160e133f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:08.111Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-overlay",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3",
+        "2.4.11"
+      ],
+      "fixture": "fixtures/sampling/overlay.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:08.468Z",
+      "evaluatedFixture": "fixtures/sampling/overlay.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.11",
+          "status": "needs-review"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "240b0983-1b41-4efe-9ac8-a86676423bc3",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:08.667Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-paginated",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/paginated.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:07.001Z",
+      "evaluatedFixture": "fixtures/sampling/paginated.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "1f9077c1-6d65-49ed-b341-0a3941863a2a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:07.236Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-process-review",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/process-start.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:09.725Z",
+      "evaluatedFixture": "fixtures/sampling/process-review.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "not-tested"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "2e18ba69-7d6d-4b11-b36e-5348fc11cb7a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:09.986Z",
+      "interactionStepsApplied": 2,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-process-start",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/process-start.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:09.449Z",
+      "evaluatedFixture": "fixtures/sampling/process-start.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "254782bb-f9a2-4aaf-ab2b-b2edc006757b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:09.651Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-repeat",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/repeat.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "button-name",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:05.196Z",
+      "evaluatedFixture": "fixtures/sampling/repeat.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "d2fd42cf-39f8-4944-915e-8e5da527b38f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:05.391Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-selected",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/selected.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:07.310Z",
+      "evaluatedFixture": "fixtures/sampling/selected.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "8b7cc58c-0a03-417a-b630-63b961abfd28",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:07.540Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-sorted",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/sorted.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:06.706Z",
+      "evaluatedFixture": "fixtures/sampling/sorted.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "c61f5762-67d8-4c22-9970-cc27cc2e6436",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:06.925Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sampling-standard",
+      "criterionIds": [
+        "1.3.1",
+        "1.4.10",
+        "2.4.6",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "fixture": "fixtures/sampling/standard.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "button-name",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:20:04.917Z",
+      "evaluatedFixture": "fixtures/sampling/standard.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        },
+        {
+          "id": "1.4.10",
+          "status": "not-tested"
+        },
+        {
+          "id": "2.4.6",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.2",
+          "status": "not-tested"
+        },
+        {
+          "id": "4.1.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "a804c4ae-e831-426d-a765-7308377b2e5a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:05.123Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sensory-named-controls",
+      "criterionIds": [
+        "1.3.3"
+      ],
+      "fixture": "fixtures/sensory/named-controls.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:47.377Z",
+      "evaluatedFixture": "fixtures/sensory/named-controls.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "20ff05ea-7a46-4fa7-b0f4-8ad2785b0c37",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:47.559Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sensory-no-instructions",
+      "criterionIds": [
+        "1.3.3"
+      ],
+      "fixture": "fixtures/sensory/no-instructions.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:47.636Z",
+      "evaluatedFixture": "fixtures/sensory/no-instructions.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "50019c5e-1eac-4589-83fd-c457fd498c5b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:47.811Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sensory-shape-only",
+      "criterionIds": [
+        "1.3.3"
+      ],
+      "fixture": "fixtures/sensory/shape-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:47.125Z",
+      "evaluatedFixture": "fixtures/sensory/shape-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "6b64f12b-5bb2-4864-b730-701d357c454b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:47.304Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sequence-independent-cards",
+      "criterionIds": [
+        "1.3.2"
+      ],
+      "fixture": "fixtures/sequence/independent-cards.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:50.217Z",
+      "evaluatedFixture": "fixtures/sequence/independent-cards.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e027a91a-4f13-4a71-8c1b-24d686f7a72b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:50.409Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sequence-source-order",
+      "criterionIds": [
+        "1.3.2"
+      ],
+      "fixture": "fixtures/sequence/source-order.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:49.964Z",
+      "evaluatedFixture": "fixtures/sequence/source-order.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e9042a28-656a-437a-9299-a0099883c976",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:50.138Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sequence-visual-only",
+      "criterionIds": [
+        "1.3.2"
+      ],
+      "fixture": "fixtures/sequence/visual-only.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:49.714Z",
+      "evaluatedFixture": "fixtures/sequence/visual-only.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "93b2fa59-0321-4928-9ddd-abdb58331014",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:49.890Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sets-help-fail",
+      "criterionIds": [
+        "3.2.6"
+      ],
+      "fixture": "fixtures/extended/sets-help-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:59.853Z",
+      "evaluatedFixture": "fixtures/extended/sets-help-fail-next.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.6",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "87f41cab-3de7-4fc9-9d0a-89429ed0b6e5",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:00.081Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sets-help-pass",
+      "criterionIds": [
+        "3.2.6"
+      ],
+      "fixture": "fixtures/extended/sets-help-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:20:00.162Z",
+      "evaluatedFixture": "fixtures/extended/sets-help-pass-next.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.6",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "98177bd0-5502-441a-836f-78a629d03e95",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:20:00.398Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sets-identification-fail",
+      "criterionIds": [
+        "3.2.4"
+      ],
+      "fixture": "fixtures/extended/sets-identification-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:59.228Z",
+      "evaluatedFixture": "fixtures/extended/sets-identification-fail-next.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "a6fe5d19-cebd-430f-b145-631baa0ec398",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:59.469Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sets-identification-pass",
+      "criterionIds": [
+        "3.2.4"
+      ],
+      "fixture": "fixtures/extended/sets-identification-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:59.545Z",
+      "evaluatedFixture": "fixtures/extended/sets-identification-pass-next.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "bb82d020-5152-457d-9b0b-e1a529da6059",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:59.776Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sets-navigation-fail",
+      "criterionIds": [
+        "3.2.3"
+      ],
+      "fixture": "fixtures/extended/sets-navigation-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:58.584Z",
+      "evaluatedFixture": "fixtures/extended/sets-navigation-fail-next.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "7789865e-9324-4b56-9d49-34054c23b0b3",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:58.812Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sets-navigation-pass",
+      "criterionIds": [
+        "3.2.3"
+      ],
+      "fixture": "fixtures/extended/sets-navigation-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:58.888Z",
+      "evaluatedFixture": "fixtures/extended/sets-navigation-pass-next.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "3.2.3",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "20cd93ee-34a8-42d0-a89f-b0756f17d08d",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:59.122Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sets-ways-fail",
+      "criterionIds": [
+        "2.4.5"
+      ],
+      "fixture": "fixtures/extended/sets-ways-fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:57.929Z",
+      "evaluatedFixture": "fixtures/extended/sets-ways-fail-next.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.5",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "106652e0-8f76-4268-8637-7519f747908f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:58.161Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "sets-ways-pass",
+      "criterionIds": [
+        "2.4.5"
+      ],
+      "fixture": "fixtures/extended/sets-ways-pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:58.268Z",
+      "evaluatedFixture": "fixtures/extended/sets-ways-pass-next.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.5",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "3096bd49-33c8-4943-9844-60d945300aa3",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:58.509Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "shortcut-focused",
+      "criterionIds": [
+        "2.1.4"
+      ],
+      "fixture": "fixtures/extended/shortcut-focused.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:53.354Z",
+      "evaluatedFixture": "fixtures/extended/shortcut-focused.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.1.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "2693610c-4bc3-468a-bdcd-4ffcab5b2e5a",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:53.535Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "shortcut-global",
+      "criterionIds": [
+        "2.1.4"
+      ],
+      "fixture": "fixtures/extended/shortcut-global.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:52.832Z",
+      "evaluatedFixture": "fixtures/extended/shortcut-global.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.1.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "2380ceb0-27c2-45dc-b1af-ff0229b3a5c1",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:53.014Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "shortcut-toggle",
+      "criterionIds": [
+        "2.1.4"
+      ],
+      "fixture": "fixtures/extended/shortcut-toggle.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:53.090Z",
+      "evaluatedFixture": "fixtures/extended/shortcut-toggle.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.1.4",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "8216320e-e2b3-4104-b446-90e2cce3eb29",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:53.279Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "spacing-clipped",
+      "criterionIds": [
+        "1.4.12"
+      ],
+      "fixture": "fixtures/spacing/fail.html",
+      "expectedOutcome": "manual",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "spacing",
+      "expectedRuleId": "text-spacing",
+      "expectedBucket": "observations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:31.057Z",
+      "evaluatedFixture": "fixtures/spacing/fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.12",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "d652977a-9e5c-492c-aea4-d10c76ae840a",
+      "spacingStatus": "completed-for-scope",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:31.353Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "spacing-flexible",
+      "criterionIds": [
+        "1.4.12"
+      ],
+      "fixture": "fixtures/spacing/pass.html",
+      "expectedOutcome": "manual",
+      "actualCount": 0,
+      "comparison": "matched",
+      "method": "spacing",
+      "expectedRuleId": "text-spacing",
+      "expectedBucket": "observations",
+      "expectedCount": 0,
+      "startedAt": "2026-12-01T02:19:31.433Z",
+      "evaluatedFixture": "fixtures/spacing/pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.12",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "6d19578f-71a2-41f1-92f1-d6c9f95191f7",
+      "spacingStatus": "completed-for-scope",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:31.730Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "tables-associated-headers",
+      "criterionIds": [
+        "1.3.1"
+      ],
+      "fixture": "fixtures/tables/pass.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "td-headers-attr",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:28.610Z",
+      "evaluatedFixture": "fixtures/tables/pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "351c06be-81b5-4f12-948c-86fa6fccdb3b",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:28.790Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "tables-broken-headers",
+      "criterionIds": [
+        "1.3.1"
+      ],
+      "fixture": "fixtures/tables/fail.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "td-headers-attr",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:28.346Z",
+      "evaluatedFixture": "fixtures/tables/fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.3.1",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "8b675276-5aa7-4aff-bc60-2b49cdb9cb57",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:28.531Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "targets-sized",
+      "criterionIds": [
+        "2.5.8"
+      ],
+      "fixture": "fixtures/responsive/targets-pass.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "target-size",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:29.665Z",
+      "evaluatedFixture": "fixtures/responsive/targets-pass.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.8",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "16541998-0c90-41bf-9580-cb8351fe3c90",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:29.848Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "targets-small-crowded",
+      "criterionIds": [
+        "2.5.8"
+      ],
+      "fixture": "fixtures/responsive/targets-fail.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "target-size",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:29.395Z",
+      "evaluatedFixture": "fixtures/responsive/targets-fail.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.5.8",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "f2efe974-0d62-4a4e-9d7a-667f0519c400",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:29.579Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "text-image",
+      "criterionIds": [
+        "1.4.5"
+      ],
+      "fixture": "fixtures/extended/text-image.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:52.071Z",
+      "evaluatedFixture": "fixtures/extended/text-image.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.5",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "1b6bf0a8-fcdd-48bb-be07-9f1c4cfe07dc",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:52.253Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "text-live",
+      "criterionIds": [
+        "1.4.5"
+      ],
+      "fixture": "fixtures/extended/text-live.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:52.326Z",
+      "evaluatedFixture": "fixtures/extended/text-live.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.5",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "68eac69f-f351-4edf-be20-c73ac044f321",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:52.505Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "text-logo",
+      "criterionIds": [
+        "1.4.5"
+      ],
+      "fixture": "fixtures/extended/text-logo.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:52.577Z",
+      "evaluatedFixture": "fixtures/extended/text-logo.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "1.4.5",
+          "status": "needs-review"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "44918169-7f52-4acf-a940-f040a1d62791",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:52.758Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "timing-extend",
+      "criterionIds": [
+        "2.2.1"
+      ],
+      "fixture": "fixtures/timing/extend.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:34.371Z",
+      "evaluatedFixture": "fixtures/timing/extend.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.2.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e9886172-5e18-4b35-bd1c-1b10b2727477",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:34.583Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "timing-fixed",
+      "criterionIds": [
+        "2.2.1"
+      ],
+      "fixture": "fixtures/timing/fixed.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:34.072Z",
+      "evaluatedFixture": "fixtures/timing/fixed.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.2.1",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "2956ad65-ed5e-4647-98e7-e782c8efd3fd",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:34.295Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "titles-descriptive",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "fixture": "fixtures/titles/descriptive.html",
+      "expectedOutcome": "pass",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "document-title",
+      "expectedBucket": "passes",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:43.534Z",
+      "evaluatedFixture": "fixtures/titles/descriptive.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "b906c6e3-83fd-47ce-9277-e0361598dbd5",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:43.715Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "titles-misleading",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "fixture": "fixtures/titles/misleading.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:43.794Z",
+      "evaluatedFixture": "fixtures/titles/misleading.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "4aef5a82-9c27-4cbc-967a-d61c31a8c70f",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:43.977Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "titles-missing",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "fixture": "fixtures/titles/missing.html",
+      "expectedOutcome": "fail",
+      "actualCount": 1,
+      "comparison": "matched",
+      "method": "axe",
+      "expectedRuleId": "document-title",
+      "expectedBucket": "violations",
+      "expectedCount": 1,
+      "startedAt": "2026-12-01T02:19:43.282Z",
+      "evaluatedFixture": "fixtures/titles/missing.html",
+      "hasRule": true,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.2",
+          "status": "fail"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "7f355697-3b19-4916-af16-3c1e6684ab53",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:43.459Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "titles-view-stale",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "fixture": "fixtures/titles/stale.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:44.347Z",
+      "evaluatedFixture": "fixtures/titles/stale.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "3b997454-871c-4612-b3e4-da184f495142",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:44.560Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "titles-view-updated",
+      "criterionIds": [
+        "2.4.2"
+      ],
+      "fixture": "fixtures/titles/updated.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:44.055Z",
+      "evaluatedFixture": "fixtures/titles/updated.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.4.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "4046ddb0-3283-42d6-a7db-73be01cdd6d4",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:44.269Z",
+      "interactionStepsApplied": 1,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "updates-pausable",
+      "criterionIds": [
+        "2.2.2"
+      ],
+      "fixture": "fixtures/extended/updates-pausable.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:53.872Z",
+      "evaluatedFixture": "fixtures/extended/updates-pausable.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.2.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "e801989a-9dd7-44c8-85dd-5d5ad99e2a2c",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:54.052Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "updates-static",
+      "criterionIds": [
+        "2.2.2"
+      ],
+      "fixture": "fixtures/extended/updates-static.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:54.131Z",
+      "evaluatedFixture": "fixtures/extended/updates-static.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.2.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "011d246c-f297-44ce-bbe7-1162b8ac56e1",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:54.312Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    },
+    {
+      "caseId": "updates-unstoppable",
+      "criterionIds": [
+        "2.2.2"
+      ],
+      "fixture": "fixtures/extended/updates-unstoppable.html",
+      "expectedOutcome": "manual",
+      "actualCount": null,
+      "comparison": "manual-outstanding",
+      "method": "manual",
+      "expectedRuleId": null,
+      "expectedBucket": null,
+      "expectedCount": null,
+      "startedAt": "2026-12-01T02:19:53.611Z",
+      "evaluatedFixture": "fixtures/extended/updates-unstoppable.html",
+      "hasRule": false,
+      "hasTarget": true,
+      "contentFree": true,
+      "criterionStatuses": [
+        {
+          "id": "2.2.2",
+          "status": "not-tested"
+        }
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scanId": "ee75295d-8b5a-40be-b349-bdc88b18b432",
+      "stylesRestored": true,
+      "finishedAt": "2026-12-01T02:19:53.794Z",
+      "interactionStepsApplied": 0,
+      "testStatus": "passed"
+    }
+  ]
+}

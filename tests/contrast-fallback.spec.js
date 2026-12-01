@@ -68,7 +68,18 @@ test('login fallback crops real rendered pixels at high DPI, records evidence, a
     // Select a solid background pixel away from the centered login label.
     await canvas.click({ position: { x: 12, y: 12 } });
     await expect(ui.locator('[aria-label="Sampled background color"]')).toHaveValue('#568827');
-    await expect(ui.locator('.contrast-sampler [role="status"]')).toContainText('Manual review still required.');
+    await expect(ui.locator('.contrast-sampler [role="status"]')).toContainText('Fail — measured color pair: 4.245:1');
+    await ui.locator('[aria-label="Sampled background color"]').fill('#5177b6');
+    await ui.getByRole('button',{name:'Measure color pair',exact:true}).click();
+    await expect(ui.locator('.contrast-sampler [role="status"]')).toContainText('Pass — measured color pair: 4.502:1');
+    await expect(ui.locator('.contrast-sampler [role="status"]')).toHaveAttribute('data-contrast-result','pass');
+    await ui.locator('[aria-label="Sampled background color"]').fill('#ffffff');
+    await ui.getByRole('button',{name:'Measure color pair',exact:true}).click();
+    await expect(ui.locator('.contrast-sampler [role="status"]')).toContainText('Fail — measured color pair: 1.000:1');
+    await expect(ui.locator('.contrast-sampler [role="status"]')).toHaveAttribute('data-contrast-result','fail');
+    await expect(ui.locator('.contrast-measurement')).toContainText('no contrast failure confirmed');
+    await ui.locator('[aria-label="Sampled background color"]').fill('#568827');
+    await ui.getByRole('button',{name:'Measure color pair',exact:true}).click();
     await expect(ui.locator('#contrastSummary')).toContainText('0 text contrast failure(s); 1 need manual review');
     await page.evaluate(() => { delete window.chrome; });
     const pending = page.waitForEvent('download'); await ui.locator('#export').click();

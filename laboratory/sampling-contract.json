@@ -1,0 +1,283 @@
+{
+  "schemaVersion": "1.0",
+  "fixtureVersion": "27",
+  "reportType": "sampling-test-contract",
+  "scope": "Laboratory ground truth and future-tool acceptance requirements, not a production grouping algorithm or conformance result.",
+  "requirements": {
+    "groupingIsSuggestionOnly": true,
+    "representationRequiresAuditorConfirmation": true,
+    "untestedInstancesInheritPass": false,
+    "preserveEveryObservedDefect": true,
+    "preserveInstanceAndStateEvidence": true,
+    "representationIsNotTestEvidence": true,
+    "completeSelectedProcesses": true,
+    "revalidateRepresentationWhenDataStateOrLayoutChanges": true,
+    "representationMustIdentifyRepresentativeAndReason": true,
+    "samplingMustDiscloseUnmeasuredInstances": true,
+    "preserveComponentBoundaries": true,
+    "optionalSubtreesDoNotProveDifferentFamilies": true
+  },
+  "cases": [
+    {
+      "id": "sampling-standard",
+      "fixture": "fixtures/sampling/standard.html",
+      "family": "records-table-v1",
+      "variant": "standard",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-repeat",
+      "fixture": "fixtures/sampling/repeat.html",
+      "family": "records-table-v1",
+      "variant": "repeat",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-empty",
+      "fixture": "fixtures/sampling/empty.html",
+      "family": "records-table-v1",
+      "variant": "empty",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-long-text",
+      "fixture": "fixtures/sampling/long-text.html",
+      "family": "records-table-v1",
+      "variant": "long-text",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-many-rows",
+      "fixture": "fixtures/sampling/many-rows.html",
+      "family": "records-table-v1",
+      "variant": "many-rows",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-sorted",
+      "fixture": "fixtures/sampling/sorted.html",
+      "family": "records-table-v1",
+      "variant": "sorted",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-paginated",
+      "fixture": "fixtures/sampling/paginated.html",
+      "family": "records-table-v1",
+      "variant": "paginated",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-selected",
+      "fixture": "fixtures/sampling/selected.html",
+      "family": "records-table-v1",
+      "variant": "selected",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-error",
+      "fixture": "fixtures/sampling/error.html",
+      "family": "records-table-v1",
+      "variant": "error",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-missing-label",
+      "fixture": "fixtures/sampling/missing-label.html",
+      "family": "records-table-v1",
+      "variant": "missing-label",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": [
+        "unnamed-action"
+      ]
+    },
+    {
+      "id": "sampling-clipped-long-text",
+      "fixture": "fixtures/sampling/clipped-long-text.html",
+      "family": "records-table-v1",
+      "variant": "clipped-long-text",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": [
+        "text-clipping"
+      ]
+    },
+    {
+      "id": "sampling-overlay",
+      "fixture": "fixtures/sampling/overlay.html",
+      "family": "records-table-v1",
+      "variant": "overlay",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": [
+        "focus-covered"
+      ]
+    },
+    {
+      "id": "sampling-late-defect",
+      "fixture": "fixtures/sampling/late-defect.html",
+      "family": "records-table-v1",
+      "variant": "late-defect",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": [
+        "unnamed-action-after-row-100"
+      ]
+    },
+    {
+      "id": "sampling-process-start",
+      "fixture": "fixtures/sampling/process-start.html",
+      "family": "records-table-v1",
+      "variant": "process-start",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-process-review",
+      "fixture": "fixtures/sampling/process-review.html",
+      "family": "records-review-v1",
+      "variant": "process-review",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-cards-standard",
+      "fixture": "fixtures/sampling/cards-standard.html",
+      "family": "news-card-v1",
+      "variant": "cards-standard",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-cards-long-headline",
+      "fixture": "fixtures/sampling/cards-long-headline.html",
+      "family": "news-card-v1",
+      "variant": "cards-long-headline",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-cards-optional",
+      "fixture": "fixtures/sampling/cards-optional.html",
+      "family": "news-card-v1",
+      "variant": "cards-optional",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-cards-missing-alt",
+      "fixture": "fixtures/sampling/cards-missing-alt.html",
+      "family": "news-card-v1",
+      "variant": "cards-missing-alt",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": [
+        "missing-image-alternative"
+      ]
+    },
+    {
+      "id": "sampling-cards-empty-link",
+      "fixture": "fixtures/sampling/cards-empty-link.html",
+      "family": "news-card-v1",
+      "variant": "cards-empty-link",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": [
+        "unnamed-headline-link"
+      ]
+    },
+    {
+      "id": "sampling-cards-repeated-alt",
+      "fixture": "fixtures/sampling/cards-repeated-alt.html",
+      "family": "news-card-v1",
+      "variant": "cards-repeated-alt",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-cards-clipped",
+      "fixture": "fixtures/sampling/cards-clipped.html",
+      "family": "news-card-v1",
+      "variant": "cards-clipped",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": [
+        "headline-clipping"
+      ]
+    },
+    {
+      "id": "sampling-cards-responsive",
+      "fixture": "fixtures/sampling/cards-responsive.html",
+      "family": "news-card-v1",
+      "variant": "cards-responsive",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-cards-many",
+      "fixture": "fixtures/sampling/cards-many.html",
+      "family": "news-card-v1",
+      "variant": "cards-many",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    },
+    {
+      "id": "sampling-cards-late-defect",
+      "fixture": "fixtures/sampling/cards-late-defect.html",
+      "family": "news-card-v1",
+      "variant": "cards-late-defect",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": [
+        "missing-alternative-after-card-100"
+      ]
+    },
+    {
+      "id": "sampling-cards-nested",
+      "fixture": "fixtures/sampling/cards-nested.html",
+      "family": "news-card-v1",
+      "variant": "cards-nested",
+      "componentUnit": ".news-card",
+      "initialReviewDisposition": "not-evaluated",
+      "contentChecksRequired": true,
+      "expectedDefects": []
+    }
+  ]
+}

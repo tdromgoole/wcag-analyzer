@@ -23,9 +23,9 @@ The dashboard labels unrun scenarios as expectations, recomputes comparisons aga
 
 ## Current scope
 
-- 151 isolated scenarios; fixture version 25. All 55 criteria have at least a scoped fixture or analysis worksheet, not a complete evaluation.
-- 41 automated expectation comparisons, including review candidates and rule-level non-applicability; 110 dedicated human evaluations remain outstanding. Thirteen additional automated review-candidate cases also have blank human review entries; matching their scanner expectations does not complete that review.
-- All 55 criteria have explicit dispositions. All 55 now have partial/manual fixture links (15 partial and 40 manual-only). Flashing coverage is non-rendering analysis practice, and live media/authentication include explicitly scoped simulations. Existing scanner regression tests provide additional behavior coverage but are not silently counted as complete laboratory coverage.
+- 177 isolated scenarios; fixture version 27. All 55 criteria have at least a scoped fixture or analysis worksheet, not a complete evaluation.
+- 50 automated expectation comparisons, including review candidates and rule-level non-applicability; 127 dedicated human evaluations remain outstanding. Thirteen additional automated review-candidate cases also have blank human review entries; matching their scanner expectations does not complete that review.
+- All 55 criteria have explicit dispositions. All 55 now have partial/manual fixture links (18 partial and 37 manual-only). Flashing coverage is non-rendering analysis practice, and live media/authentication include explicitly scoped simulations. Existing scanner regression tests provide additional behavior coverage but are not silently counted as complete laboratory coverage.
 - Passing a rule's element check does not pass a complete WCAG criterion. Inapplicable rule output does not establish page-wide non-applicability.
 - The gradient scenario deliberately uses the no-capture profile and expects an incomplete measurement; screenshot-enabled contrast remains covered by the existing separate contrast tests.
 - The unannounced dynamic status fixture is a known failing example. The automated test confirms the criterion stays incomplete; it never claims that a screen-reader review ran.
@@ -168,3 +168,15 @@ At version 24, 125 human entries were unperformed and 39 automatic comparisons w
 
 
 A historical complete version-25 browser baseline is available at [evidence/2026-11-24-run.json](evidence/2026-11-24-run.json). It came from the passing 533-test combined run, with 41 matched automated comparisons and 110 manual-outstanding cases. Load it on the dashboard for comparison; it is historical evidence, not current verification or a completed human review.
+
+
+### Repeated components and representative sampling
+
+Open **Repeated components and sampling** in the scenario library, or open `/laboratory/fixtures/sampling/workspace.html` while the local server is running. Fifteen specimens share a table renderer but vary records, empty/large result sets, long content, sorting, pagination, selection, loading errors, surrounding overlays and complete review processes. Intentional counterexamples include a missing accessible name, clipped text and an unnamed row action after row 100.
+
+Run `npx playwright test tests/laboratory-sampling.spec.js` for behavioral and production-scanner comparisons, or `npm run test:lab` for all laboratory checks. These tests prove distinctions the future sampling tool must preserve; they do not implement automatic component grouping or approve representative coverage in production. The synthetic `data-lab-family` and row markers are laboratory ground truth and never production identity. They are excluded from exported scan evidence.
+
+The versioned [sampling contract](sampling-contract.json) records the expected variants and acceptance requirements: grouping suggestions only, explicit auditor confirmation before representation, no inherited pass for an untested instance, preserved per-instance/state evidence and defects, content-dependent checks and complete selected processes. Same DOM shape can have different content, naming, clipping and focus visibility. Baseline reviews remain separate from other records’ results. Represented coverage must remain distinguishable from a performed test. Human judgments about meaning, equivalent behavior and sample adequacy remain outstanding.
+
+
+Div-based news cards extend the sampling workspace with eleven additional specimens modeled on a thumbnail/headline/excerpt/metadata layout. They include long headlines, optional images/metadata, nested divs, responsive stacking, repeated alternative text, clipping, unnamed links and missing image alternatives—including a defect in card 137. Run `npx playwright test tests/laboratory-card-sampling.spec.js` to compare the true card boundaries with nested layout containers and preserve per-card naming, alternative-text, wrapping and keyboard evidence. Component-family markers remain test-only ground truth; the production grouping tool is not yet implemented.

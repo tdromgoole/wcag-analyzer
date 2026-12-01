@@ -52,6 +52,7 @@ test('inspector runs reflow, restores the viewport, exports evidence and revalid
   await ui.locator('#viewSelect').selectOption('Additional checks');await ui.locator('#runReflow').click();
   await expect(ui.locator('.supplemental[data-check="reflow"]')).toHaveCount(1);
   expect(page.viewportSize()).toEqual(size);await expect(ui.locator('#export')).toBeEnabled();
+  await ui.locator('#additionalTechnicalEvidence > summary').click();
   await ui.locator('.supplemental[data-check="reflow"] > summary').click();
   await expect(ui.locator('.supplemental[data-check="reflow"]')).toContainText('Viewport restored');
   const download=page.waitForEvent('download');await ui.locator('#export').click();
@@ -125,4 +126,18 @@ test('production reflow driver emulates and restores a native Chrome viewport th
       await expect.poll(()=>page.evaluate(()=>({width:innerWidth,height:innerHeight}))).toEqual(before);
     }
   } finally {await driver?.end();await browserContext.close();}
+});
+
+
+test('an observation cap reports the actual visited elements rather than the full inventory',async({page})=>{
+  await page.goto('http://127.0.0.1:4178');
+  await page.setContent('<main>'+Array.from({length:160},()=>'<div style="width:2000px">Wide test content</div>').join('')+'</main>');
+  await page.addScriptTag({path:path.resolve('checks.js')});
+  const size=page.viewportSize();await page.exposeFunction('capResize',()=>page.setViewportSize({width:320,height:800}));
+  await page.exposeFunction('capRestore',()=>page.setViewportSize(size));
+  const check=await page.evaluate(()=>accessLensChecks.reflow({resize:capResize,restore:capRestore}));
+  expect(check.observations).toHaveLength(100);
+  expect(check).toMatchObject({status:'limited',reason:'observation-limit',truncated:true});
+  expect(check.inspectedElements).toBeLessThan(160);expect(check.inspectedElements).toBeGreaterThanOrEqual(100);
+  expect(page.viewportSize()).toEqual(size);
 });

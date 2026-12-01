@@ -73,7 +73,7 @@
       const url = URL.createObjectURL(new Blob([JSON.stringify(bundle)],{type:'application/json'}));
       const link = document.createElement('a'); link.href=url; link.download=`access-lens-bundle-${bundle.bundleId}.json`;
       document.body.append(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
-      $('#evidenceStatus').textContent = `Compact bundle download requested for ${bundle.snapshots.length} snapshots and ${bundle.payloads.length} technical payloads. Local evidence was retained; confirm the download before relying on it.`;
+      $('#evidenceStatus').textContent = `Compact bundle download requested for ${bundle.snapshots.length} snapshots and ${bundle.payloads.length} technical payloads. ${Math.round(new TextEncoder().encode(JSON.stringify(bundle)).byteLength/1024).toLocaleString()} KiB; ${bundle.values?.length||0} repeated values stored once. Local evidence was retained; confirm the download before relying on it.`;
     } catch(error) { $('#evidenceStatus').textContent = accessLensSettings.saveError(error).error; }
     finally { button.disabled=false; }
   };
@@ -95,7 +95,7 @@
       if (file.size > 25*1024*1024) throw accessLensSettings.failure('BUNDLE_TOO_LARGE');
       const summary = await accessLensSettings.inspectCompactBundle(JSON.parse(await file.text()));
       if (token !== bundleInspectionToken) return;
-      $('#bundleInspectionStatus').textContent = `Validated ${summary.snapshots} historical snapshot(s), ${summary.technicalPayloads} technical payload(s), ${summary.pageStates} page/state file(s), and ${summary.events} preserved event(s). Read-only inspection; current verification is unchanged.`;
+      $('#bundleInspectionStatus').textContent = `Validated ${summary.snapshots} historical snapshot(s), ${summary.technicalPayloads} technical payload(s), ${summary.pageStates} page/state file(s), and ${summary.events} preserved event(s). ${Math.round(summary.storedBytes/1024).toLocaleString()} KiB stored; ${summary.dictionaryValues} repeated values shared. Read-only inspection; current verification is unchanged.`;
       const id = document.createElement('p'); id.textContent = `Bundle ${summary.bundleId}`; output.append(id);
       const list = document.createElement('ul');
       for (const row of summary.rows) {

@@ -1,5 +1,7 @@
 # Work Follow-ups — Accessibility Scanner
 
+**November 30, 2026 release update:** Version 1.15.0 adds clearer review cards, in-place decisions, automatic scan reuse and more testing assistance. Remaining product upgrades are tracked in [Usability follow-ups](USABILITY-FOLLOW-UPS.md). The dated handoff and verification counts below are historical, not a current release inventory.
+
 **Answer worksheet:** [Remaining questions and recommended answers](REMAINING-QUESTIONS-AND-RECOMMENDATIONS.md) groups the outstanding decisions into 20 questions with recommendations, suggested owners and a copy/paste reply template. All Q01–Q20 recommendations were accepted on November 24; missing workplace facts, required organizational approvals and actual verification remain outstanding.
 
 **Current handoff — November 24, 2026:** Laboratory fixture version 25 has 151 scenarios, 41 scoped automated comparisons and 123 unperformed human-review entries. All 55 criteria are represented by scoped cases/worksheets, not verified as compliant. Earlier version/count references below are historical. The user requested that questions be held while independent development continues; unresolved decisions are recorded here rather than blocking that work.
