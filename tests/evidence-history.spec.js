@@ -175,7 +175,7 @@ test('denied archival permission preserves all local snapshots', async ({ page }
   expect(result.files).toEqual({});
 });
 
-test('archiving a full staging store restores capacity without removing archived evidence', async ({ page }) => {
+test('full staging automatically archives before accepting the next snapshot', async ({ page }) => {
   await archiveHarness(page);
   const result = await page.evaluate(async () => {
     await accessLensSettings.enqueue(historyReport, historyFilename);
@@ -189,8 +189,9 @@ test('archiving a full staging store restores capacity without removing archived
     await accessLensSettings.enqueue(next, historyFilename);
     return { full, archived, files: archiveFiles, staged: await accessLensSettings.retainedSnapshots() };
   });
-  expect(result.full).toBe('HISTORY_FULL');
+  expect(result.full).toBeUndefined();
   expect(result.archived).toEqual({ archived: 1, remaining: 0 });
+  expect(Object.keys(result.files)).toHaveLength(2);
   expect(Object.keys(result.staged)).toHaveLength(1);
   expect(JSON.parse(Object.values(result.files)[0]).report.results.violations).toHaveLength(1);
   expect(Object.values(result.staged)[0].report.results.violations).toEqual([]);
@@ -455,4 +456,36 @@ test('archive search discloses enumeration limits and rejects denied folder acce
  });
  expect(result.limited.sources).toMatchObject({scannedFiles:1000,limited:true,matchingSnapshots:0});
  expect(result.denied).toBe('FOLDER_PERMISSION');expect(result.withoutFolder.sources.folderSelected).toBe(false);
+});
+
+
+test('897 distinct views automatically archive verified batches without filling staging', async ({ page }) => {
+  await archiveHarness(page);
+  const result = await page.evaluate(async () => {
+    for (let index = 0; index < 897; index++) {
+      await accessLensSettings.retainSnapshot({ ...historyReport, pagePath: location.origin + '/view/' + index },
+        `access-lens-${index.toString(16).padStart(64, '0')}.json`);
+    }
+    return { archived: Object.keys(archiveFiles).length, staged: Object.keys(await accessLensSettings.retainedSnapshots()).length,
+      valid: Object.values(archiveFiles).every(text => JSON.parse(text).reportType === 'preserved-snapshot') };
+  });
+  expect(result).toEqual({ archived: 880, staged: 17, valid: true });
+});
+
+test('failed automatic archival retains staged evidence and recovers on retry', async ({ page }) => {
+  await archiveHarness(page);
+  const result = await page.evaluate(async () => {
+    archiveFailure = 'corrupt';
+    for (let index = 0; index < 80; index++) await accessLensSettings.retainSnapshot({ ...historyReport, scanId: String(index) }, historyFilename);
+    const retained = Object.keys(await accessLensSettings.retainedSnapshots()).length;
+    const status = await accessLensSettings.read('archive-status');
+    // The corrupted file must never be silently overwritten; removing this test
+    // artifact simulates the user resolving the conflict before retrying.
+    archiveFiles = {}; archiveFailure = '';
+    const retry = await accessLensSettings.archiveSnapshots();
+    return { retained, status, retry };
+  });
+  expect(result.retained).toBe(80);
+  expect(result.status.ok).toBe(false);
+  expect(result.retry).toEqual({ archived: 80, remaining: 0 });
 });

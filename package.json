@@ -1,7 +1,7 @@
 {
   "name": "wcag-analyzer",
-  "version": "1.13.0",
-  "description": "Local accessibility reviews with visual element highlighting, guided manual checks, and saved reports",
+  "version": "1.14.0",
+  "description": "Local website accessibility reviews with guided testing, clear review queues, and saved evidence",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
@@ -23,6 +23,8 @@
     "wcag",
     "wcag-2.2",
     "accessibility-testing",
+    "accessibility-audit",
+    "accessibility-reporting",
     "browser-extension",
     "chrome-extension",
     "edge-extension",

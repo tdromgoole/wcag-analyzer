@@ -1,33 +1,54 @@
-# Access Lens — WCAG Analyzer
+# Access Lens
 
-Version 1.13.0.
+Access Lens helps you find, understand, and work through website accessibility issues in Chrome and Microsoft Edge. Review a page alongside your work, run additional checks, and keep findings and review history on your computer.
 
-Load this extracted folder as an unpacked extension in Chrome or Edge. The folder root contains `manifest.json`. Open the extension toolbar action on a page you are authorized to inspect, then run a scan. Browsing-mode scans are a separate opt-in setting for explicitly granted sites.
+**Current version: 1.14.0** · [What’s changed](CHANGELOG.md)
 
-Automated findings are a starting point. No detected violations does not establish WCAG conformance. Review the criterion checklist, scope limits, uncertain findings and manual instructions. Scan again after changing content or relevant application state. Historical locators describe the original DOM and may point elsewhere after changes.
+## See what needs your attention
 
-The default review workspace uses a compact 320-pixel side panel. **Issues** groups detected failures; **Manual** contains measurement gaps, review candidates, scope checks and pending criterion reviews; **Reviewed** lists fresh completed criterion decisions. Choose a task, then use the element arrows or **Locate on page** to highlight its actual DOM element. **Focus page** collapses the panel to a small navigation bar, keeping the selected element visible. **Developer details** holds selectors, source snippets and access to full diagnostic evidence. **Rescan after fixing** runs the analyzer again; it does not mark a persistent issue as fixed.
+The review panel separates your work into five queues:
 
-**Open guided review** opens one real checklist item with its saved evidence and decisions. The full checklist and scope remain available there. The **Tools** menu retains detailed findings, inventories, contrast diagnostics, keyboard tests, additional checks, change verification and reports. Automated passes are separate from human review decisions.
+- **Issues:** detected problems and recorded review failures.
+- **Needs review:** specific candidates, uncertain measurements, and decisions that need another look.
+- **Not evaluated:** checks without a recorded evaluation.
+- **Automated passed:** individual automated checks that passed.
+- **Reviewed:** current, completed human review decisions.
 
-Settings can remember a locally entered auditor first/last name. Attribution is self-declared, not authenticated identity. Scanning without a name records an unknown auditor. Earlier scan and review attribution does not change when the current profile changes.
+Choose a task, highlight the affected element, and move through the page one item at a time. Use **Focus page** to collapse the panel while keeping review navigation available.
 
-Use Export JSON for browser downloads, or choose an evidence folder in Settings. Preserve full evidence and history, not just a current summary. Original findings and review attempts are kept separately; an interrupted action does not become a completed verification. Export/archive required evidence before clearing browser storage. No automatic retention cleanup or agency retention period is assumed.
+## Do more with automated assistance
 
-Analysis runs locally and may transiently read DOM content or process screen pixels for supported measurements. Exported findings use approved technical fields, structural locators and page paths; query strings, fragments, credentials, page text, form values and application source/build metadata are excluded. Entered auditor names are the disclosed personal-information exception. There is no embedded AI service or scan-result upload endpoint.
+Access Lens combines automated checks with guided reviews for WCAG 2.2 Level A and AA. It helps you investigate contrast, keyboard navigation, focus, tooltips, dialogs, form feedback, and page layout.
 
-Additional checks include passive candidates and separately started active tests. Active keyboard or tooltip observations require explicit preparation/start, may show a debugging banner and may run application event handlers. Keep the intended tab active, avoid competing input and use Stop to interrupt. Focus/scroll restoration cannot undo application changes. Operational completion is not a WCAG Pass.
+Two additional tools reduce repetitive checking:
 
-In Additional checks, **Test reflow at 320px** temporarily emulates a 320 CSS pixel viewport and records overflow/clipping locations, then restores the viewport and scroll position. Escape interrupts the measurement; closing the debugging banner ends emulation. Ordinary scrolling text is not exempted just because it is inside a scroll container. Locally scrollable tables and graphics are handled separately; exceptions, hidden states and functional loss still need human review. The test does not change browser zoom.
+- **Run layout test batch** checks portrait and landscape layouts, narrow-screen reflow, enlarged text, and text spacing. It restores the page’s viewport and styles after testing.
+- **Watch form and status feedback** records error-message references and status-update markup while you use the page normally. It does not enter information or submit forms for you.
 
-Keyboard transcripts include a 49-point visibility sample for each focused control: visible, covered by opaque content, uncertain, or outside the viewport. Partial coverage alone does not establish a Focus Not Obscured failure. Hit testing can miss overlays with pointer events disabled, and the sample does not measure focus-indicator contrast. The measurements are retained in exported and recovered keyboard evidence.
+Results identify what was measured and what still needs judgment. Passing an automated check does not approve an entire WCAG requirement. Screen-reader announcements, message quality, complete tasks, and other contextual requirements still need review. Access Lens does not certify WCAG conformance.
 
-In Additional checks, choose a control and select **Test hover/focus contrast**, or use that action in a selected control's details. The test uses native pointer movement and keyboard-modality focus, without clicking or typing. It records normal, hover and focus text contrast separately. Supported solid focus outlines are compared with the surrounding background and verified against captured pixels; complex, covered or unavailable outlines remain unverified. The run does not establish keyboard reachability, indicator-size adequacy, or whole-criterion compliance. Keep the tab active; Escape stops the test. Focus and scroll are restored where possible, but application event handlers may change page state. Results are saved per tested control; earlier scan files remain unchanged.
+## Keep a project’s review history together
 
-For modal dialogs, select **Watch next modal dialog**, then open the dialog normally. The sidebar collapses while waiting. The test records the first observed focus, up to eight forward and eight reverse Tab steps, Escape dismissal and focus return to the last observed opening control. It does not open, submit or activate dialog controls. An escaped page focus, browser UI boundary, frame boundary, changed dialog or cancellation stops further input. A browser boundary is not classified as an escaped page focus. The browser debugging banner can cancel an active run; Escape or **Stop watching** cancels the waiting stage. Any dialog left open remains for you to close. The selected opening control is observed from user input, not proven to have caused the dialog, and a different logical return destination may be appropriate. These bounded observations support the [W3C modal-dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) but do not automatically approve or fail a WCAG criterion.
+Choose a save folder to keep reports and preserved evidence together. Evidence is automatically archived and verified before local staging fills up. A failed archive retains its local evidence for recovery.
 
-Target-size findings now show the engine's measured target region and spacing-circle evidence, with buttons to highlight nearby controls. A spacing result reported at the minimum is capped at that threshold, not an exact edge-to-edge gap. A small control may pass the spacing exception; inline text links and other exceptions need the applicable context. These diagnostics explain the existing engine outcome and retain it unchanged. See [W3C target-size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum) for spacing circles, equivalent controls, inline text, user-agent sizing and essential-presentation exceptions.
+Site reports bring together saved pages and states, showing findings, review progress, and coverage gaps. Reports read saved files one at a time without the previous total file-count or byte cutoff. Individual oversized or unreadable files are still disclosed as missing coverage.
 
-Previous custom tooltip pairs can be suggested for the same page/state. Review both current elements and confirm again before preparing a test. Historical observations and approvals are not copied into a new scan. Compact evidence bundles open as read-only history.
+Earlier findings and review attempts remain part of the evidence history. New scans and measurements can require previous decisions to be reviewed again.
 
-If the extension is reloaded, refresh the page before reconnecting. Restore selected-folder permissions when saving is queued. Close competing debugger tools/tests before an active probe. When preservation is full or blocked, retain/export the existing evidence and resolve the stated storage/archive problem before retrying.
+## Get started
+
+1. Open your browser’s Extensions page and enable **Developer mode**.
+2. Select **Load unpacked** and choose this extracted folder, which contains `manifest.json`.
+3. Open a website you are authorized to review and select the Access Lens toolbar button.
+4. Start with **Issues** and **Needs review**, then use **Not evaluated** to plan remaining checks.
+5. Open **Additional checks** for layout tests and feedback observation. Choose a save folder in Settings to retain project evidence.
+
+After an update, reload the extension and refresh the website. Some active tests temporarily change focus, layout, or pointer position. Follow the instructions shown, keep the intended tab active, and use the provided stop controls when needed.
+
+## Local analysis and reports
+
+Analysis runs locally, with no built-in scan upload or AI service. Exported findings omit page text, HTML, and entered form values. Reports include page paths and technical findings; optional auditor names are included when configured.
+
+Export or archive important evidence before clearing extension data or uninstalling. If saving or archival is blocked, restore folder access and resolve the reported problem before retrying.
+
+See [the changelog](CHANGELOG.md) for changes in this release.

@@ -117,9 +117,12 @@ test('production reflow driver emulates and restores a native Chrome viewport th
     vm.runInContext(fs.readFileSync(path.resolve('reflow-background.js'),'utf8'),context);
     driver=context.accessLensReflowDriver;
     const sender={tab:{id:7,windowId:1},frameId:0,documentId:'native',url:page.url()};
-    const result=await driver.handle({action:'begin'},sender);expect(result.token).toBeTruthy();
-    expect(await page.evaluate(()=>innerWidth)).toBe(320);
-    await driver.handle({action:'end',token:result.token},sender);
-    expect(await page.evaluate(()=>({width:innerWidth,height:innerHeight}))).toEqual(before);
+    expect((await driver.handle({action:'begin',profile:'arbitrary'},sender)).error).toBeTruthy();
+    for(const [profile,width,height] of [['reflow',320,800],['portrait',600,900],['landscape',900,600]]){
+      const result=await driver.handle({action:'begin',profile},sender);expect(result.token).toBeTruthy();
+      expect(await page.evaluate(()=>({width:innerWidth,height:innerHeight}))).toEqual({width,height});
+      await driver.handle({action:'end',token:result.token},sender);
+      await expect.poll(()=>page.evaluate(()=>({width:innerWidth,height:innerHeight}))).toEqual(before);
+    }
   } finally {await driver?.end();await browserContext.close();}
 });

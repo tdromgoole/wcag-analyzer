@@ -276,17 +276,15 @@ globalThis.accessLensSettings = {
     if (!settings.directory) throw this.failure('NO_FOLDER');
     if (await settings.directory.queryPermission({ mode: 'readwrite' }) !== 'granted') throw this.failure('FOLDER_PERMISSION');
     const sources = { matchingFiles: 0, includedFiles: 0, otherSites: 0, invalid: 0, unreadable: 0, oversized: 0, bytesRead: 0, limitReached: false };
-    const records = [];
+    const collection = accessLensFeatures.siteReportCollection();
     // Sequential reads bound memory and avoid overwhelming the browser's file API.
     for await (const [filename, handle] of settings.directory.entries()) {
       if (handle.kind !== 'file' || !/^access-lens-[a-f0-9]{64}(?: \(\d+\))?\.json$/.test(filename)) continue;
-      if (sources.matchingFiles >= 2000) { sources.limitReached = true; break; }
       sources.matchingFiles++;
       let file, text;
       try {
         file = await handle.getFile();
         if (file.size > 20 * 1024 * 1024) { sources.oversized++; continue; }
-        if (sources.bytesRead + file.size > 100 * 1024 * 1024) { sources.limitReached = true; break; }
         sources.bytesRead += file.size;
         text = await file.text();
       } catch { sources.unreadable++; continue; }
@@ -295,12 +293,12 @@ globalThis.accessLensSettings = {
         if (new URL(raw.pagePath).origin !== site.origin) { sources.otherSites++; continue; }
         this.validateEvidenceFields?.(raw);
         const evidence = accessLensFeatures.reportEvidence(raw, filename);
-        records.push(evidence); sources.includedFiles++;
+        accessLensFeatures.collectSiteReportRecord(collection, evidence, site.origin); sources.includedFiles++;
       } catch { sources.invalid++; }
     }
     const siteFilename = await accessLensFilename(site.origin + '/', '', {});
     const map = await this.sitemap(siteFilename.slice(12, -5));
-    const result = accessLensFeatures.savedSiteReport(records, site.origin, map, settings.staleDays, sources);
+    const result = accessLensFeatures.savedSiteReport([], site.origin, map, settings.staleDays, sources, collection);
     const pending = this.pending ? Object.values(await this.pending()) : [];
     result.sources.queuedReports = pending.filter(entry => {
       try { return new URL(entry.report.pagePath).origin === site.origin; } catch { return false; }

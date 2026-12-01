@@ -177,7 +177,72 @@ globalThis.accessLensChecks = {
     return { recordedAt: new Date().toISOString(), status: sampled.truncated ? 'limited' : 'completed-for-scope', sampledElements: sampled.elements.length, truncated: sampled.truncated, viewport, checks, applicabilitySuggestions,
       limitations: ['Evidence only, not a criterion pass/fail. Exceptions and equivalent controls require human review.', 'Current viewport and rendered state only; overflow is not a 320 CSS pixel reflow test.', 'Captions may be external or unnecessary; autoplay may be blocked, muted, short, or have custom controls.', 'Email/telephone fields may collect someone else\'s information; animation duration alone does not establish moving content.', 'Keyboard candidates identify rendered native controls, declared interactive roles, explicit tab stops, editable regions, detectable click handlers and pointer cursor cues; keyboard operation, focus and traps require human testing. Listener-only interactions without these cues and inherited inert states across shadow boundaries may be missed.', 'Native media candidates include hidden or non-rendered audio/video; track presence does not establish loaded, accurate or sufficient alternatives. Live/prerecorded status, audio tracks, transcripts, descriptions, exceptions and embedded/scripted media require human evaluation.', 'Visual candidates include rendered image/graphic elements, image roles and CSS backgrounds; decorative status, alternative quality, images of text and meaningful non-text contrast require human judgment. Background URLs and alternative strings are not recorded; pseudo-element graphics and other drawing techniques may be missed.', 'Form candidates record the current field state only; purpose, instructions, error quality, suggestions, context changes, authentication and complete-process exceptions require human review. No values are read for export and no fields are filled, validated or submitted by this discovery check. Custom widgets and hidden states may be missed.', 'Table/grid candidates record structural presence only. Layout versus data purpose, correct header associations, meaningful reading order and interactive grid behavior require human review; descendant markers may belong to nested tables and do not establish correct relationships.', 'Fragment-link candidates indicate a missing current-document destination only; they may be script-driven or unrelated to bypass. Other bypass mechanisms, dynamic targets, hidden states and actual focus movement require human review. Existing targets do not prove a working skip link. Hash routes, other-document links and text-fragment-only navigation are excluded.', 'Declared tooltip candidates include hidden tooltip roles and associated description triggers. They do not establish that hover/focus causes visibility, that the content is dismissible/hoverable/persistent, or that every custom popup was found. Native title tooltips are outside this check.', 'Embedded frames and closed shadow roots are excluded. Up to 5000 elements and 100 observations per check.'] };
   },
-  async reflow({ resize, restore, settle = () => new Promise(resolve => setTimeout(resolve, 300)), signal } = {}) {
+  feedbackState() {
+    const sampled=this.elements();
+    const visible=element=>{
+      const box=element.getBoundingClientRect(),style=getComputedStyle(element);
+      return Boolean(box.width&&box.height&&style.visibility==='visible'&&Number(style.opacity)>0);
+    };
+    const live=element=>{
+      for(let owner=element;owner;owner=owner.parentElement||owner.getRootNode().host){
+        const value=owner.getAttribute('aria-live');
+        if(value!==null)return ['polite','assertive'].includes(value.toLowerCase());
+        if(['alert','status','log'].includes((owner.getAttribute('role')||'').toLowerCase()))return true;
+      }
+      return false;
+    };
+    const entries=new Map();
+    for(const element of sampled.elements){
+      const text=[...element.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent).join('').trim();
+      entries.set(element,{text,visible:visible(element),live:live(element)});
+    }
+    return {entries,truncated:sampled.truncated};
+  },
+  feedbackEvidence(before) {
+    const after=this.feedbackState(),observations=[];let truncated=before.truncated||after.truncated;
+    const add=(element,measurements)=>{if(observations.length<100)observations.push({target:this.target(element),measurements});else truncated=true;};
+    const references=(element,attribute)=>{
+      const ids=(element.getAttribute(attribute)||'').trim().split(/\s+/).filter(Boolean),scope=element.getRootNode();
+      const targets=ids.map(id=>scope.getElementById?.(id));
+      return {present:ids.length>0,resolved:ids.length>0&&targets.every(Boolean),text:targets.some(target=>target?.textContent.trim())};
+    };
+    for(const [element,state] of after.entries){
+      const prior=before.entries.get(element);
+      const field=element.matches('input:not([type="hidden"]),select,textarea,[role="textbox"],[role="combobox"],[role="checkbox"],[role="radio"],[role="spinbutton"]');
+      const ariaInvalid=element.hasAttribute('aria-invalid')&&!['false',''].includes(element.getAttribute('aria-invalid').toLowerCase());
+      const nativeInvalid=Boolean(element.willValidate&&element.validity&&!element.validity.valid);
+      if(field&&(ariaInvalid||nativeInvalid)){
+        const error=references(element,'aria-errormessage'),description=references(element,'aria-describedby');
+        add(element,{phase:'invalid-field',ariaInvalid,nativeInvalid,errorReferencePresent:error.present,errorReferenceResolved:error.resolved,
+          descriptionReferencePresent:description.present,descriptionReferenceResolved:description.resolved,referenceTextPresent:error.text||description.text,visible:state.visible});
+      }
+      const textChanged=Boolean(state.text&&(!prior||state.text!==prior.text));
+      const newlyVisible=Boolean(state.text&&state.visible&&prior&&!prior.visible);
+      if(state.visible&&(textChanged||newlyVisible))add(element,{phase:'content-update',textChanged,newlyVisible,liveRegionPresent:state.live,liveRegionChanged:state.live,focused:document.activeElement===element,visible:true});
+    }
+    return {observations,truncated,inspectedElements:after.entries.size};
+  },
+  watchFeedback({signal,finishSignal,timeout=30000}={}) {
+    const recordedAt=new Date().toISOString(),before=this.feedbackState();
+    return new Promise(resolve=>{
+      let timer,done=false;
+      const finish=(status,reason)=>{
+        if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',stop);finishSignal?.removeEventListener('abort',complete);
+        const evidence=this.feedbackEvidence(before);
+        resolve({id:'form-feedback',name:'Form errors and status feedback',criteria:['3.3.1','3.3.2','3.3.3','4.1.3'],recordedAt,finishedAt:new Date().toISOString(),
+          status:evidence.truncated&&status==='completed-for-scope'?'limited':status,reason,reviewRequired:true,completeEnumeration:false,...evidence});
+      };
+      const stop=()=>finish('interrupted','stopped-by-user'),complete=()=>finish('completed-for-scope','finished-by-user');
+      signal?.addEventListener('abort',stop,{once:true});finishSignal?.addEventListener('abort',complete,{once:true});
+      timer=setTimeout(()=>finish('limited','time-limit'),Math.min(30000,Math.max(1,timeout)));
+      if(signal?.aborted)stop();else if(finishSignal?.aborted)complete();
+    });
+  },
+  async reflow({ resize, restore, profile = 'reflow', settle = () => new Promise(resolve => setTimeout(resolve, 300)), signal } = {}) {
+    const widths={reflow:320,portrait:600,landscape:900};
+    if(!Object.hasOwn(widths,profile))throw new Error('Unsupported layout profile');
+    const baseline=this.elements();
+    const rendered=new Set(baseline.elements.filter(el=>el.getClientRects().length && getComputedStyle(el).visibility==='visible'));
     const recordedAt = new Date().toISOString(), observations = [];
     let status = 'completed-for-scope', reason = 'measured-at-320-css-pixels', sampledElements = 0, truncated = false;
     const savedScroll = { x: scrollX, y: scrollY };
@@ -185,10 +250,15 @@ globalThis.accessLensChecks = {
     try {
       signal?.throwIfAborted();
       await resize(); await settle(); signal?.throwIfAborted();
-      if (Math.abs(innerWidth - 320) > 1) throw new Error('viewport-unavailable');
+      if (Math.abs(innerWidth - widths[profile]) > 1) throw new Error('viewport-unavailable');
       const sampled = this.elements(); sampledElements = sampled.elements.length; truncated = sampled.truncated;
       for (const element of sampled.elements) {
         const box = element.getBoundingClientRect(), style = getComputedStyle(element);
+        if(profile!=='reflow' && rendered.has(element) && (!box.width || !box.height || style.visibility!=='visible')){
+          if(observations.length>=100){truncated=true;break;}
+          observations.push({target:this.target(element),measurements:{hiddenAfterLayout:true,viewportWidth:innerWidth}});
+          continue;
+        }
         if (!box.width || !box.height || style.visibility !== 'visible' || ['html','body'].includes(element.localName)) continue;
         const clipped = this.clipping(element);
         const textOutside = [...element.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE && node.textContent.trim()).some(node=>{
@@ -217,20 +287,21 @@ globalThis.accessLensChecks = {
       try { await restore(); } catch { status = 'interrupted'; reason = 'restoration-failed'; }
       if (location.href === address) scrollTo(savedScroll.x, savedScroll.y);
     }
-    return { id:'reflow', name:'Reflow at 320 CSS pixels', criteria:['1.4.10'], recordedAt, finishedAt:new Date().toISOString(),
-      status:truncated && status === 'completed-for-scope' ? 'limited' : status, reason, reviewRequired:true, truncated,
+    return { id:profile==='reflow'?'reflow':'orientation-'+profile, name:profile==='reflow'?'Reflow at 320 CSS pixels':`Orientation: ${profile}`, criteria:[profile==='reflow'?'1.4.10':'1.3.4'], recordedAt, finishedAt:new Date().toISOString(),
+      status:truncated && status === 'completed-for-scope' ? 'limited' : status, reason:reason==='measured-at-320-css-pixels' && profile!=='reflow'?'measured-'+profile:reason, reviewRequired:true, truncated,
       inspectedElements:sampledElements, observations, completeEnumeration:false };
   },
-  async textSpacing({ settle = () => new Promise(resolve => setTimeout(resolve, 100)), signal } = {}) {
+  async textSpacing({ resizeText = false, settle = () => new Promise(resolve => setTimeout(resolve, 100)), signal } = {}) {
     const sampled = this.elements(), originals = [], findings = [], overrides = [];
     const startedAt = new Date().toISOString();
     const scroll = { x: scrollX, y: scrollY };
     let status = 'completed-for-scope';
     try {
+      signal?.throwIfAborted();
       for (const el of sampled.elements) {
         if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;
         const before = this.clipping(el), original = el.getAttribute('style');
-        const properties = { 'line-height': '1.5', 'letter-spacing': '0.12em', 'word-spacing': '0.16em', ...(el.localName === 'p' ? { 'margin-block-end': '2em' } : {}) };
+        const properties = resizeText ? {'font-size':`${parseFloat(getComputedStyle(el).fontSize)*2}px`} : { 'line-height': '1.5', 'letter-spacing': '0.12em', 'word-spacing': '0.16em', ...(el.localName === 'p' ? { 'margin-block-end': '2em' } : {}) };
         const previous = Object.fromEntries(Object.keys(properties).map(name => [name, { value: el.style.getPropertyValue(name), priority: el.style.getPropertyPriority(name) }]));
         const entry = { el, before, original, previous, properties, applied: null }; originals.push(entry);
       }
@@ -241,7 +312,7 @@ globalThis.accessLensChecks = {
       }
       await settle();
       if (signal?.aborted) throw new Error('interrupted');
-      for (const { el, before } of originals) {
+      for (const { el, before, properties } of originals) {
         if (!el.isConnected) { status = 'limited'; continue; }
         const after = this.clipping(el);
         if (after.rendered && ((after.horizontal && (!before.horizontal || after.excessX > before.excessX + 1)) || (after.vertical && (!before.vertical || after.excessY > before.excessY + 1))) && (this.textElement(el) || el.textContent.trim())) {
@@ -249,7 +320,8 @@ globalThis.accessLensChecks = {
           else status = 'limited';
         }
         const computed = getComputedStyle(el), font = Number.parseFloat(computed.fontSize);
-        if (font && [[computed.lineHeight, 1.5], [computed.letterSpacing, .12], [computed.wordSpacing, .16], ...(el.localName === 'p' ? [[computed.marginBlockEnd, 2]] : [])].some(([value,ratio]) => !Number.isFinite(Number.parseFloat(value)) || Math.abs(Number.parseFloat(value) - font * ratio) > 1)) {
+        if(resizeText && Math.abs(font-parseFloat(properties['font-size']))>1){if(overrides.length<100)overrides.push({target:this.target(el)});status='limited';}
+        if (!resizeText && font && [[computed.lineHeight, 1.5], [computed.letterSpacing, .12], [computed.wordSpacing, .16], ...(el.localName === 'p' ? [[computed.marginBlockEnd, 2]] : [])].some(([value,ratio]) => !Number.isFinite(Number.parseFloat(value)) || Math.abs(Number.parseFloat(value) - font * ratio) > 1)) {
           if (overrides.length < 100) overrides.push({ target: this.target(el) });
           status = 'limited';
         }
@@ -272,9 +344,9 @@ globalThis.accessLensChecks = {
       }
       scrollTo(scroll.x, scroll.y);
     }
-    return { id: 'text-spacing', name: 'Text-spacing stress test', criteria: ['1.4.12'], startedAt, finishedAt: new Date().toISOString(), status: sampled.truncated && status !== 'interrupted' ? 'limited' : status,
+    return { id: resizeText?'text-resize':'text-spacing', name: resizeText?'Text resize to 200%':'Text-spacing stress test', criteria: [resizeText?'1.4.4':'1.4.12'], startedAt, finishedAt: new Date().toISOString(), status: sampled.truncated && status !== 'interrupted' ? 'limited' : status,
       reviewRequired: true, sampledElements: originals.length, truncated: sampled.truncated, observations: findings, overrideProblems: overrides,
-      settings: { lineHeight: 1.5, paragraphSpacingEm: 2, letterSpacingEm: .12, wordSpacingEm: .16 },
+      ...(resizeText ? {} : {settings: { lineHeight: 1.5, paragraphSpacingEm: 2, letterSpacingEm: .12, wordSpacingEm: .16 }}),
       limitations: ['Styles were temporarily changed and restored. Only geometric clipping increases are detected.', 'Overlap, meaning, usability, language exceptions, hidden states, and text inside frames/closed roots require human review.', 'No detected clipping is not a WCAG pass. CSS transitions or live page changes can limit this test.'] };
   }
 };

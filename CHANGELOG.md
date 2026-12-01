@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.14.0 — 2026-11-30
+
+### Clearer review work
+
+- Split the review workspace into **Issues**, **Needs review**, **Not evaluated**, **Automated passed**, and **Reviewed** queues.
+- Separate concrete review candidates from unevaluated checks and distinguish passing automated rules from completed human reviews.
+
+### More automated assistance
+
+- Added **Run layout test batch** for portrait, landscape, 320 CSS pixel reflow, 200% text resizing, and WCAG text spacing.
+- Record clipping, overflow, and content hidden after orientation changes, with bounded measurements and viewport/style restoration. Orientation uses viewport emulation rather than physical device rotation.
+- Added **Watch form and status feedback** to observe invalid fields, resolved or broken error/description references, visible text changes, and live-region semantics while the user operates the page.
+- Feedback observation enters no values, submits no forms, and exports no message text or field values. Markup does not establish an actual screen-reader announcement or message quality.
+- Preserve interrupted observations, support Escape/stop controls, disclose measurement limits, and require older related manual decisions to be revalidated.
+
+### Larger project support
+
+- Automatically archive staged evidence to the selected folder at 80 snapshots or 16 MB, with a capacity check before accepting snapshots that would exceed local limits.
+- Read archives back and verify them before releasing local staging copies. Failed archival retains local evidence, with status information in Settings.
+- Removed the site report’s 2,000-file and 100 MB aggregate read cutoffs. Files are read sequentially and collected incrementally; the 20 MB per-file limit and incomplete-coverage disclosures remain.
+- Added 897-view archival and reporting regression coverage.
+
+### Validation and documentation
+
+- Recorded a passing 211-test laboratory run, 41 matched automated expectations, and separate synthetic scan/stress measurements. Human-only evaluations remain outstanding.
+- Added layout, feedback, cancellation, shadow-root, evidence-preservation, and reporting regressions, including positive and negative laboratory fixtures and native Chrome viewport restoration.
+- Updated extension, package, displayed, and report metadata to **1.14.0**; added audit/reporting keywords.
+- Updated both README editions with a high-level overview of the review workflow, new testing tools, local evidence, and project reporting.
+
 ## 1.13.0 — 2026-11-29
 
 ### Easier reviews

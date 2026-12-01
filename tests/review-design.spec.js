@@ -18,15 +18,15 @@ test('compact review locates one actual element and keeps navigation available w
   await expect(ui.locator('.element-navigation')).toContainText('Element 1 of 2');
   await expect(ui.locator('#overlay .marker')).toHaveCount(0);
   await expect(ui.locator('#overlay .highlight')).toHaveCount(1);
-  expect(await ui.locator('.highlight').boundingBox()).toEqual(await page.locator('#first').boundingBox());
+  await expect.poll(()=>ui.locator('.highlight').boundingBox()).toEqual(await page.locator('#first').boundingBox());
   await ui.getByRole('button',{name:'Next element',exact:true}).click();
-  expect(await ui.locator('.highlight').boundingBox()).toEqual(await page.locator('#second').boundingBox());
+  await expect.poll(()=>ui.locator('.highlight').boundingBox()).toEqual(await page.locator('#second').boundingBox());
   await ui.getByRole('button',{name:'Focus page',exact:true}).click();
   await expect(ui.locator('aside')).toBeHidden();
   await expect(ui.locator('#pageReviewBar')).toBeVisible();
   await ui.locator('#pageReviewBar').getByRole('button',{name:'Next element',exact:true}).click();
   await expect(ui.locator('aside')).toBeHidden();
-  expect(await ui.locator('.highlight').boundingBox()).toEqual(await page.locator('#first').boundingBox());
+  await expect.poll(()=>ui.locator('.highlight').boundingBox()).toEqual(await page.locator('#first').boundingBox());
   await ui.getByRole('button',{name:'Show review panel'}).click();
   await expect(ui.locator('aside')).toBeVisible();
   await expect(ui.locator('#pageReviewBar')).toBeHidden();
@@ -34,7 +34,7 @@ test('compact review locates one actual element and keeps navigation available w
 
 test('manual queue opens the real saved checklist and reviewed decisions reflect coverage', async ({page}) => {
   const ui = await setup(page);
-  await ui.locator('[data-queue=manual]').click();
+  await ui.locator('[data-queue=untested]').click();
   await ui.locator('#reviewTask').selectOption('criterion:1.2.1');
   await ui.getByRole('button',{name:'Open guided review'}).click();
   await expect(ui.locator('.manual-item')).toHaveCount(1);
@@ -72,4 +72,19 @@ test('review panel fits narrow viewports and developer details stay secondary', 
   await ui.locator('[data-queue=issues]').click();
   await ui.locator('#reviewTask').selectOption('issue:image-alt');
   await expect(ui.locator('.review-card')).toContainText('The page has changed');
+});
+
+
+test('review queues distinguish candidates, unevaluated criteria and passed rules without implying conformance',async({page})=>{
+  const ui=await setup(page);
+  await ui.locator('[data-queue=manual]').click();
+  await expect(ui.locator('#reviewTask option[value="criterion:1.2.1"]')).toHaveCount(0);
+  await ui.locator('[data-queue=untested]').click();
+  await expect(ui.locator('#reviewTask option[value="criterion:1.2.1"]')).toHaveCount(1);
+  await expect(ui.locator('#reviewTask option[value="criterion:1.1.1"]')).toHaveCount(0);
+  await ui.locator('[data-queue=automated]').click();
+  await expect(ui.locator('.review-status')).toHaveText('Automated rule passed');
+  await expect(ui.locator('.review-summary')).toContainText('do not establish a complete WCAG criterion pass');
+  await ui.getByRole('button',{name:'View automated evidence'}).click();
+  await expect(ui.locator('#viewSelect')).toHaveValue('Details');
 });

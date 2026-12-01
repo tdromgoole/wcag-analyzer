@@ -127,7 +127,7 @@ test('a failed initial write can retry the empty file it created', async ({ page
   expect(result.report.pagePath).toContain('/new');
 });
 
-test('folder permissions and file-count limits fail visibly or mark partial results', async ({ page }) => {
+test('folder permissions fail visibly and all oversized files are disclosed', async ({ page }) => {
   const result = await page.evaluate(async () => {
     accessLensSettings.read = async () => ({});
     let missing; try { await accessLensSettings.loadSiteReport(location.origin); } catch (error) { missing = error.code; }
@@ -141,7 +141,7 @@ test('folder permissions and file-count limits fail visibly or mark partial resu
     return { missing, denied, sources: report.sources };
   });
   expect(result.missing).toBe('NO_FOLDER'); expect(result.denied).toBe('FOLDER_PERMISSION');
-  expect(result.sources).toMatchObject({ matchingFiles: 2000, limitReached: true, partial: true });
+  expect(result.sources).toMatchObject({ matchingFiles: 2001, oversized: 2001, limitReached: false, partial: true });
 });
 
 test('upgraded report identity accepts legacy copies and keeps configured routes separate', async ({ page }) => {
@@ -242,4 +242,25 @@ test('saved coverage counts structural review targets and discloses unsupported 
  expect(result.normal).toMatchObject({uniqueLocatedTargets:1,uniqueCandidateTargets:3,uniqueObservedTargets:3,unlocatedRuleElementChecks:1,unlocatedCandidateChecks:1,additionalCandidateChecks:4});
  expect(result.limited.candidateEnumerationLimited).toBe(true);expect(result.projection).not.toMatch(/PRIVATE_/);
  expect(result.html).toContain('Observed element coverage');expect(result.html).toContain('Missing locators do not mean no relevant elements');expect(result.html).not.toMatch(/PRIVATE_/);
+});
+
+
+test('all 897 views are included beyond the former total byte limit', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const directory = { queryPermission: async () => 'granted', entries: async function* () {
+      for (let index = 0; index < 897; index++) {
+        const filename = `access-lens-${index.toString(16).padStart(64, '0')}.json`;
+        yield [filename, { kind: 'file', getFile: async () => ({ size: 200 * 1024,
+          text: async () => JSON.stringify(makeSavedReport('/view/' + index)) }) }];
+      }
+    } };
+    accessLensSettings.read = async () => ({ directory });
+    accessLensSettings.pending = async () => ({});
+    accessLensSettings.sitemap = async () => ({ nodes: {} });
+    const report = await accessLensSettings.loadSiteReport(location.origin);
+    return { summary: report.summary, sources: report.sources };
+  });
+  expect(result.summary).toMatchObject({ pages: 897, states: 897 });
+  expect(result.sources).toMatchObject({ includedFiles: 897, partial: false, limitReached: false });
+  expect(result.sources.bytesRead).toBeGreaterThan(100 * 1024 * 1024);
 });

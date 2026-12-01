@@ -425,22 +425,26 @@ globalThis.accessLensFeatures = {
       observations: Array.isArray(report.textSpacingTest.observations) ? report.textSpacingTest.observations.slice(0, 100).map(locationEvidence) : [] };
     return { filename: match[1] + '.json', sourceFile: filename, pageKey: pageKey || address.href, explicitPageKey: Boolean(pageKey), pagePath: address.href, origin: address.origin, report: evidence };
   },
-  savedSiteReport(records, origin, knownMap = { nodes: {} }, days = 7, sources = {}) {
-    const latest = new Map(), decisions = new Map(), identities = new Map();
-    let duplicates = 0;
-    for (const item of records) {
-      if (item.origin !== origin) continue;
-      const previous = latest.get(item.filename);
-      if (previous) duplicates++;
-      // Copies with inconsistent page identity cannot silently share a state.
-      const identity = identities.get(item.filename);
-      if (identity && (identity.pagePath !== item.pagePath || identity.explicitPageKey && item.explicitPageKey && identity.pageKey !== item.pageKey)) throw new Error('Conflicting page identities in saved reports');
-      if (!identity || item.explicitPageKey) identities.set(item.filename, { pagePath: item.pagePath, pageKey: item.pageKey, explicitPageKey: item.explicitPageKey });
-      if (!previous || Date.parse(item.report.scannedAt) > Date.parse(previous.report.scannedAt)) latest.set(item.filename, item);
-      const sources = decisions.get(item.filename) || [];
-      sources.push({ checklist: item.report.manualChecks, findingVerifications: item.report.findingVerifications, keyboardTest: item.report.keyboardTest, sourceScanId:item.report.scanId, tooltipChecks:(item.report.supplementalChecks?.checks || []).filter(check=>check.id==='tooltip-interaction') });
-      decisions.set(item.filename, sources);
-    }
+  siteReportCollection() {
+    return { latest: new Map(), decisions: new Map(), identities: new Map(), duplicates: 0 };
+  },
+  collectSiteReportRecord(collection, item, origin) {
+    const { latest, decisions, identities } = collection;
+    if (item.origin !== origin) return;
+    const previous = latest.get(item.filename);
+    if (previous) collection.duplicates++;
+    // Copies with inconsistent page identity cannot silently share a state.
+    const identity = identities.get(item.filename);
+    if (identity && (identity.pagePath !== item.pagePath || identity.explicitPageKey && item.explicitPageKey && identity.pageKey !== item.pageKey)) throw new Error('Conflicting page identities in saved reports');
+    if (!identity || item.explicitPageKey) identities.set(item.filename, { pagePath: item.pagePath, pageKey: item.pageKey, explicitPageKey: item.explicitPageKey });
+    if (!previous || Date.parse(item.report.scannedAt) > Date.parse(previous.report.scannedAt)) latest.set(item.filename, item);
+    const sources = decisions.get(item.filename) || [];
+    sources.push({ checklist: item.report.manualChecks, findingVerifications: item.report.findingVerifications, keyboardTest: item.report.keyboardTest, sourceScanId:item.report.scanId, tooltipChecks:(item.report.supplementalChecks?.checks || []).filter(check=>check.id==='tooltip-interaction') });
+    decisions.set(item.filename, sources);
+  },
+  savedSiteReport(records, origin, knownMap = { nodes: {} }, days = 7, sources = {}, collection = this.siteReportCollection()) {
+    for (const item of records) this.collectSiteReportRecord(collection, item, origin);
+    const { latest, decisions, identities, duplicates } = collection;
     const pages = new Map(), rules = new Map(), patterns = new Map();
     const criteria = accessLensWorkflow.criteria.map(criterion => ({ id: criterion.id, name: criterion.title, counts: {} }));
     for (const selected of latest.values()) {

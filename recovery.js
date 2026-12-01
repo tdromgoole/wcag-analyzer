@@ -49,7 +49,7 @@
   });
   const rule = object('id impact help description', { tags: strings, guidance: object('fix example verify'), nodes: array(node) });
   const buckets = object('', Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key,array(rule)])));
-  const observationMeasurements = object('rendered nativeControls muted autoplay audioElement videoElement captionsTrackPresent descriptionsTrackPresent paused loop nativeTable declaredTableRole declaredGridRole descendantHeaderCells descendantCaption descendantHeaderReferences rowCountAttributePresent columnCountAttributePresent nativeField editableRegion required disabled readOnly invalidIndicated nativeConstraintInvalid errorReferencePresent descriptionReferencePresent autocompleteAttributePresent imageElement graphicElement imageRole backgroundPresent alternativeAttributePresent emptyAlternative ariaHiddenAttribute presentationalRole nativeInteractive declaredInteractiveRole explicitTabStop editable pointerHandler pointerCursor inert horizontal vertical emailField telephoneField infinite clickListener pointerListener touchListener keyboardListener sameDocumentFragment fragmentTargetPresent fragmentDecodingFailed tooltipRole tooltipTriggerReference singleTooltipReference popupVisible triggerFocused triggerConnected actionAttempted phase twoDimensionalCandidate', numeric('durationSeconds left right viewportWidth excessX excessY tabIndex durationMs iterations beforeExcessX beforeExcessY afterExcessX afterExcessY'));
+  const observationMeasurements = object('rendered nativeControls muted autoplay audioElement videoElement captionsTrackPresent descriptionsTrackPresent paused loop nativeTable declaredTableRole declaredGridRole descendantHeaderCells descendantCaption descendantHeaderReferences rowCountAttributePresent columnCountAttributePresent nativeField editableRegion required disabled readOnly invalidIndicated nativeConstraintInvalid errorReferencePresent descriptionReferencePresent autocompleteAttributePresent imageElement graphicElement imageRole backgroundPresent alternativeAttributePresent emptyAlternative ariaHiddenAttribute presentationalRole nativeInteractive declaredInteractiveRole explicitTabStop editable pointerHandler pointerCursor inert horizontal vertical emailField telephoneField infinite clickListener pointerListener touchListener keyboardListener sameDocumentFragment fragmentTargetPresent fragmentDecodingFailed tooltipRole tooltipTriggerReference singleTooltipReference popupVisible triggerFocused triggerConnected actionAttempted phase twoDimensionalCandidate hiddenAfterLayout ariaInvalid nativeInvalid errorReferencePresent errorReferenceResolved descriptionReferencePresent descriptionReferenceResolved referenceTextPresent visible textChanged newlyVisible liveRegionPresent liveRegionChanged focused', numeric('durationSeconds left right viewportWidth excessX excessY tabIndex durationMs iterations beforeExcessX beforeExcessY afterExcessX afterExcessY'));
   const observation = object('locatorAvailable', { target, measurements: observationMeasurements });
   Object.assign(observationMeasurements,object('stateActivated textStatus indicatorStatus fgColor bgColor method indicatorForeground indicatorBackground indicatorMethod',numeric('contrastRatio expectedContrastRatio indicatorRatio indicatorExpectedRatio')));
   Object.assign(observationMeasurements,object('dialogVisible nativeModal declaredModal focusInside documentFocused browserBoundary frameBoundary triggerConnected triggerReturned',numeric('step')));
@@ -404,6 +404,13 @@
     },
     async retainSnapshot(report, filename) {
       const { snapshot, id, bytes } = await this.snapshotIdentity(report, filename);
+      const staged = Object.values(await this.retainedSnapshots());
+      const settings = await this.read();
+      // Drain verified staging before a new snapshot would exceed capacity.
+      if (settings.directory && !staged.some(entry => entry.id === id) &&
+          (staged.length >= 100 || staged.reduce((sum, entry) => sum + entry.bytes, bytes) > 20 * 1024 * 1024)) {
+        await this.archiveSnapshots();
+      }
       await this.mutate('evidence-snapshots', previous => {
         const entries = previous?.entries || {};
         if (entries[id]) return { entries };
@@ -411,6 +418,17 @@
         entries[id] = { id, filename, report: snapshot, bytes, recordedAt: new Date().toISOString() };
         return { entries };
       });
+      // Leave headroom for concurrent scans and large review changes. Failed
+      // archival keeps the local copy; the hard capacity check remains in force.
+      const retained = Object.values(await this.retainedSnapshots());
+      if (settings.directory && (retained.length >= 80 || retained.reduce((sum, entry) => sum + entry.bytes, 0) >= 16 * 1024 * 1024)) {
+        try {
+          const result = await this.archiveSnapshots();
+          await this.write({ ...result, ok: true, at: new Date().toISOString() }, 'archive-status');
+        } catch (error) {
+          await this.write({ ok: false, code: this.saveError(error).code, at: new Date().toISOString() }, 'archive-status');
+        }
+      }
       return id;
     },
     async archiveSnapshots() {

@@ -26,6 +26,9 @@ globalThis.accessLensReflowDriver = {
       if (session && (session.tabId !== sender.tab.id || session.documentId !== sender.documentId || session.token !== message.token)) return {error:'Reflow session does not belong to this document.'};
       await this.end(); return {ok:true};
     }
+    const profiles={reflow:{width:320,height:800},portrait:{width:600,height:900},landscape:{width:900,height:600}};
+    const profile=message.profile||'reflow';
+    if(!Object.hasOwn(profiles,profile))return {error:'Unsupported layout profile.'};
     if (message.action !== 'begin') return {error:'Unsupported reflow action.'};
     if (globalThis.accessLensDialogDriver?.session) return {error:'Dialog testing is running.'};
     if (globalThis.accessLensStateContrastDriver?.session) return {error:'State contrast testing is running.'};
@@ -48,7 +51,7 @@ globalThis.accessLensReflowDriver = {
       const tree = await chrome.debugger.sendCommand(target,'Page.getFrameTree');
       if (session.stopping || tree.frameTree?.frame?.url !== sender.url) throw new Error();
       session.overridden = true;
-      await chrome.debugger.sendCommand(target,'Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:0,mobile:false});
+      await chrome.debugger.sendCommand(target,'Emulation.setDeviceMetricsOverride',{...profiles[profile],deviceScaleFactor:0,mobile:false,screenOrientation:{type:profile==='landscape'?'landscapePrimary':'portraitPrimary',angle:profile==='landscape'?90:0}});
       if (session.stopping) throw new Error();
     })();
     try { await session.setup; return {token:session.token}; }

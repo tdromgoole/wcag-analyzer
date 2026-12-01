@@ -38,6 +38,13 @@
     catch { $('#auditorStatus').textContent = 'Could not clear auditor settings. The previous profile was retained.'; }
   };
   showAuditor().catch(() => { $('#auditorStatus').textContent = 'Auditor settings could not be read. Reload Settings and retry.'; });
+  (async () => {
+    const snapshots = Object.values(await accessLensSettings.retainedSnapshots());
+    const status = await accessLensSettings.read('archive-status');
+    $('#evidenceStatus').textContent = `${snapshots.length} snapshot(s) locally staged. ` +
+      (status?.ok === false ? 'Automatic archival needs attention. Local evidence was retained. Restore folder access and retry archiving. ' : '') +
+      'With a save folder selected, staging is automatically archived and verified before capacity is reached.';
+  })().catch(() => {});
   $('#archiveEvidence').onclick = async () => {
     const button = $('#archiveEvidence'); button.disabled = true;
     try {
