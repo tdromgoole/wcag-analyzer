@@ -319,7 +319,7 @@ test('inspector requires selection and Begin, then saves native observations wit
     expect(worker.commands.some(method=>method.startsWith('Input.'))).toBe(false);
     await ui.locator('#beginTooltip').click();await expect(ui.locator('#stopTooltip')).toBeVisible();
     await expect(ui.locator('#stopTooltip')).toHaveCount(0,{timeout:15000});
-    await expect(ui.locator('[data-check="tooltip-interaction"] summary')).toContainText('7 review candidate');
+    await expect(ui.locator('[data-check="tooltip-interaction"] > summary')).toContainText('7 review candidate');
     await expect(ui.locator('#runTooltip')).toBeFocused();
     const firstRun=(await page.evaluate(()=>accessLensSettings.read('tooltip-last-run'))).check.runId;
     await ui.locator('#tooltipTrigger').selectOption({index:2});await ui.locator('#runTooltip').click();await ui.locator('#beginTooltip').click();

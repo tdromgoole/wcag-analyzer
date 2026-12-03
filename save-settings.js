@@ -35,7 +35,7 @@ globalThis.accessLensSettings = {
         currentRun.id === olderRun.id && Date.parse(olderRun.assessment?.checkedAt) > Date.parse(currentRun.assessment?.checkedAt || 0)) incoming.keyboardTest = olderRun;
     }
     for (const key of ['textSpacingTest']) if (previous[key] && (!incoming[key] || Date.parse(previous[key].finishedAt) > Date.parse(incoming[key].finishedAt))) incoming[key] = previous[key];
-    for (const discovered of previous.supplementalChecks?.checks?.filter(check => ['listener-interaction','reflow'].includes(check.id)) || []) {
+    for (const discovered of previous.supplementalChecks?.checks?.filter(check => ['listener-interaction','reflow','browser-zoom','pointer-cancellation','bypass-behavior','form-feedback','orientation-portrait','orientation-landscape','text-resize'].includes(check.id)) || []) {
       const current = incoming.supplementalChecks?.checks?.find(check => check.id === discovered.id);
       if (!current || Date.parse(discovered.finishedAt) > Date.parse(current.finishedAt)) {
         incoming.supplementalChecks = { ...(incoming.supplementalChecks || previous.supplementalChecks), checks: [...(incoming.supplementalChecks?.checks || []).filter(check => check.id !== discovered.id), discovered] };
@@ -47,6 +47,19 @@ globalThis.accessLensSettings = {
       if(!current||Date.parse(check.finishedAt)>Date.parse(current.finishedAt))incoming.supplementalChecks={...(incoming.supplementalChecks || previous.supplementalChecks),checks:[...(incoming.supplementalChecks?.checks || []).filter(item=>item!==current),check]};
     }
     if(tooltipRuns.length)incoming.supplementalChecks={...(incoming.supplementalChecks || previous.supplementalChecks),checks:[...(incoming.supplementalChecks?.checks || []).filter(check=>check.id!=='tooltip-interaction'),...accessLensMergeTooltipInteractions(tooltipRuns)]};
+    const plans=new Map();
+    for(const plan of [...(previous.supplementalChecks?.samplingPlans || []),...(incoming.supplementalChecks?.samplingPlans || [])]){
+      const valid=accessLensSamplingPlan(plan),existing=plans.get(valid.id);
+      if(existing&&JSON.stringify(existing)!==JSON.stringify(valid))throw this.failure('REPORT_CONFLICT');
+      plans.set(valid.id,valid);
+    }
+    if(plans.size){if(plans.size>100)throw this.failure('REPORT_CONFLICT');incoming.supplementalChecks ||= {checks:[]};incoming.supplementalChecks.samplingPlans=[...plans.values()];}
+    const previousScope=previous.supplementalChecks?.applicabilityScope,currentScope=incoming.supplementalChecks?.applicabilityScope;
+    if(previousScope&&(!currentScope||Date.parse(previousScope.checkedAt)>Date.parse(currentScope.checkedAt))){incoming.supplementalChecks ||= {checks:[]};incoming.supplementalChecks.applicabilityScope=previousScope;}
+    const invalidations=[previous.supplementalChecks?.applicabilityInvalidatedAt,incoming.supplementalChecks?.applicabilityInvalidatedAt].filter(value=>Number.isFinite(Date.parse(value))).sort((a,b)=>Date.parse(a)-Date.parse(b));
+    if(invalidations.length){incoming.supplementalChecks ||= {checks:[]};incoming.supplementalChecks.applicabilityInvalidatedAt=invalidations[0];}
+    const reopened=[...new Set([...(previous.supplementalChecks?.applicabilityReopened || []),...(incoming.supplementalChecks?.applicabilityReopened || [])])];
+    if(reopened.length){incoming.supplementalChecks ||= {checks:[]};incoming.supplementalChecks.applicabilityReopened=reopened;}
     if (globalThis.accessLensWorkflow?.coverage) incoming.wcagCoverage = accessLensWorkflow.coverage(incoming, staleDays);
     return incoming;
   },

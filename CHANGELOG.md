@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.16.0 — 2026-12-02
+
+### Guided reviews
+
+- Made the four-step **Wizard** the default: scan, review detected issues, work through individual manual checks, and review the summary before saving or exporting.
+- Kept advanced workspaces available for direct access to review, testing tools, and reports. Return to the Wizard to resume; a new scan starts it again.
+- Added progress across criteria, general checks, page states, and process/page-set reviews. Recorded decisions, automatic page-state skips, and unresolved work remain distinct.
+- Added conservative media-check skips for an inspected page state, requiring a separate reviewer scope confirmation. Uncertain content remains unresolved; skipped checks show their reasons, can be reopened, and are invalidated by page changes. No manual decision is invented.
+
+### More useful testing
+
+- Brought criterion outcomes, instructions, evidence, and in-place decisions together for keyboard, pointer cancellation, bypass links, form feedback, tooltips, dialogs, and contrast review.
+- Added persistent text-spacing and 200% text previews with explicit restoration, preserving unrelated page changes.
+- Added actual 200% and 400% browser zoom with verification, per-tab isolation, restoration, timeout, and restart recovery. Browser zoom remains separate from font enlargement and viewport emulation.
+- Added property-specific text-setting diagnostics and newly obscured center-point observations. Measurement limitations remain review candidates, not automatic WCAG failures.
+- Added saved limits for passive checks, pointer/bypass candidate lists, feedback, and repeated-component populations. Full discovered populations remain uncapped by default; supported safety limits stay visible.
+- Added reviewer-approved representative samples and component families across pages. Approvals retain their population, variants, selected members, scan, and reviewer provenance without suppressing findings or copying a Pass.
+
+### Reports and recovery
+
+- Added contextual retry guidance for tool results, element-review saves, and folder reports, with clearer queued, saved, and download-requested states.
+- Preserve independent sample approvals, scope confirmations, reopened checks, page-change invalidation, and supported measurements when same-scan saves merge.
+- Keep applicability observations separate from human criterion decisions and retain their source and scope in exports.
+
+### Release information and verification
+
+- Updated extension, package, panel, and report versions to **1.16.0**. Added wizard, browser-zoom, text-spacing, and sampling keywords; existing review categories remain appropriate.
+- Reworked both README editions as a high-level introduction centered on the guided workflow, testing, and local reports.
+- Passed **701 automated regressions**, plus final focused native-extension/evidence checks. The new real-NVDA Wizard assertion passed in both Chrome and Edge; the generated report passed read-only evidence validation.
+- Representative workplace application timings, actual user evaluations, physical-device checks, the approved browser/device matrix, and remaining laboratory human reviews are still pending. Automated results do not establish WCAG conformance.
+
 ## 1.15.0 — 2026-11-30
 
 ### Easier reviews

@@ -4,6 +4,7 @@ const { execFileSync } = require('node:child_process');
 const { WindowsKeyCodes, WindowsModifiers } = require('@guidepup/guidepup');
 const manifest = require('../laboratory/manifest.json');
 const os = require('node:os');
+const path = require('node:path');
 const { fixtureForeground } = require('./support/foreground-window');
 const { observeStatusWindow } = require('./support/status-window');
 
@@ -80,6 +81,21 @@ async function evidence(page, nvda, testInfo, runtime, caseId, speech, expected,
     limitations: ['Synthetic fixture assertions only; not whole-criterion or human-review certification.']
   })) });
 }
+
+test('real NVDA identifies wizard stages and the named manual check selector',async({page,nvda},testInfo)=>{
+  await page.goto('http://127.0.0.1:4178/laboratory/fixtures/images/pass.html');
+  const runtime=await focusFixture(page,nvda,testInfo);
+  for(const file of [require.resolve('axe-core/axe.min.js'),...['checks.js','inspection.js','export.js','workflow.js','features.js','content.js'].map(file=>path.resolve(file))])await page.addScriptTag({path:file});
+  const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  const observed=[];
+  const report=async(expected)=>{await nvda.perform(nvda.keyboardCommands.reportCurrentFocus);const spoken=await nvda.lastSpokenPhrase();expect(spoken.toLowerCase()).toContain(expected.toLowerCase());observed.push(spoken);};
+  await ui.getByRole('button',{name:'Use current scan',exact:true}).focus();await report('Use current scan');
+  await nvda.act();await expect(ui.locator('#wizardHeading')).toBeFocused();await report('Detected issues');
+  await ui.getByRole('button',{name:'Continue to manual checks',exact:true}).focus();await nvda.act();
+  await expect(ui.locator('#wizardHeading')).toBeFocused();await report('Manual checks');
+  await ui.locator('#wizardCheck').focus();await report('Check');
+  await evidence(page,nvda,testInfo,runtime,'wizard-stage-and-check-navigation',observed.join('. '),['Use current scan','Detected issues','Manual checks','Check'],{nativeActivation:true,focusRestoredToStageHeading:true});
+});
 
 test('real NVDA reads the local laboratory heading', async ({ page, nvda }, testInfo) => {
   await page.goto('http://127.0.0.1:4178/laboratory/fixtures/images/pass.html');

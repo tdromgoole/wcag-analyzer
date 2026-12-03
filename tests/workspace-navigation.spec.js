@@ -3,7 +3,7 @@ const path=require('node:path');
 async function setup(page){
   await page.goto('http://127.0.0.1:4178');
   for(const file of [require.resolve('axe-core/axe.min.js'),...['checks.js','inspection.js','export.js','workflow.js','features.js','save-settings.js','recovery.js','content.js'].map(f=>path.resolve(f))])await page.addScriptTag({path:file});
-  const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();return ui;
+  const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();await ui.locator('#viewSelect').selectOption('Review');return ui;
 }
 
 test('persistent navigation reaches a searchable catalog and opens the exact control without starting a test',async({page})=>{
@@ -11,7 +11,7 @@ test('persistent navigation reaches a searchable catalog and opens the exact con
   await ui.locator('[data-workspace="Test tools"]').click();
   await expect(ui.locator('.workspace-nav')).toBeVisible();await expect(ui.locator('.review-nav')).toBeHidden();
   await expect(ui.locator('#findingFilter')).toBeHidden();await expect(ui.locator('.toolbar')).toBeHidden();
-  await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(17);
+  await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(19);
   await ui.locator('#toolSearch').fill('2.5.2');
   await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(1);
   await expect(ui.locator('#toolCatalog')).toContainText('Pointer cancellation');
@@ -20,7 +20,7 @@ test('persistent navigation reaches a searchable catalog and opens the exact con
   await expect(ui.locator('[data-workspace="Test tools"]')).toHaveAttribute('aria-pressed','true');
   await ui.locator('[data-workspace="Test tools"]').click();await expect(ui.locator('#toolSearch')).toHaveValue('2.5.2');
   await ui.locator('#toolSearch').fill('no-such-tool');await expect(ui.locator('#toolCatalog')).toContainText('No matching tools');
-  await ui.locator('#toolSearch').fill('');await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(17);
+  await ui.locator('#toolSearch').fill('');await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(19);
   await ui.locator('aside').screenshot({path:'test-results/workspace-catalog.png'});
 });
 

@@ -1,5 +1,7 @@
 # Work Follow-ups — Accessibility Scanner
 
+**December 2, 2026 usability completion:** Local engineering from [Usability follow-ups](USABILITY-FOLLOW-UPS.md) is implemented in 1.16.0. The owner confirmed representative-application access, the approved browser/device matrix and human-review evidence are **work only**. Application/save-latency measurement, actual user evaluations, physical orientation/zoom and remaining laboratory human reviews stay unperformed here. New Wizard NVDA and native Chrome extension checks are scoped automation, not completion of those human tasks.
+
 **November 30, 2026 release update:** Version 1.15.0 adds clearer review cards, in-place decisions, automatic scan reuse and more testing assistance. Remaining product upgrades are tracked in [Usability follow-ups](USABILITY-FOLLOW-UPS.md). The dated handoff and verification counts below are historical, not a current release inventory.
 
 **Answer worksheet:** [Remaining questions and recommended answers](REMAINING-QUESTIONS-AND-RECOMMENDATIONS.md) groups the outstanding decisions into 20 questions with recommendations, suggested owners and a copy/paste reply template. All Q01–Q20 recommendations were accepted on November 24; missing workplace facts, required organizational approvals and actual verification remain outstanding.

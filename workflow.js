@@ -389,3 +389,32 @@ globalThis.accessLensWorkflow = {
       criteria };
   };
 })();
+
+// Read-only audit navigation projections. Automatic skips do not change coverage.
+accessLensWorkflow.wizardApplicability = function(report, {changed = false, reopened = [], staleDays = 7} = {}) {
+  let automatic = [];
+  try { automatic = accessLensAutomaticApplicability(report.supplementalChecks?.automaticApplicability || []); } catch { /* Unsupported evidence stays unresolved. */ }
+  const coverage = this.coverage(report);
+  const scope=report.supplementalChecks?.applicabilityScope;
+  const scopeConfirmed=scope?.scanId===report.scanId&&scope?.source==='auditor-scope-confirmation'&&scope?.status==='no-additional-media'&&Date.parse(scope.checkedAt)>=Date.parse(report.scannedAt)&&Date.parse(report.scannedAt)<=Date.now()&&Date.parse(scope.checkedAt)<=Date.now()&&Date.now()-Date.parse(report.scannedAt)<=staleDays*86400000;
+  return this.checklist.map(([id,title]) => {
+    const criterion = coverage.criteria.find(item => item.id === id);
+    const manual = report.manualChecks?.[id];
+    const record = automatic.find(item => item.criteria.includes(id));
+    const blocked = !scopeConfirmed || changed || Boolean(report.supplementalChecks?.applicabilityInvalidatedAt) || reopened.includes(id) || report.supplementalChecks?.applicabilityReopened?.includes(id) || manual?.status && manual.status !== 'not-tested' || manual?.elementReviews?.length || criterion?.status==='fail' || criterion?.rules.violations.length || criterion?.rules.incomplete.length || criterion?.supplemental.some(item => item.candidates) || criterion?.elementCoverage.candidateEnumerationLimited || report.completeness?.status !== 'completed-for-scope' || report.supplementalChecks?.truncated;
+    return {id,title, status: record && !blocked ? 'automatically-skipped' : criterion?.applicabilitySuggestion || record || ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'].includes(id) ? 'unresolved' : 'requires-review', ...(record ? {observation:record} : {})};
+  });
+};
+accessLensWorkflow.auditProgress = function(report, {changed = false, reopened = []} = {}, days = 7) {
+  const coverage = this.coverage(report, days), applicability = this.wizardApplicability(report,{changed,reopened,staleDays:days});
+  const items = this.checklist.map(([id,title]) => {
+    const criterion = coverage.criteria.find(item => item.id === id), scope = coverage.scopeChecks.find(item => item.id === id), manual = report.manualChecks?.[id];
+    const evidenceAt = Math.max(Date.parse(report.scannedAt), ...(criterion?.supplemental || []).map(check => Date.parse(check.recordedAt)).filter(Number.isFinite));
+    const current = !changed && manual && ['pass','fail','not-applicable'].includes(manual.status) && Number.isFinite(Date.parse(manual.checkedAt)) && Date.parse(manual.checkedAt) >= evidenceAt && Date.now() - Date.parse(manual.checkedAt) <= days * 86400000 && criterion?.status !== 'needs-revalidation' && scope?.status !== 'needs-revalidation';
+    const skipped = applicability.find(item => item.id === id)?.status === 'automatically-skipped';
+    return {id,title,status:criterion?.status || scope?.status || manual?.status || 'not-tested',recorded:Boolean(current),skipped};
+  });
+  return {total:items.length,recorded:items.filter(item => item.recorded).length,automaticSkips:items.filter(item => item.skipped).length,pending:items.filter(item => !item.skipped && (!item.recorded || ['scope-limited','needs-review','needs-revalidation'].includes(item.status))).length,
+    issues:(report.results?.violations || []).reduce((sum,rule) => sum + (rule.nodes?.length || 0),0),
+    candidates:(report.results?.incomplete || []).reduce((sum,rule) => sum + (rule.nodes?.length || 0),0),scope:items.filter(item => item.id.startsWith('scope-')),items,coverage};
+};

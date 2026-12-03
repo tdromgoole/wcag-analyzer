@@ -1,7 +1,7 @@
 {
   "name": "wcag-analyzer",
-  "version": "1.15.0",
-  "description": "Website accessibility reviews with clear findings, guided checks, in-place decisions, and local reports",
+  "version": "1.16.0",
+  "description": "Guided website accessibility reviews with an audit wizard, practical testing tools, and local reports",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
@@ -31,7 +31,11 @@
     "axe-core",
     "guided-accessibility-review",
     "contrast-checker",
-    "keyboard-testing"
+    "keyboard-testing",
+    "accessibility-wizard",
+    "browser-zoom-testing",
+    "text-spacing-testing",
+    "component-sampling"
   ],
   "author": "",
   "license": "ISC",

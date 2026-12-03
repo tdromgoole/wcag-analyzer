@@ -65,8 +65,13 @@ globalThis.accessLensChecks = {
       return { sameDocumentFragment: true, fragmentTargetPresent: false, fragmentDecodingFailed };
     } catch { return null; } // Invalid/external URL syntax is outside this check.
   },
+  budget(id) {
+    const defaults={observationLimit:id==='components'?0:100,elementLimit:5000,timeoutMs:30000};
+    return Object.fromEntries(Object.entries(defaults).map(([key,fallback])=>{const value=this.budgets?.[id]?.[key];return [key,Number.isSafeInteger(value)&&value>=0?value:fallback];}));
+  },
   snapshot() {
-    const sampled = this.elements();
+    const {observationLimit,elementLimit}=this.budget('passive');
+    const sampled = this.elements(elementLimit);
     const definitions = [
       ['horizontal-overflow','Content outside the viewport',['1.4.10']],
       ['text-clipping','Text in clipping containers',['1.4.4','1.4.10']],
@@ -83,10 +88,10 @@ globalThis.accessLensChecks = {
       ['fragment-navigation','Fragment links requiring bypass review',['2.4.1']],
       ['tooltip-content','Declared tooltips requiring hover/focus review',['1.4.13']]
     ];
-    const checks = definitions.map(([id,name,criteria]) => ({ id, name, criteria, reviewRequired: true, observations: [], truncated: false }));
+    const checks = definitions.map(([id,name,criteria]) => ({ id, name, criteria, reviewRequired: true, observations: [], truncated: sampled.truncated, observationLimit, elementLimit }));
     const add = (id, el, measurements) => {
       const check = checks.find(check => check.id === id);
-      if (check.observations.length < 100) check.observations.push({ target: this.target(el), measurements }); else check.truncated = true;
+      if (check.observations.length < (observationLimit || Infinity)) check.observations.push({ target: this.target(el), measurements }); else check.truncated = true;
     };
     const viewport = { width: document.documentElement.clientWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth };
     for (const el of sampled.elements) {
@@ -172,14 +177,20 @@ globalThis.accessLensChecks = {
     const uncertainMedia = sampled.truncated || sampled.elements.some(el => ['audio','video','iframe','frame','embed','object','canvas'].includes(el.localName) || el.localName.includes('-') && !el.shadowRoot);
     const applicabilitySuggestions = uncertainMedia ? [] : [{ id: 'native-media-absence', criteria: ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'],
       reasonCode: 'no-native-audio-or-video-observed', requiresAuditorConfirmation: true, scope: 'sampled-document-and-open-shadow-roots' }];
+    // Automatic skips are deliberately restricted to an inert document snapshot.
+    // Native-media absence on a scripted/opaque page remains only a suggestion.
+    const scripts = document.scripts.length > 0;
+    const opaque = sampled.elements.some(el => ['audio','video','iframe','frame','embed','object','canvas','svg','img','picture'].includes(el.localName) || el.matches('input[type="image"]') || el.localName.includes('-') || el.shadowRoot || el.hasAttribute('is') || [...el.attributes].some(a => a.name.startsWith('on')) || getComputedStyle(el).animationName !== 'none' || ['backgroundImage','borderImageSource','maskImage','listStyleImage'].some(property => getComputedStyle(el)[property] && getComputedStyle(el)[property] !== 'none') || ['::before','::after'].some(pseudo => { const content = getComputedStyle(el,pseudo).content; return content && !['none','normal','""'].includes(content); }));
+    const automaticApplicability = !sampled.truncated && !scripts && !opaque && document.readyState === 'complete'
+      ? [{ source: 'automatic-static-document', scope: 'observed-static-page-state', status: 'no-media-observed', reasonCode: 'no-media-in-inert-document', recordedAt: new Date().toISOString(), criteria: ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'] }] : [];
     const observedInputs = sampled.elements.some(el=>el.matches('input,select,textarea,form') || el.isContentEditable || el.hasAttribute('contenteditable') ||
       (el.getAttribute('role') || '').trim().toLowerCase().split(/\s+/).some(role=>['textbox','searchbox','combobox','listbox','slider','spinbutton','checkbox','radio','switch','grid','treegrid'].includes(role)));
     if (!uncertainMedia && !observedInputs) applicabilitySuggestions.push({id:'input-absence',criteria:['1.3.5'],reasonCode:'no-input-fields-observed',
       requiresAuditorConfirmation:true,scope:'sampled-document-and-open-shadow-roots'});
-    return { recordedAt: new Date().toISOString(), status: sampled.truncated ? 'limited' : 'completed-for-scope', sampledElements: sampled.elements.length, truncated: sampled.truncated, viewport, checks, applicabilitySuggestions,
-      limitations: ['Evidence only, not a criterion pass/fail. Exceptions and equivalent controls require human review.', 'Current viewport and rendered state only; overflow is not a 320 CSS pixel reflow test.', 'Captions may be external or unnecessary; autoplay may be blocked, muted, short, or have custom controls.', 'Email/telephone fields may collect someone else\'s information; animation duration alone does not establish moving content.', 'Keyboard candidates identify rendered native controls, declared interactive roles, explicit tab stops, editable regions, detectable click handlers and pointer cursor cues; keyboard operation, focus and traps require human testing. Listener-only interactions without these cues and inherited inert states across shadow boundaries may be missed.', 'Native media candidates include hidden or non-rendered audio/video; track presence does not establish loaded, accurate or sufficient alternatives. Live/prerecorded status, audio tracks, transcripts, descriptions, exceptions and embedded/scripted media require human evaluation.', 'Visual candidates include rendered image/graphic elements, image roles and CSS backgrounds; decorative status, alternative quality, images of text and meaningful non-text contrast require human judgment. Background URLs and alternative strings are not recorded; pseudo-element graphics and other drawing techniques may be missed.', 'Form candidates record the current field state only; purpose, instructions, error quality, suggestions, context changes, authentication and complete-process exceptions require human review. No values are read for export and no fields are filled, validated or submitted by this discovery check. Custom widgets and hidden states may be missed.', 'Table/grid candidates record structural presence only. Layout versus data purpose, correct header associations, meaningful reading order and interactive grid behavior require human review; descendant markers may belong to nested tables and do not establish correct relationships.', 'Fragment-link candidates indicate a missing current-document destination only; they may be script-driven or unrelated to bypass. Other bypass mechanisms, dynamic targets, hidden states and actual focus movement require human review. Existing targets do not prove a working skip link. Hash routes, other-document links and text-fragment-only navigation are excluded.', 'Declared tooltip candidates include hidden tooltip roles and associated description triggers. They do not establish that hover/focus causes visibility, that the content is dismissible/hoverable/persistent, or that every custom popup was found. Native title tooltips are outside this check.', 'Embedded frames and closed shadow roots are excluded. Up to 5000 elements and 100 observations per check.'] };
+    return { recordedAt: new Date().toISOString(), status: sampled.truncated ? 'limited' : 'completed-for-scope', sampledElements: sampled.elements.length, truncated: sampled.truncated, viewport, checks, applicabilitySuggestions, automaticApplicability, observationLimit, elementLimit,
+      limitations: ['Evidence only, not a criterion pass/fail. Exceptions and equivalent controls require human review.', 'Current viewport and rendered state only; overflow is not a 320 CSS pixel reflow test.', 'Captions may be external or unnecessary; autoplay may be blocked, muted, short, or have custom controls.', 'Email/telephone fields may collect someone else\'s information; animation duration alone does not establish moving content.', 'Keyboard candidates identify rendered native controls, declared interactive roles, explicit tab stops, editable regions, detectable click handlers and pointer cursor cues; keyboard operation, focus and traps require human testing. Listener-only interactions without these cues and inherited inert states across shadow boundaries may be missed.', 'Native media candidates include hidden or non-rendered audio/video; track presence does not establish loaded, accurate or sufficient alternatives. Live/prerecorded status, audio tracks, transcripts, descriptions, exceptions and embedded/scripted media require human evaluation.', 'Visual candidates include rendered image/graphic elements, image roles and CSS backgrounds; decorative status, alternative quality, images of text and meaningful non-text contrast require human judgment. Background URLs and alternative strings are not recorded; pseudo-element graphics and other drawing techniques may be missed.', 'Form candidates record the current field state only; purpose, instructions, error quality, suggestions, context changes, authentication and complete-process exceptions require human review. No values are read for export and no fields are filled, validated or submitted by this discovery check. Custom widgets and hidden states may be missed.', 'Table/grid candidates record structural presence only. Layout versus data purpose, correct header associations, meaningful reading order and interactive grid behavior require human review; descendant markers may belong to nested tables and do not establish correct relationships.', 'Fragment-link candidates indicate a missing current-document destination only; they may be script-driven or unrelated to bypass. Other bypass mechanisms, dynamic targets, hidden states and actual focus movement require human review. Existing targets do not prove a working skip link. Hash routes, other-document links and text-fragment-only navigation are excluded.', 'Declared tooltip candidates include hidden tooltip roles and associated description triggers. They do not establish that hover/focus causes visibility, that the content is dismissible/hoverable/persistent, or that every custom popup was found. Native title tooltips are outside this check.', 'Embedded frames and closed shadow roots are excluded. Selected observation and element budgets are recorded; 0 removes that budget.'] };
   },
-  repeatedComponents({elementLimit = 5000} = {}) {
+  repeatedComponents({elementLimit = this.budget('components').elementLimit, observationLimit = this.budget('components').observationLimit} = {}) {
     const sampled=this.elements(elementLimit),summaries=new Map(),recordedAt=new Date().toISOString();
     const controlSelector='button,input,select,textarea,a[href],[role="button"],[role="checkbox"],[role="switch"]';
     for(const element of sampled.elements){
@@ -224,7 +235,7 @@ globalThis.accessLensChecks = {
     for(const siblings of families.values())for(const family of siblings.values()){
       if(family.elements.length<2)continue;
       const variants=new Map();
-      const observations=family.elements.map(element=>{
+      const observations=family.elements.slice(0,observationLimit || Infinity).map(element=>{
         const data=summaries.get(element);
         const shape=JSON.stringify([element.localName,data.headings,data.images,data.links,data.controls,data.cells,data.checked,data.expanded,data.invalid,
           [...element.children].map(child=>safeTags.has(child.localName)?child.localName:'*')]);
@@ -234,19 +245,19 @@ globalThis.accessLensChecks = {
           emptyAlternative:data.emptyAlt>0,checkedControlCount:data.checked,expandedControlCount:data.expanded,invalidControlCount:data.invalid}};
       });
       groups.push({id:'repeated-components',name:family.kind==='article-card'?'Repeated article/card candidates':family.kind==='table-row'?'Repeated table-row candidates':'Repeated list-item candidates',
-        runId:crypto.randomUUID(),criteria:[],recordedAt,finishedAt:new Date().toISOString(),status:sampled.truncated?'limited':'completed-for-scope',
+        runId:crypto.randomUUID(),criteria:[],recordedAt,finishedAt:new Date().toISOString(),status:sampled.truncated||family.elements.length>observations.length?'limited':'completed-for-scope',
         reason:family.kind,target:this.target(family.parent.nodeType===1?family.parent:family.parent.host),reviewRequired:true,
-        completeEnumeration:false,truncated:sampled.truncated,inspectedElements:sampled.elements.length,observations});
+        completeEnumeration:false,truncated:sampled.truncated||family.elements.length>observations.length,observationLimit,elementLimit,inspectedElements:sampled.elements.length,observations});
     }
     return {groups,inspectedElements:sampled.elements.length,truncated:sampled.truncated};
   },
   pointerTargets() {
-    const sampled=this.elements();
+    const budget=this.budget('pointer'),sampled=this.elements(budget.elementLimit);
     const elements=sampled.elements.filter(element=>element.matches('button,a[href],input:not([type="hidden"]),select,textarea,[role="button"],[role="link"],[role="checkbox"],[role="switch"],[role="radio"]')&&!element.matches(':disabled')&&element.getClientRects().length);
-    return {elements:elements.slice(0,100),truncated:sampled.truncated||elements.length>100};
+    return {elements:elements.slice(0,budget.observationLimit || Infinity),truncated:sampled.truncated||elements.length>(budget.observationLimit || Infinity)};
   },
   pointerState(scope) {
-    const snapshot=this.feedbackState(),entries=new Map();
+    const snapshot=this.feedbackState('pointer'),entries=new Map();
     for(const [element,state] of snapshot.entries){
       let owner=element,inside=false;
       while(owner){if(owner===scope){inside=true;break;}owner=owner.parentElement||owner.parentNode||owner.host;}
@@ -269,7 +280,7 @@ globalThis.accessLensChecks = {
     }
     return {textChanged,visibilityChanged,controlStateChanged,changedElements,stateChanged:changedElements>0};
   },
-  watchPointerCancellation({element,signal,timeout=30000,onProgress=()=>{}}={}) {
+  watchPointerCancellation({element,signal,timeout=this.budget('pointer').timeoutMs,onProgress=()=>{}}={}) {
     if(!element?.isConnected)throw new Error('Select a current control.');
     const recordedAt=new Date().toISOString(),observations=[],target=this.target(element),address=location.href.split('#')[0];
     const scope=element.closest('form,dialog,[role="dialog"],section,main')||element.getRootNode();
@@ -322,8 +333,8 @@ globalThis.accessLensChecks = {
     }catch{return null;}
   },
   bypassLinks() {
-    const sampled=this.elements(),elements=sampled.elements.filter(element=>this.bypassLink(element));
-    return {elements:elements.slice(0,100),truncated:sampled.truncated||elements.length>100};
+    const budget=this.budget('bypass'),sampled=this.elements(budget.elementLimit),elements=sampled.elements.filter(element=>this.bypassLink(element));
+    return {elements:elements.slice(0,budget.observationLimit || Infinity),truncated:sampled.truncated||elements.length>(budget.observationLimit || Infinity)};
   },
   bypassDestination(element) {
     const link=this.bypassLink(element);if(!link)return null;
@@ -332,7 +343,7 @@ globalThis.accessLensChecks = {
     let decoded;try{decoded=decodeURIComponent(link.encoded);}catch{return null;}
     return find(decoded)||null;
   },
-  watchBypass({element,signal,timeout=30000,onProgress=()=>{}}={}) {
+  watchBypass({element,signal,timeout=this.budget('bypass').timeoutMs,onProgress=()=>{}}={}) {
     if(!element?.isConnected || !this.bypassLink(element))throw new Error('Select a current same-page fragment link.');
     const recordedAt=new Date().toISOString(),observations=[],address=location.href.split('#')[0],link=this.bypassLink(element);
     const target=this.target(element),scroll={x:scrollX,y:scrollY};let initialFocus=document.activeElement;
@@ -382,8 +393,8 @@ globalThis.accessLensChecks = {
       if(signal?.aborted)abort();
     });
   },
-  feedbackState() {
-    const sampled=this.elements();
+  feedbackState(id='feedback') {
+    const sampled=this.elements(this.budget(id).elementLimit);
     const visible=element=>{
       const box=element.getBoundingClientRect(),style=getComputedStyle(element);
       return Boolean(box.width&&box.height&&style.visibility==='visible'&&Number(style.opacity)>0);
@@ -405,7 +416,7 @@ globalThis.accessLensChecks = {
   },
   feedbackEvidence(before) {
     const after=this.feedbackState(),observations=[];let truncated=before.truncated||after.truncated;
-    const add=(element,measurements)=>{if(observations.length<100)observations.push({target:this.target(element),measurements});else truncated=true;};
+    const add=(element,measurements)=>{if(observations.length<(this.budget('feedback').observationLimit || Infinity))observations.push({target:this.target(element),measurements});else truncated=true;};
     const references=(element,attribute)=>{
       const ids=(element.getAttribute(attribute)||'').trim().split(/\s+/).filter(Boolean),scope=element.getRootNode();
       const targets=ids.map(id=>scope.getElementById?.(id));
@@ -427,15 +438,15 @@ globalThis.accessLensChecks = {
     }
     return {observations,truncated,inspectedElements:after.entries.size};
   },
-  watchFeedback({signal,finishSignal,timeout=30000}={}) {
-    const recordedAt=new Date().toISOString(),before=this.feedbackState();
+  watchFeedback({signal,finishSignal,timeout=this.budget('feedback').timeoutMs}={}) {
+    const recordedAt=new Date().toISOString(),before=this.feedbackState(),budget=this.budget('feedback');
     return new Promise(resolve=>{
       let timer,done=false;
       const finish=(status,reason)=>{
         if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',stop);finishSignal?.removeEventListener('abort',complete);
         const evidence=this.feedbackEvidence(before);
         resolve({id:'form-feedback',name:'Form errors and status feedback',criteria:['3.3.1','3.3.2','3.3.3','4.1.3'],recordedAt,finishedAt:new Date().toISOString(),
-          status:evidence.truncated&&status==='completed-for-scope'?'limited':status,reason,reviewRequired:true,completeEnumeration:false,...evidence});
+          status:evidence.truncated&&status==='completed-for-scope'?'limited':status,reason,reviewRequired:true,completeEnumeration:false,observationLimit:budget.observationLimit,elementLimit:budget.elementLimit,windowMs:Math.min(30000,Math.max(1,timeout)),...evidence});
       };
       const stop=()=>finish('interrupted','stopped-by-user'),complete=()=>finish('completed-for-scope','finished-by-user');
       signal?.addEventListener('abort',stop,{once:true});finishSignal?.addEventListener('abort',complete,{once:true});
@@ -516,7 +527,7 @@ globalThis.accessLensChecks = {
         const before = this.clipping(el), original = el.getAttribute('style');
         const properties = resizeText ? {'font-size':`${parseFloat(getComputedStyle(el).fontSize)*2}px`} : { 'line-height': '1.5', 'letter-spacing': '0.12em', 'word-spacing': '0.16em', ...(el.localName === 'p' ? { 'margin-block-end': '2em' } : {}) };
         const previous = Object.fromEntries(Object.keys(properties).map(name => [name, { value: el.style.getPropertyValue(name), priority: el.style.getPropertyPriority(name) }]));
-        const entry = { el, before, original, previous, properties, applied: null }; originals.push(entry);
+        const entry = { el, before, original, previous, properties, applied: null, beforeObscured:this.textElement(el)?this.centerObscured(el):null }; originals.push(entry);
       }
       for (const entry of originals) {
         const { el, properties } = entry;
@@ -525,18 +536,17 @@ globalThis.accessLensChecks = {
       }
       await settle();
       if (signal?.aborted) throw new Error('interrupted');
-      for (const { el, before, properties } of originals) {
+      for (const { el, before, properties, beforeObscured } of originals) {
         if (!el.isConnected) { disconnected = true; status = 'limited'; continue; }
         const after = this.clipping(el);
         if (after.rendered && ((after.horizontal && (!before.horizontal || after.excessX > before.excessX + 1)) || (after.vertical && (!before.vertical || after.excessY > before.excessY + 1))) && (this.textElement(el) || el.textContent.trim())) {
           add(findings,{ target: this.target(el), measurements: { beforeExcessX: before.excessX, beforeExcessY: before.excessY, afterExcessX: after.excessX, afterExcessY: after.excessY } });
         }
-        const computed = getComputedStyle(el), font = Number.parseFloat(computed.fontSize);
-        if(resizeText && Math.abs(font-parseFloat(properties['font-size']))>1){add(overrides,{target:this.target(el)});status='limited';}
-        if (!resizeText && font && [[computed.lineHeight, 1.5], [computed.letterSpacing, .12], [computed.wordSpacing, .16], ...(el.localName === 'p' ? [[computed.marginBlockEnd, 2]] : [])].some(([value,ratio]) => !Number.isFinite(Number.parseFloat(value)) || Math.abs(Number.parseFloat(value) - font * ratio) > 1)) {
-          add(overrides,{ target: this.target(el) });
-          status = 'limited';
-        }
+        const problems=this.textSettingProblems(el,properties,resizeText);
+        for(const problem of problems)add(overrides,problem);
+        if(problems.length)status='limited';
+        const afterObscured=beforeObscured===false?this.centerObscured(el):null;
+        if(afterObscured===true)add(findings,{target:this.target(el),measurements:{beforeObscured:false,afterObscured:true}});
       }
     } catch { status = 'interrupted'; }
     finally {
@@ -561,4 +571,49 @@ globalThis.accessLensChecks = {
       ...(resizeText ? {} : {settings: { lineHeight: 1.5, paragraphSpacingEm: 2, letterSpacingEm: .12, wordSpacingEm: .16 }}),
       limitations: ['Styles were temporarily changed and restored. Only geometric clipping increases are detected.', 'Overlap, meaning, usability, language exceptions, hidden states, and text inside frames/closed roots require human review.', 'No detected clipping is not a WCAG pass. CSS transitions or live page changes can limit this test.'] };
   }
+};
+
+// Diagnostics describe measurement limitations, never a criterion failure.
+accessLensChecks.textSettingProblems = function(el, properties, resizeText) {
+  const style=getComputedStyle(el),font=Number.parseFloat(style.fontSize);
+  const expected=resizeText?{'font-size':Number.parseFloat(properties['font-size'])}:{'line-height':font*1.5,'letter-spacing':font*.12,'word-spacing':font*.16,...(el.localName==='p'?{'margin-block-end':font*2}:{})};
+  return Object.entries(expected).flatMap(([property,expectedPx])=>{
+    const raw=style.getPropertyValue(property);
+    const actualPx=raw==='normal'&&['letter-spacing','word-spacing'].includes(property)?0:Number.parseFloat(raw);
+    if(Number.isFinite(expectedPx)&&Number.isFinite(actualPx)&&Math.abs(expectedPx-actualPx)<=1)return [];
+    return [{target:this.target(el),measurements:{property,expectedPx:Number.isFinite(expectedPx)?expectedPx:null,actualPx:Number.isFinite(actualPx)?actualPx:null,reason:el.style.getPropertyPriority(property)==='important'?'computed-setting-unverified':'page-changed-setting'}}];
+  });
+};
+accessLensChecks.centerObscured = function(el) {
+  const box=el.getBoundingClientRect(),x=box.left+box.width/2,y=box.top+box.height/2;
+  if(!box.width||!box.height||x<0||y<0||x>=innerWidth||y>=innerHeight)return null;
+  const scope=el.getRootNode(),stack=(scope.elementsFromPoint?.(x,y)||document.elementsFromPoint(x,y)).filter(node=>node.id!=='access-lens-extension'&&node.getRootNode().host?.id!=='access-lens-extension');
+  const top=stack[0];return top?top!==el&&!el.contains(top)&&!top.contains(el):null;
+};
+accessLensChecks.previewText = function({resizeText=false,elementLimit=5000}={}) {
+  this.restorePreview?.();
+  const sampled=this.elements(elementLimit),entries=[],scroll={x:scrollX,y:scrollY};
+  const restore=()=>{
+    for(const {el,previous,properties,original,applied} of entries){
+      if(el.getAttribute('style')===applied){if(original===null)el.removeAttribute('style');else el.setAttribute('style',original);continue;}
+      for(const [property,value] of Object.entries(properties)){
+        const probe=document.createElement('span');probe.style.setProperty(property,value,'important');
+        if(el.style.getPropertyValue(property)!==probe.style.getPropertyValue(property)||el.style.getPropertyPriority(property)!=='important')continue;
+        const old=previous[property];if(old.value)el.style.setProperty(property,old.value,old.priority);else el.style.removeProperty(property);
+      }
+      if(original===null&&!el.style.length)el.removeAttribute('style');
+    }
+    removeEventListener('pagehide',restore);if(this.restorePreview===restore)this.restorePreview=null;scrollTo(scroll.x,scroll.y);
+  };
+  this.restorePreview=restore;addEventListener('pagehide',restore,{once:true});
+  try{
+    for(const el of sampled.elements){
+      if(!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')continue;
+      const properties=resizeText?{'font-size':parseFloat(getComputedStyle(el).fontSize)*2+'px'}:{'line-height':'1.5','letter-spacing':'.12em','word-spacing':'.16em',...(el.localName==='p'?{'margin-block-end':'2em'}:{})};
+      entries.push({el,properties,original:el.getAttribute('style'),previous:Object.fromEntries(Object.keys(properties).map(key=>[key,{value:el.style.getPropertyValue(key),priority:el.style.getPropertyPriority(key)}]))});
+    }
+    for(const {el,properties} of entries)for(const [property,value] of Object.entries(properties))el.style.setProperty(property,value,'important');
+    for(const entry of entries)entry.applied=entry.el.getAttribute('style');
+    return {sampledElements:entries.length,truncated:sampled.truncated,resizeText};
+  }catch(error){restore();throw error;}
 };

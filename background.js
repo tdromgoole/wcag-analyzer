@@ -1,4 +1,4 @@
-importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js', 'control-discovery-background.js', 'tooltip-background.js', 'reflow-background.js', 'state-contrast-background.js', 'dialog-background.js');
+importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js', 'control-discovery-background.js', 'tooltip-background.js', 'reflow-background.js', 'state-contrast-background.js', 'dialog-background.js','zoom-background.js');
 async function autoBadge(tabId, text, title, color) {
   if (!tabId) return;
   await Promise.allSettled([
@@ -57,7 +57,31 @@ async function handleAuto(message, sender) {
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id) return;
-  if (message.type === 'access-lens-contrast-capture') {
+  if(globalThis.accessLensZoomDriver?.session&&['access-lens-dialog','access-lens-state-contrast','access-lens-reflow','access-lens-tooltip','access-lens-control-discovery','access-lens-keyboard'].includes(message.type)&&!['end','cancel','latest'].includes(message.action)) {respond({error:'Restore browser zoom before starting another active test.'});return;}
+  if (message.type === 'access-lens-sampling') {
+    (async()=>{
+      if(!sender.tab?.id||sender.frameId!==0)throw new Error('Sampling requires the current webpage.');
+      const sitePath=new URL(sender.url).origin;
+      const operation=async()=>{
+        const stored=await accessLensSettings.read('component-families'),families=stored.families || [];
+        if(message.action==='list')return {families:families.filter(family=>family.sitePath===sitePath)};
+        if(message.action!=='approve')throw new Error('Unsupported sampling action.');
+        const report=accessLensSettings.normalizeEvidence(message.report),plan=accessLensSamplingPlan(message.plan);
+        const source=report.supplementalChecks?.checks?.find(check=>check.id==='layout-components'&&check.runId===plan.groupId);
+        if(!source||new URL(report.pagePath).origin!==sitePath||report.scanId!==plan.scanId||report.pageIdentity?.pageKey!==plan.pageKey||report.pageState?.key!==plan.stateKey||source.truncated||source.observations.length!==plan.members.length||source.observations.some((node,index)=>JSON.stringify(node.target)!==JSON.stringify(plan.members[index].target)||node.measurements.variantIndex!==plan.members[index].variant))throw new Error('Population changed or incomplete. Rediscover before approving.');
+        let family=families.find(item=>item.id===plan.familyId);
+        if(family&&family.sitePath!==sitePath)throw new Error('Choose a family for this site.');
+        if(!family){if(families.length>=100)throw new Error('Family capacity reached. Export existing plans before adding families.');family={id:plan.familyId,sitePath,approvals:[]};families.push(family);}
+        if(family.approvals.length>=100)throw new Error('Family approval capacity reached.');
+        family.approvals.push(plan);
+        if(JSON.stringify({families}).length>5*1024*1024)throw new Error('Component family capacity reached. Export existing approval evidence before adding families.');
+        await accessLensSettings.write({families},'component-families');return {families:families.filter(item=>item.sitePath===sitePath),plan};
+      };
+      return globalThis.navigator?.locks?await navigator.locks.request('access-lens-component-families',operation):await operation();
+    })().then(respond,error=>respond({error:error.message || 'Sampling approval could not be saved.'}));
+  } else if (message.type === 'access-lens-browser-zoom') {
+    accessLensZoomDriver.handle(message,sender).then(respond,()=>respond({error:'Browser zoom was interrupted. Retry Restore browser zoom.'}));
+  } else if (message.type === 'access-lens-contrast-capture') {
     accessLensContrastCapture(message, sender).then(image => respond({ image }), () => respond({ error: 'Could not capture this element. Keep this page active, click the extension toolbar button to restore site access, and retry.' }));
   } else if (message.type === 'access-lens-dialog') {
     accessLensDialogDriver.handle(message,sender).then(respond,()=>respond({error:'Dialog testing was interrupted.'}));
@@ -75,6 +99,19 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     accessLensKeyboardDriver.handle(message, sender).then(respond, () => respond({ error: 'Keyboard testing was interrupted. Check Settings and try again.' }));
   } else if (message.type.startsWith('access-lens-auto-')) {
     handleAuto(message, sender).then(respond, () => respond({ error: 'Automatic scanning is unavailable. Reload this page or check Settings.' }));
+  } else if (message.type === 'access-lens-check-limits') {
+    (async()=>{
+      if(message.limits!==undefined){
+        const limits={};
+        for(const id of ['passive','pointer','bypass','feedback','components']){
+          limits[id]={};for(const key of ['observationLimit','elementLimit','timeoutMs']){
+            const value=message.limits?.[id]?.[key];if(!Number.isSafeInteger(value)||value<0||key==='timeoutMs'&&(value<1||value>30000))throw new Error('Invalid measurement budget.');limits[id][key]=value;
+          }
+        }
+        await accessLensSettings.write(limits,'check-limits');return {limits};
+      }
+      return {limits:await accessLensSettings.read('check-limits')};
+    })().then(respond,()=>respond({error:'Measurement limits could not be saved or loaded.'}));
   } else if (message.type === 'access-lens-layout-limits') {
     (async()=>{
       const ids=['orientation-portrait','orientation-landscape','reflow','text-resize','text-spacing'];

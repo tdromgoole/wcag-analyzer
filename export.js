@@ -400,3 +400,38 @@ globalThis.accessLensExport = (report, address = report.page?.url || location.hr
   if (globalThis.accessLensWorkflow?.coverage) exported.wcagCoverage = accessLensWorkflow.coverage(exported);
   return exported;
 };
+
+// Separate machine observation; never a human criterion decision.
+globalThis.accessLensAutomaticApplicability = value => {
+  const criteria = ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'];
+  if (!Array.isArray(value) || value.length > 1) throw new Error('Invalid automatic applicability.');
+  return value.map(item => {
+    if (!item || Object.keys(item).some(key => !['source','scope','status','reasonCode','recordedAt','criteria'].includes(key)) || item.source !== 'automatic-static-document' || item.scope !== 'observed-static-page-state' || !['no-media-observed','not-applicable'].includes(item.status) || item.reasonCode !== 'no-media-in-inert-document' || !Number.isFinite(Date.parse(item.recordedAt)) || JSON.stringify(item.criteria) !== JSON.stringify(criteria)) throw new Error('Invalid automatic applicability.');
+    return {source:item.source,scope:item.scope,status:item.status,reasonCode:item.reasonCode,recordedAt:new Date(item.recordedAt).toISOString(),criteria:[...criteria]};
+  });
+};
+
+globalThis.accessLensSamplingPlan = value => {
+  const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+  const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+  if(!value||Object.keys(value).some(key=>!['id','familyId','groupId','scanId','pageKey','stateKey','approvedAt','source','scope','members','attribution'].includes(key))||
+    !['id','familyId','groupId','scanId'].every(key=>uuid.test(value[key]||''))||!digest(value.pageKey)||!digest(value.stateKey)||
+    !Number.isFinite(Date.parse(value.approvedAt))||value.source!=='reviewer-approved-sample'||value.scope!=='observed-population-only'||
+    !Array.isArray(value.members)||!value.members.length||value.members.length>5000)throw new Error('Invalid sampling approval.');
+  const seen=new Set(),variants=new Set(),selectedVariants=new Set();
+  const members=value.members.map(member=>{
+    if(!member||Object.keys(member).some(key=>!['target','variant','selected'].includes(key))||!Number.isSafeInteger(member.variant)||member.variant<1||typeof member.selected!=='boolean')throw new Error('Invalid sample member.');
+    const target=accessLensElementReviews([{reviewId:value.id,scanId:value.scanId,target:member.target,status:'not-tested',checkedAt:value.approvedAt,attribution:null}])[0].target;
+    const key=JSON.stringify(target);if(seen.has(key))throw new Error('Duplicate sample member.');seen.add(key);variants.add(member.variant);if(member.selected)selectedVariants.add(member.variant);
+    return {target,variant:member.variant,selected:member.selected};
+  });
+  if([...variants].some(variant=>!selectedVariants.has(variant)))throw new Error('Select at least one representative from every observed variant.');
+  return {id:value.id,familyId:value.familyId,groupId:value.groupId,scanId:value.scanId,pageKey:value.pageKey,stateKey:value.stateKey,approvedAt:new Date(value.approvedAt).toISOString(),source:value.source,scope:value.scope,members,attribution:accessLensAttribution(value.attribution)};
+};
+
+globalThis.accessLensApplicabilityScope = value => {
+  if(!value||Object.keys(value).some(key=>!['scanId','source','status','checkedAt','attribution'].includes(key))||
+    !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value.scanId || '')||
+    value.source!=='auditor-scope-confirmation'||value.status!=='no-additional-media'||!Number.isFinite(Date.parse(value.checkedAt)))throw new Error('Invalid media scope confirmation.');
+  return {...value,checkedAt:new Date(value.checkedAt).toISOString(),attribution:accessLensAttribution(value.attribution)};
+};

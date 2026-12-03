@@ -1,47 +1,43 @@
 # Access Lens
 
-Access Lens helps you find and work through website accessibility issues in Chrome and Microsoft Edge. Review a page alongside your work, understand what each check found, and keep your findings and review history locally.
+Access Lens helps you find, understand, and work through website accessibility issues in Chrome and Microsoft Edge. It combines automated checks with guided human review, practical testing tools, and reports you keep locally.
 
-**Current version: 1.15.0** · [Release notes](CHANGELOG.md) · [Remaining upgrades](USABILITY-FOLLOW-UPS.md)
+**Current version: 1.16.0** · [Release notes](CHANGELOG.md) · [Progress and remaining verification](USABILITY-FOLLOW-UPS.md)
 
-## Know what to do next
+## A guided path through your review
 
-Three workspaces stay available at the top of the panel:
+The Wizard walks you through four steps:
 
-- **Review** brings together detected issues, items needing judgment, checks not yet evaluated, automated passes, and recorded reviews.
-- **Test tools** helps you find the right check without searching through different screens.
-- **Reports** brings together saved pages and remaining review work across a project.
+1. Scan the page or use its current scan.
+2. Review detected issues and locate affected elements.
+3. Work through manual checks one at a time.
+4. Review what remains, then save or export your findings.
 
-Locate affected elements on the page and work through them one at a time. Criterion cards let you select and save a manual decision in place. The scan time stays visible, and the panel prompts you to scan again when the page changes.
+You can leave checks pending and return to them later. Progress distinguishes your recorded decisions, checks skipped for the inspected page state, and work that still needs attention. Uncertain applicability stays visible for review.
 
-## Keep findings and decisions together
+Prefer to choose your own path? Advanced workspaces give you direct access to **Review**, **Test tools**, and **Reports**. Return to the Wizard whenever you want guided steps again.
 
-Layout review cards show the automated findings, affected elements, manual instructions, and your decision together. Orientation, reflow, text resizing, and text spacing each have a card. A progress count and **Continue review** help you work through the pending layout checks.
+## See the page as you test
 
-Expand instructions or technical evidence when you need them. Incomplete measurements explain the next action, such as adjusting limits, retrying, or following the manual steps. Repeated cards, rows, and list items are grouped for easier review while individual observations remain available.
+Inspect layout, contrast, keyboard navigation, pointer behavior, dialogs, tooltips, and form feedback alongside the page. Review cards bring findings, instructions, affected elements, and your decisions together.
 
-## Get help with difficult checks
+Keep enlarged text or text-spacing adjustments active while you inspect the page, then restore them. Check actual browser zoom at 200% or 400%. Adjust supported test limits when a page needs a closer look, and follow the recovery guidance when a check or save cannot finish.
 
-Access Lens assists with layout, contrast, keyboard navigation, pointer behavior, skip links, dialogs, tooltips, and form feedback. Manual color comparisons give an immediate **Pass** or **Fail** for the selected color pair. Test limits can be adjusted for each layout check.
+For repeated content, choose and approve representative samples and organize related components across pages. Sampling keeps individual findings and decisions available; it does not transfer a Pass to other items.
 
-Automated findings and manual decisions are shown separately. A manual Pass does not clear an existing automated failure. Meaning, usability, screen-reader behavior, and complete tasks still need human review; Access Lens does not certify WCAG conformance.
+## Keep a clear record
 
-## Scan while you browse
+Save findings and review history to your chosen folder, export reports, and review saved pages across a project. Earlier evidence remains available when a new scan calls for another look. Save status makes pending work and requested downloads visible.
 
-Optional browsing scans can analyze pages and save results in the background. Opening the panel shows the completed automatic scan for the unchanged page without scanning or saving it again. It preserves your page position; choose **Scan page** when you want a fresh scan.
+Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text and entered form values, but include page addresses and technical findings. Optional auditor names are included when configured. Keep important evidence before clearing extension data or uninstalling.
 
-## Keep your review history
-
-Choose a save folder to retain reports and review evidence. Project reports bring saved pages, findings, and remaining work together. Compact evidence exports reduce repeated data while preserving the original findings and decisions. Earlier reviews remain in history when new scans require another look.
-
-Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text, HTML, and entered form values, but include page paths and technical findings. Auditor names are included if configured. Keep important evidence in your chosen folder before clearing extension data or uninstalling.
+Automated checks support an accessibility review; human judgment is still needed for meaning, usability, assistive technology, and complete tasks. Access Lens does not certify WCAG conformance.
 
 ## Get started
 
-1. Load `dist/access-lens` from your browser's Extensions page using **Developer mode → Load unpacked**.
+1. Load the built extension from your browser's Extensions page using **Developer mode → Load unpacked**, and select the `dist/access-lens` folder.
 2. Open a website and select the Access Lens toolbar button.
-3. Choose a save folder in **Settings**, and enable browsing scans if wanted.
-4. Work through **Issues** and **Needs review**; use **Not evaluated** to plan the remaining checks.
-5. Save your manual decisions and use **Reports** to review project progress.
+3. Choose a save folder in **Settings** if you want to keep reports there.
+4. Follow the Wizard, or open an advanced workspace for a specific task.
 
-After an update, reload the extension and refresh the website. Follow each tool's instructions: some active tests temporarily change layout, focus, or page position.
+After an update, reload the extension and refresh the website.

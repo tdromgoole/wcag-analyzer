@@ -6,7 +6,7 @@ async function setup(page) {
   await page.setContent('<!doctype html><html lang="en"><head><title>Review design</title></head><body><main style="margin-left:420px"><h1>Review images</h1><img id="first" src="/laboratory/assets/mountain.svg" width="100" height="60"><img id="second" src="/laboratory/assets/mountain.svg" width="100" height="60"></main></body></html>');
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js','export.js','workflow.js','features.js','content.js'].map(name => path.resolve(name))]) await page.addScriptTag({path:file});
   const ui = page.locator('#access-lens-extension');
-  await expect(ui.locator('#export')).toBeEnabled(); return ui;
+  await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Review'); return ui;
 }
 
 test('compact review locates one actual element and keeps navigation available while collapsed', async ({page}) => {

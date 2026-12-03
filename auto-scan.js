@@ -127,12 +127,14 @@
         await send({ type: 'access-lens-auto-attempt', address: scannedAddress, sitemap: attemptCache, status: 'interrupted' }); schedule(); return;
       }
       const raw = {
-        tool: { name: 'Access Lens', version: '1.15.0', engine: results.testEngine }, scannedAt: results.timestamp,
+        tool: { name: 'Access Lens', version: '1.16.0', engine: results.testEngine }, scannedAt: results.timestamp,
         scope: { description: 'Automatic browsing scan of the top-level document and supported open shadow roots.', limitations: ['Automated checks do not establish WCAG conformance.', 'Embedded frames and closed shadow roots are excluded.', 'Very brief visits and late-loading content may not be captured.'] },
         summary: Object.fromEntries(['violations','incomplete','passes','inapplicable'].map(key => [key, { rules: results[key].length, elements: results[key].reduce((sum, rule) => sum + rule.nodes.length, 0) }])),
         inventory: accessLensInventory(), results
       };
       raw.attribution = enabled.attribution || null;
+      const budgetResponse=await accessLensFeatures.sendRuntime({type:'access-lens-check-limits'});
+      if(globalThis.accessLensChecks)accessLensChecks.budgets=budgetResponse?.limits || {};
       const report = accessLensExport(raw, scannedAddress); report.pageState = state;
       report.pageIdentity.pageKey = (await accessLensFilename(scannedAddress)).slice(12, -5);
       report.completeness.durationMs = Date.now() - scanStarted;

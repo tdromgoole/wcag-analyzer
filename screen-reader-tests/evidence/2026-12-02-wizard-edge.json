@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "status": "passed",
+  "evidence": [
+    {
+      "evidenceType": "real-nvda-automation",
+      "caseId": "wizard-stage-and-check-navigation",
+      "observedSpeechSnippets": [
+        "Use current scan",
+        "Detected issues",
+        "Manual checks",
+        "check"
+      ],
+      "expectedMatches": 4,
+      "nvdaVersion": "2026.3",
+      "nvdaFileVersion": "2026.3.0.58174",
+      "nvdaAssetVersion": "0.2.1-2026.3",
+      "guidepupVersion": "0.40.0",
+      "browser": "nvda-edge",
+      "browserVersion": "158.0.4370.45",
+      "windowsVersion": "10.0.26300",
+      "observedAt": "2026-12-02T23:52:05.320Z",
+      "fixtureVersion": "27",
+      "relay": "loopback-only",
+      "observations": {
+        "nativeActivation": true,
+        "focusRestoredToStageHeading": true
+      },
+      "limitations": [
+        "Synthetic fixture assertions only; not whole-criterion or human-review certification."
+      ]
+    }
+  ]
+}
