@@ -44,12 +44,14 @@ globalThis.accessLensFeatures = {
       observations:group.nodes.map(node=>({target:node.target,measurements:{phase:group.id,step:node.step}}))}))};
   },
   scanOptions() {
-    // Select only rules mapped to active WCAG 2.2 A/AA criteria. Some legacy
+    // Select rules mapped to active WCAG 2.2 A/AA criteria. Some legacy
     // engine rules still carry the removed 4.1.1 tag; tags alone are insufficient.
     const levels = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
     const criteria = new Set(accessLensWorkflow.criteria.map(criterion => 'wcag' + criterion.id.replaceAll('.', '')));
     const rules = axe.getRules(levels).filter(rule => rule.tags.some(tag => criteria.has(tag)));
-    return { runOnly: { type: 'rule', values: rules.map(rule => rule.ruleId) }, iframes: false };
+    // Include the requested dialog-name best practice with its original engine tags.
+    // It is not a WCAG criterion result and does not establish conformance.
+    return { runOnly: { type: 'rule', values: [...rules.map(rule => rule.ruleId), 'aria-dialog-name'] }, iframes: false };
   },
   async runAxe(context, options = {}) {
     const { signal, allowScroll = true, ...engineOptions } = options;

@@ -149,7 +149,8 @@ globalThis.accessLensChecks = {
       const pointerCursor = style.cursor === 'pointer';
       if (nativeInteractive || declaredInteractiveRole || explicitTabStop || el.isContentEditable || pointerHandler || pointerCursor) {
         add('keyboard-interaction', el, { nativeInteractive, declaredInteractiveRole, explicitTabStop, editable: el.isContentEditable,
-          pointerHandler, pointerCursor, disabled: el.matches(':disabled'), inert: Boolean(el.closest('[inert]')) });
+          pointerHandler, pointerCursor, disabled: el.matches(':disabled'), inert: Boolean(el.closest('[inert]')),
+          tabIndex: el.tabIndex, keyboardAccessReviewRequired: true, focusVisibilityReviewRequired: true });
       }
       const text = this.textElement(el);
       if ((text || ['img','video','iframe','button'].includes(el.localName)) && (rect.right > viewport.width + 1 || rect.left < -1)) add('horizontal-overflow', el, { left: rect.left, right: rect.right, viewportWidth: viewport.width });

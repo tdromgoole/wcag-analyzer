@@ -1,43 +1,33 @@
 # Access Lens
 
-Access Lens helps you find, understand, and work through website accessibility issues in Chrome and Microsoft Edge. It combines automated checks with guided human review, practical testing tools, and reports you keep locally.
+Access Lens helps you find and work through website accessibility issues in Chrome and Microsoft Edge. It brings automatic scans, guided reviews, and local reports together in one browser extension.
 
-**Current version: 1.16.0** · [Release notes](CHANGELOG.md) · [Progress and remaining verification](USABILITY-FOLLOW-UPS.md)
+**Current version: 1.17.0** · [Release notes](CHANGELOG.md)
 
-## A guided path through your review
+## Review with a clear next step
 
-The Wizard walks you through four steps:
+The Wizard guides you through scanning a page, understanding findings, completing manual checks, and saving your results. You can pause a review or open individual testing tools whenever you need them.
 
-1. Scan the page or use its current scan.
-2. Review detected issues and locate affected elements.
-3. Work through manual checks one at a time.
-4. Review what remains, then save or export your findings.
+Automatic scans highlight common accessibility problems, including unnamed dialogs. Checks that need human judgment stay clearly marked for review.
 
-You can leave checks pending and return to them later. Progress distinguishes your recorded decisions, checks skipped for the inspected page state, and work that still needs attention. Uncertain applicability stays visible for review.
+## Test alongside the page
 
-Prefer to choose your own path? Advanced workspaces give you direct access to **Review**, **Test tools**, and **Reports**. Return to the Wizard whenever you want guided steps again.
+Explore keyboard navigation, contrast, layout, forms, dialogs, and other interactions. Locate affected elements, follow practical instructions, and record your decisions as you go.
 
-## See the page as you test
+## Keep your findings
 
-Inspect layout, contrast, keyboard navigation, pointer behavior, dialogs, tooltips, and form feedback alongside the page. Review cards bring findings, instructions, affected elements, and your decisions together.
+Save reports and review history to your chosen folder, compare findings across pages, and keep earlier evidence available. Clear save and recovery messages distinguish saved results from pending work.
 
-Keep enlarged text or text-spacing adjustments active while you inspect the page, then restore them. Check actual browser zoom at 200% or 400%. Adjust supported test limits when a page needs a closer look, and follow the recovery guidance when a check or save cannot finish.
-
-For repeated content, choose and approve representative samples and organize related components across pages. Sampling keeps individual findings and decisions available; it does not transfer a Pass to other items.
-
-## Keep a clear record
-
-Save findings and review history to your chosen folder, export reports, and review saved pages across a project. Earlier evidence remains available when a new scan calls for another look. Save status makes pending work and requested downloads visible.
-
-Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text and entered form values, but include page addresses and technical findings. Optional auditor names are included when configured. Keep important evidence before clearing extension data or uninstalling.
-
-Automated checks support an accessibility review; human judgment is still needed for meaning, usability, assistive technology, and complete tasks. Access Lens does not certify WCAG conformance.
+Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text and entered form values, but include page addresses, technical findings, and optional reviewer names.
 
 ## Get started
 
-1. Load the built extension from your browser's Extensions page using **Developer mode → Load unpacked**, and select the `dist/access-lens` folder.
+1. Load this folder from your browser's Extensions page using **Developer mode → Load unpacked**.
 2. Open a website and select the Access Lens toolbar button.
-3. Choose a save folder in **Settings** if you want to keep reports there.
-4. Follow the Wizard, or open an advanced workspace for a specific task.
+3. Follow the Wizard and choose a save folder in **Settings**.
 
 After an update, reload the extension and refresh the website.
+
+Automated checks are a starting point. Human review and assistive-technology testing remain necessary; Access Lens does not certify WCAG conformance.
+
+See [release notes](CHANGELOG.md) and [progress and remaining verification](USABILITY-FOLLOW-UPS.md) for more information.

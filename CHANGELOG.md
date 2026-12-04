@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.17.0 — 2026-12-03
+
+### Automatic scan coverage
+
+- Added accessible-name checks for dialogs and alert dialogs. Results retain the engine's best-practice classification rather than implying a WCAG criterion decision.
+- Added explicit keyboard-access and focus-visibility review flags and tab-index measurements to interactive-element observations. Passive scans do not operate controls or approve keyboard behavior.
+- Added 60 automatic-scan regression tests covering names, labels, image alternatives, language, contrast, titles, links, input purpose, target size, semantic relationships, ARIA states, zoom restrictions, refresh metadata, keyboard candidates, dialogs, text spacing, and media-review candidates. Most of these checks already ran automatically; this release adds direct pipeline coverage.
+
+### Reliability and review boundaries
+
+- Added regression coverage for hidden, inert, disabled, decorative, and presentational content; accessible-name precedence and fallback; multiple naming references; and references within open shadow roots.
+- Verified frame exclusions, complex-contrast review outcomes, revealed controls on subsequent scans, and limited candidate enumeration without inferring complete coverage.
+- Verified that initial failures create no successful report; retries recover; route/state changes discard in-progress results; overlapping requests avoid duplicate engine runs; and removed targets retain limited, unlocated findings.
+- Verified preservation of earlier reports, queued results, repairs, and interrupted attempts. These are regression assertions of existing behavior, not new claims of complete accessibility coverage.
+
+### Release information and verification
+
+- Updated extension, package, inspector, and report versions to **1.17.0**.
+- Simplified both README editions into a high-level introduction. Added automatic-scanning and dialog-accessibility keywords; existing review categories remain appropriate.
+- Passed **74 targeted regressions** across automatic scanning, scan scope, and report saving, including queue and folder-retry coverage. This is a focused run, not a full-suite or assistive-technology certification.
+- Human evaluation, complete tasks, contextual exceptions, and the previously documented workplace/device verification remain necessary.
+
 ## 1.16.0 — 2026-12-02
 
 ### Guided reviews
