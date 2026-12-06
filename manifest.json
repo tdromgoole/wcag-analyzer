@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Access Lens — WCAG Analyzer",
-  "version": "1.17.0",
+  "version": "2.0.0",
   "description": "Find accessibility issues, follow a guided review wizard, test page behavior, and keep reports and review history locally.",
   "permissions": [
     "activeTab",

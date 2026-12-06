@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.0.0 — 2026-12-05
+
+### More checks in one scan
+
+- Expanded **Scan page** into a guided batch covering portrait and landscape layouts, narrow-screen reflow, text resizing and spacing, actual 200% and 400% browser zoom, component discovery, hover/focus contrast, and optional keyboard traversal.
+- Added progress, Stop and Escape controls, with restoration of temporary page styles, viewport, zoom, focus, and scroll. Opening the inspector and background browsing scans remain passive.
+- Added image-alternative patterns, media-track and timing/motion inventories, orientation CSS observations, link-cue checks, declared tooltip interactions, landmark skip-link behavior, and changes observed during keyboard traversal. Limited and unavailable measurements remain visible for review.
+- Added a separate **Run reflow scan** action with findings for overflow, clipping, and content hidden at narrow widths.
+
+### Guided reviews and complete processes
+
+- Added consistent Back and Next controls throughout the four-step Wizard.
+- Added selected-page comparisons for navigation, naming, help placement, headings, titles, and language presence. Comparisons cover selected pages in the current session; they do not establish complete site coverage.
+- Added process recording, scan checkpoints, saved-process selection and export, and replay with explicit approval for each activation. Entered form values are not recorded; approval is consumed before activation to prevent silent retries after an ambiguous response.
+
+### Saving and reports
+
+- Fixed report validation rejecting supported keyboard-access and focus-visibility review fields during saving.
+- Preserved expanded-scan outcomes and measurement summaries in saved-site reports, HTML/JSON exports, and the Reports view. Incomplete batches and older scans without batch evidence remain clearly identified.
+- Verified installed-extension save/reopen through real browser-managed filesystem storage, plus Stop-button responsiveness and measurement cleanup. Actual selected-folder and authenticated workplace checks remain pending.
+
+### Release information and verification
+
+- Updated the extension, package, inspector, and report tool versions to **2.0.0** for the expanded review workflow. Existing report schema versions remain unchanged.
+- Rewrote both README editions as high-level product introductions and moved detailed scan and test instructions into reference documentation. Added reflow, orientation, tooltip, page-comparison, and process keywords; existing review categories remain appropriate.
+- Passed **794 local browser regressions**, a subsequent four-test installed-extension run with filesystem/Stop assertions, and **235 hosted Windows/Chrome scan regressions**. Added CI checks for pull requests and pushes to main, with a manual full-suite option and retained synthetic reports.
+- Passed **16 focused release checks** after the 2.0.0 version update, covering packaging, inspector behavior, background scans, and report saving.
+- Recorded updated synthetic scan/export/preservation timings. These do not measure complete interactive batches or representative workplace applications.
+- Automated results do not approve WCAG criteria or certify conformance. Human review, assistive-technology evaluation, physical devices, and complete application processes remain necessary.
+
 ## 1.17.0 — 2026-12-03
 
 ### Automatic scan coverage

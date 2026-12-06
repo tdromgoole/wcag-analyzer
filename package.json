@@ -1,6 +1,6 @@
 {
   "name": "wcag-analyzer",
-  "version": "1.17.0",
+  "version": "2.0.0",
   "description": "Guided website accessibility reviews with an audit wizard, practical testing tools, and local reports",
   "main": "index.js",
   "scripts": {
@@ -39,7 +39,13 @@
     "text-spacing-testing",
     "component-sampling",
     "automatic-accessibility-scanning",
-    "dialog-accessibility"
+    "dialog-accessibility",
+    "reflow-testing",
+    "orientation-testing",
+    "tooltip-testing",
+    "page-consistency-review",
+    "process-recording",
+    "approved-process-replay"
   ],
   "author": "",
   "license": "ISC",
