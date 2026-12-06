@@ -141,3 +141,36 @@ test('configured layout limits survive normalization and site projection without
     expect(report.textSpacingTest.observationLimit).toBe(0);
   }
 });
+
+test('scans with interactive controls preserve keyboard review flags and save to the selected folder', async ({ page }) => {
+  await page.evaluate(() => {
+    document.querySelector('main').innerHTML = '<button>Review control</button><div role="button" tabindex="0">Custom control</div>';
+  });
+  for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js', 'checks.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
+  const result = await page.evaluate(async () => {
+    const results = await accessLensFeatures.runAxe(document);
+    const exported = accessLensExport({ results, inventory: accessLensInventory(), scannedAt: results.timestamp });
+    const filename = await accessLensFilename(location.href);
+    let fileText = '';
+    const handle = { getFile: async () => new File([fileText], filename),
+      createWritable: async () => ({ write: async value => { fileText = value; }, close: async () => {} }) };
+    const settings = { autoSave: true, directory: { queryPermission: async () => 'granted', getFileHandle: async () => handle } };
+    const read = accessLensSettings.read.bind(accessLensSettings);
+    accessLensSettings.read = key => key ? read(key) : Promise.resolve(settings);
+    const response = await accessLensSettings.saveRecoverable(exported, true, filename);
+    const saved = fileText ? JSON.parse(fileText) : null;
+    const observations = saved?.supplementalChecks.checks.find(check => check.id === 'keyboard-interaction').observations;
+    const rejected = [];
+    for (const field of ['keyboardAccessReviewRequired', 'focusVisibilityReviewRequired']) {
+      const invalid = structuredClone(exported);
+      invalid.supplementalChecks.checks.find(check => check.id === 'keyboard-interaction').observations[0].measurements[field] = 'PRIVATE_SENTINEL';
+      try { accessLensSettings.normalizeEvidence(invalid); } catch (error) { rejected.push(error.code); }
+    }
+    return { response, observations, rejected, pending: await accessLensSettings.pending() };
+  });
+  expect(result.response).toMatchObject({ saved: true });
+  expect(result.observations).toHaveLength(2);
+  for (const observation of result.observations) expect(observation.measurements).toMatchObject({ keyboardAccessReviewRequired: true, focusVisibilityReviewRequired: true });
+  expect(result.rejected).toEqual(['UNSAFE_EVIDENCE', 'UNSAFE_EVIDENCE']);
+  expect(result.pending).toEqual({});
+});

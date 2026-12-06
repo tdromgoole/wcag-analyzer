@@ -30,6 +30,22 @@ After an update, reload the extension and refresh the website.
 
 Automated checks are a starting point. Human review and assistive-technology testing remain necessary; Access Lens does not certify WCAG conformance.
 
+## Scan regression tests
+
+Run the scanner and evidence regression suite with:
+
+```powershell
+npm run test:scans
+```
+
+The suite starts the local fixture server and uses installed Chrome. It covers the expanded scan, native keyboard/hover/tooltip/skip-link interactions, layout and zoom restoration, image/media/orientation/timing inventories, page comparisons, approved process replay, cancellation, privacy, saved reports and exports. Individual scan cases include real loaded/failed caption tracks, running/paused animations, cross-origin CSS limits, shadow-root context and configured scan ceilings.
+
+All of these specs also run with `npm test`. To select a particular case, use `npm run test:scans -- --grep "media scans"`. Browser observations do not replace human WCAG or assistive-technology evaluation.
+
+The GitHub Actions workflow in `.github/workflows/scans.yml` runs the scan suite on pull requests and pushes to `main`, using Windows and Chrome. Its manual dispatch also offers the full project suite. It installs locked dependencies and test browsers, rejects focused tests, and retains synthetic HTML reports and failure traces as CI artifacts for 14 days. This artifact lifetime is separate from audit-evidence retention. The workflow becomes active when committed and pushed to GitHub.
+
+Use `npm run test:ci` locally for the CI reporter configuration. Set `ACCESS_LENS_CI_SUITE=full` to select the full suite; the default is `scans`. Representative work applications, physical devices and actual human/screen-reader evaluations remain the workplace checks tracked in `WORK-FOLLOW-UPS.md`.
+
 ## Learn more
 
 - [Detailed usage](USAGE-REFERENCE.md)

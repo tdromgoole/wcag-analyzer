@@ -1,4 +1,5 @@
 importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js', 'control-discovery-background.js', 'tooltip-background.js', 'reflow-background.js', 'state-contrast-background.js', 'dialog-background.js','zoom-background.js');
+importScripts('automation-background.js');
 async function autoBadge(tabId, text, title, color) {
   if (!tabId) return;
   await Promise.allSettled([
@@ -57,6 +58,15 @@ async function handleAuto(message, sender) {
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id) return;
+  if (['access-lens-page-patterns','access-lens-journey'].includes(message.type)) {
+    if (!sender.tab?.id || sender.frameId !== 0 || !/^https?:/.test(sender.url || '')) return;
+    (async () => {
+      const settings = await accessLensSettings.read();
+      if (accessLensFeatures.policy(settings, sender.url).excluded) throw new Error();
+      return message.type === 'access-lens-page-patterns' ? accessLensAutomationStore.compare(message, sender) : accessLensAutomationStore.journey(message, sender);
+    })().then(respond, () => respond({ error: 'The page comparison or process step could not be recorded. Check the selected tab, origin and journey limit, then retry.' }));
+    return true;
+  }
   if(globalThis.accessLensZoomDriver?.session&&['access-lens-dialog','access-lens-state-contrast','access-lens-reflow','access-lens-tooltip','access-lens-control-discovery','access-lens-keyboard'].includes(message.type)&&!['end','cancel','latest'].includes(message.action)) {respond({error:'Restore browser zoom before starting another active test.'});return;}
   if (message.type === 'access-lens-sampling') {
     (async()=>{
@@ -172,7 +182,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 });
 chrome.action.onClicked.addListener(async (tab) => {
   try {
-    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['vendor/axe.min.js', 'inspection.js', 'checks.js', 'export.js', 'workflow.js', 'features.js', 'contrast.js', 'state-contrast.js', 'keyboard.js', 'dialog.js', 'content.js'] });
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['vendor/axe.min.js', 'inspection.js', 'checks.js', 'export.js', 'workflow.js', 'features.js', 'automation.js', 'contrast.js', 'state-contrast.js', 'keyboard.js', 'dialog.js', 'content.js'] });
     await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
   } catch (error) {
     console.warn('Access Lens could not open on this page.');

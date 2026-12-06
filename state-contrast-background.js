@@ -40,7 +40,7 @@ globalThis.accessLensStateContrastDriver = {
       if(this.session===session)this.session=null;
     })();return session.ending;
   },
-  async handle(message,sender) {
+  async handle(message,sender,approvedAction=false) {
     if(!sender.tab?.id || sender.frameId!==0 || !sender.documentId || !/^https?:/.test(sender.url || ''))return {error:'State contrast requires the top-level website.'};
     if(message.action==='begin'){
       if(globalThis.accessLensDialogDriver?.session)return {error:'Dialog testing is running.'};
@@ -65,6 +65,29 @@ globalThis.accessLensStateContrastDriver = {
     const session=this.session;
     if(!session||session.tabId!==sender.tab.id||session.documentId!==sender.documentId||session.token!==message.token)return {error:'State contrast session ended.'};
     if(message.action==='end'){await this.end();return {ok:true};}
+    if(message.action==='activate-bypass'||message.action==='approved-activate'&&approvedAction){
+      if(session.working||session.stopping)return {error:'An interaction is already running.'};
+      session.working=true;
+      const command=(method,params)=>chrome.debugger.sendCommand({tabId:session.tabId},method,params);
+      try{
+        if(message.action==='activate-bypass'){
+          const allowed=await command('Runtime.callFunctionOn',{objectId:session.objectId,functionDeclaration:'function(){const el=this.element;if(!el.matches("a[href]")||el.hasAttribute("download")||!["","_self"].includes(el.target))return false;const url=new URL(el.href),here=new URL(location.href);const hash=url.hash;url.hash="";here.hash="";if(url.href!==here.href||!hash||/^#[!\\/]/.test(hash)||hash.includes(":~:"))return false;let id=hash.slice(1),destination=document.getElementById(id);if(!destination){try{destination=document.getElementById(decodeURIComponent(id));}catch{}}const main=document.querySelector("main,[role=main]");return Boolean(main&&destination&&(destination===main||main.contains(destination)));}',returnByValue:true});
+          if(allowed.result?.value!==true)throw new Error();session.allowFragmentNavigation=true;
+          await command('DOM.focus',{objectId:(await command('Runtime.callFunctionOn',{objectId:session.objectId,functionDeclaration:'function(){return this.element;}'})).result.objectId});
+          for(const [key,code] of [['Enter',13],['Tab',9]]){
+            await command('Input.dispatchKeyEvent',{type:'rawKeyDown',key,code:key,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code});
+            await command('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code});
+            await new Promise(resolve=>setTimeout(resolve,200));
+          }
+        }else{
+          const result=await command('Runtime.callFunctionOn',{objectId:session.objectId,functionDeclaration:'function '+this.state.toString(),returnByValue:true});
+          const state=result.result?.value;if(!state?.valid||!state.available||!state.hit||state.x<0||state.y<0||state.x>=state.width||state.y>=state.height)throw new Error();
+          for(const type of ['mousePressed','mouseReleased'])await command('Input.dispatchMouseEvent',{type,x:state.x,y:state.y,button:'left',buttons:type==='mousePressed'?1:0,clickCount:1});
+        }
+        return {ok:true};
+      }catch{return {error:'The selected interaction could not complete. Inspect the page before retrying.'};}
+      finally{session.working=false;}
+    }
     if(!['state','verify'].includes(message.action)||!['normal','hover','focus'].includes(message.phase)||session.stopping||session.working)return {error:'Unsupported state contrast action.'};
     session.working=true;
     const target={tabId:session.tabId};
@@ -101,4 +124,4 @@ globalThis.accessLensStateContrastDriver = {
   }
 };
 chrome.debugger?.onDetach.addListener(source=>{if(accessLensStateContrastDriver.session?.tabId===source.tabId){accessLensStateContrastDriver.session.attached=false;accessLensStateContrastDriver.end().catch(()=>{});}});
-chrome.debugger?.onEvent.addListener((source,method,params)=>{if(accessLensStateContrastDriver.session?.tabId===source.tabId&&((method==='Page.frameNavigated'&&!params.frame.parentId)||method==='Page.navigatedWithinDocument'))accessLensStateContrastDriver.end().catch(()=>{});});
+chrome.debugger?.onEvent.addListener((source,method,params)=>{if(accessLensStateContrastDriver.session?.tabId===source.tabId&&((method==='Page.frameNavigated'&&!params.frame.parentId)||method==='Page.navigatedWithinDocument'&&!accessLensStateContrastDriver.session.allowFragmentNavigation))accessLensStateContrastDriver.end().catch(()=>{});});

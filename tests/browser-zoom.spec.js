@@ -101,7 +101,7 @@ test('installed wizard requires scope confirmation, reopens skips and exports pa
     const downloading=page.waitForEvent('download');await ui.locator('#export').click();const stream=await (await downloading).createReadStream();let json='';for await(const chunk of stream)json+=chunk;
     const report=JSON.parse(json);expect(report.supplementalChecks.applicabilityScope.source).toBe('auditor-scope-confirmation');expect(report.supplementalChecks.applicabilityReopened).toContain('1.2.2');expect(report.supplementalChecks.applicabilityInvalidatedAt).toBeTruthy();expect(Object.keys(report.manualChecks || {})).toHaveLength(0);
     fs.writeFileSync(path.resolve('output/wizard-1.16-evidence.json'),JSON.stringify(report,null,2)+'\n');
-    await ui.getByRole('button',{name:'Go to summary',exact:true}).click();await page.setViewportSize({width:360,height:760});
+    await ui.getByRole('button',{name:'Next',exact:true}).click();await page.setViewportSize({width:360,height:760});
     await ui.locator('aside').screenshot({path:'output/wizard-1.16.png'});
   }finally{await context?.close();if(path.dirname(extension)===os.tmpdir()&&path.basename(extension).startsWith('access-lens-zoom-test-'))fs.rmSync(extension,{recursive:true,force:true});}
 });

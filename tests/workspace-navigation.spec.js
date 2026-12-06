@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 const path=require('node:path');
 async function setup(page){
   await page.goto('http://127.0.0.1:4178');
-  for(const file of [require.resolve('axe-core/axe.min.js'),...['checks.js','inspection.js','export.js','workflow.js','features.js','save-settings.js','recovery.js','content.js'].map(f=>path.resolve(f))])await page.addScriptTag({path:file});
+  for(const file of [require.resolve('axe-core/axe.min.js'),...['checks.js','inspection.js','export.js','workflow.js','features.js','automation.js','save-settings.js','recovery.js','content.js'].map(f=>path.resolve(f))])await page.addScriptTag({path:file});
   const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();await ui.locator('#viewSelect').selectOption('Review');return ui;
 }
 
@@ -11,7 +11,7 @@ test('persistent navigation reaches a searchable catalog and opens the exact con
   await ui.locator('[data-workspace="Test tools"]').click();
   await expect(ui.locator('.workspace-nav')).toBeVisible();await expect(ui.locator('.review-nav')).toBeHidden();
   await expect(ui.locator('#findingFilter')).toBeHidden();await expect(ui.locator('.toolbar')).toBeHidden();
-  await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(19);
+  await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(28);
   await ui.locator('#toolSearch').fill('2.5.2');
   await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(1);
   await expect(ui.locator('#toolCatalog')).toContainText('Pointer cancellation');
@@ -20,7 +20,7 @@ test('persistent navigation reaches a searchable catalog and opens the exact con
   await expect(ui.locator('[data-workspace="Test tools"]')).toHaveAttribute('aria-pressed','true');
   await ui.locator('[data-workspace="Test tools"]').click();await expect(ui.locator('#toolSearch')).toHaveValue('2.5.2');
   await ui.locator('#toolSearch').fill('no-such-tool');await expect(ui.locator('#toolCatalog')).toContainText('No matching tools');
-  await ui.locator('#toolSearch').fill('');await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(19);
+  await ui.locator('#toolSearch').fill('');await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(28);
   await ui.locator('aside').screenshot({path:'test-results/workspace-catalog.png'});
 });
 
@@ -44,4 +44,16 @@ test('main navigation stays visible on a narrow panel and Reports reaches saved 
   await expect(ui.locator('#refreshSiteReport')).toBeVisible();
   await expect(ui.locator('[data-workspace="Site report"]')).toHaveAttribute('aria-pressed','true');
   await ui.locator('[data-workspace=Review]').click();await expect(ui.locator('.review-nav')).toBeVisible();
+});
+
+test('extended automation and process tools are discoverable without silently starting a scan or recording',async({page})=>{
+  const ui=await setup(page);
+  await ui.locator('[data-workspace="Test tools"]').click();
+  await ui.locator('[data-open-tool="alternative-patterns"]').click();
+  await expect(ui.locator('.results')).toContainText('Choose Scan page to collect this automatic evidence');
+  await expect(ui.locator('#scan')).toBeEnabled();
+  await ui.locator('[data-workspace="Test tools"]').click();
+  await ui.locator('[data-open-tool="journey"]').click();
+  await expect(ui.locator('#processJourney')).toBeFocused();
+  await expect(ui.locator('#processJourney')).toContainText('No process recorded for this tab');
 });

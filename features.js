@@ -99,6 +99,99 @@ globalThis.accessLensFeatures = {
       if (console.warn === capture) console.warn = original;
     }
   },
+  async runAutomaticChecks(report, { signal, limits = {}, drivers = {}, onProgress = () => {} } = {}) {
+    const checks = globalThis.accessLensChecks;
+    if (!checks) return;
+    report.supplementalChecks ||= { checks: [] };
+    const run = report.supplementalChecks.automaticRun = { startedAt: new Date().toISOString(), status: 'running', tests: [] };
+    const address = location.href;
+    const guard = () => { signal?.throwIfAborted(); if (location.href !== address) throw new Error('Page changed during automatic checks.'); };
+    const keep = check => {
+      if (check.id === 'text-spacing') report.textSpacingTest = check;
+      else {
+        // Text resize shares the supplemental observation format used by the layout batch.
+        if (check.id === 'text-resize') check = { id: check.id, name: check.name, criteria: check.criteria,
+          recordedAt: check.startedAt, finishedAt: check.finishedAt, status: check.status, reason: check.reason,
+          observations: [...check.observations, ...check.overrideProblems], truncated: check.truncated,
+          observationLimit: check.observationLimit, elementLimit: check.elementLimit,
+          inspectedElements: check.sampledElements, reviewRequired: true, completeEnumeration: false };
+        report.supplementalChecks.checks.push(check);
+      }
+      return check;
+    };
+    const task = async (id, action) => {
+      guard(); onProgress(id);
+      const entry = { id, status: 'unavailable', reason: 'driver-unavailable' }; run.tests.push(entry);
+      try {
+        if (!action) return;
+        const result = await action(); guard();
+        entry.status = result?.status === 'interrupted' ? 'interrupted' : result?.status === 'limited' || result?.truncated ? 'limited' : 'completed';
+        entry.reason = result?.reason || 'measurements-recorded';
+        if (result?.reason === 'restoration-failed') throw Object.assign(new Error('Restore the test viewport before scanning again.'), { code: 'RESTORATION_FAILED' });
+      } catch (error) {
+        if (signal?.aborted || location.href !== address || error.code === 'RESTORATION_FAILED') throw error;
+        entry.status = 'unavailable'; entry.reason = 'measurement-unavailable';
+      }
+    };
+    try {
+      if (globalThis.accessLensAutomation) await task('extended-inventory', () => {
+        const additions = accessLensAutomation.snapshot();
+        for (const check of additions) keep(check);
+        return { status: additions.some(check => check.status === 'limited') ? 'limited' : 'completed-for-scope', reason: 'orientation-alternatives-media-and-timing-recorded' };
+      });
+      await task('components', () => {
+        const result = checks.repeatedComponents(checks.budget('components'));
+        for (const group of result.groups) keep({ ...group, id: 'layout-components' });
+        return result;
+      });
+      for (const profile of ['portrait', 'landscape', 'reflow']) {
+        const id = profile === 'reflow' ? profile : 'orientation-' + profile;
+        await task(id, drivers.resize && (() => checks.reflow({ ...limits[id], signal, profile,
+          resize: () => drivers.resize(profile), restore: drivers.restoreViewport }).then(keep)));
+      }
+      await task('text-resize', () => checks.textSpacing({ ...limits['text-resize'], signal, resizeText: true }).then(keep));
+      await task('text-spacing', () => checks.textSpacing({ ...limits['text-spacing'], signal }).then(keep));
+      for (const factor of [2, 4]) await task('browser-zoom-' + factor, drivers.zoom && (() => drivers.zoom(factor).then(keep)));
+      await task('listener-interaction', drivers.discover && (async () => keep(accessLensListenerDiscovery(await drivers.discover()))));
+      await task('state-contrast', drivers.stateContrast && (async () => {
+        const sampled = checks.elements(checks.budget('passive').elementLimit);
+        const candidates = sampled.elements.filter(el => el.matches('a[href],button,input,select,textarea,[tabindex],[role="button"],[role="link"]') && !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+        let interrupted = false;
+        for (const element of candidates.slice(0, 100)) { guard(); const check = await drivers.stateContrast(checks.target(element)); keep(accessLensStateContrastCheck(check)); interrupted ||= check.status === 'interrupted'; }
+        return { status: interrupted || sampled.truncated || candidates.length > 100 ? 'limited' : 'completed-for-scope', reason: candidates.length > 100 ? 'control-limit' : candidates.length ? 'states-measured' : 'no-controls-observed' };
+      }));
+      if (globalThis.accessLensAutomation) {
+        await task('link-cues', drivers.linkCues && (async () => {
+          const sampled = accessLensAutomation.linkCandidates(), observations = [];
+          let interrupted = false;
+          for (const element of sampled.elements) { guard(); const result = await drivers.linkCues(accessLensChecks.target(element)); observations.push(...result.observations); interrupted ||= result.status === 'interrupted'; }
+          const check = accessLensAutomation.check('link-cues', 'Link distinction in normal, hover and focus states', ['1.4.1'], observations,
+            { truncated: sampled.truncated, status: interrupted ? 'limited' : sampled.truncated ? 'limited' : 'completed-for-scope', reason: 'visual-cues-and-context-need-review', inspectedElements: sampled.elements.length, observationLimit:300,elementLimit:100 });
+          keep(check); return check;
+        }));
+        await task('declared-tooltips', drivers.tooltip && (async () => {
+          const sampled = accessLensAutomation.tooltipCandidates(); let interrupted = false;
+          for (const element of sampled.elements) { guard(); const check = accessLensTooltipInteraction(await drivers.tooltip(accessLensChecks.target(element))); keep(check); interrupted ||= check.status !== 'completed-for-scope'; }
+          return { status: sampled.truncated || interrupted ? 'limited' : 'completed-for-scope', reason: sampled.truncated ? 'trigger-limit' : sampled.elements.length ? 'declared-associations-tested' : 'no-declared-tooltip-associations' };
+        }));
+        await task('bypass-behavior', drivers.bypass && (async () => {
+          const sampled = accessLensAutomation.skipCandidates(); let limited = false;
+          for (const element of sampled.elements) { guard(); const check = await drivers.bypass(accessLensChecks.target(element)); keep(check); limited ||= check.status !== 'completed-for-scope'; }
+          return { status: sampled.truncated || limited ? 'limited' : 'completed-for-scope', reason: sampled.elements.length ? 'landmark-bypass-links-tested' : 'no-landmark-bypass-links-observed' };
+        }));
+        await task('page-set-comparison', drivers.comparePages && (async () => keep(await drivers.comparePages(accessLensAutomation.pagePattern()))));
+      }
+      // Traversal can reach browser chrome; run it after focus-dependent measurements.
+      await task('keyboard', drivers.keyboard && (async () => {
+        const run = await drivers.keyboard(); report.keyboardTest = run; return run;
+      }));
+      run.status = run.tests.some(test => test.status !== 'completed') ? 'limited' : 'completed';
+    } finally {
+      if (run.status === 'running') run.status = 'interrupted';
+      run.finishedAt = new Date().toISOString();
+      run.guidedChecks = ['pointer-cancellation', 'form-feedback', 'dialog-behavior', 'custom-tooltip-pairs', 'complete-process-scope', 'manual-review'];
+    }
+  },
   async resolveLinks(results) {
     const rule = results.incomplete.find(rule => rule.id === 'link-in-text-block');
     if (!rule) return;
@@ -396,6 +489,55 @@ globalThis.accessLensFeatures = {
       pages: pages.map(page => ({ id: page.id, complianceAt: this.complianceAt(page, days), states: page.states, attempts: page.attempts || {} })),
       limitations: ['Repeated rule/structural patterns are candidates for a shared fix, not proof of a shared source component.', 'Counts cover recorded states, not a complete site crawl. Page identifiers are hashes.'] };
   },
+  automationName(id) {
+    return ({ 'extended-inventory':'Orientation, image alternatives, media and timing',components:'Component discovery','orientation-portrait':'Portrait layout','orientation-landscape':'Landscape layout',reflow:'Reflow at 320px','text-resize':'Text at 200%','text-spacing':'Text spacing','browser-zoom-2':'Browser zoom at 200%','browser-zoom-4':'Browser zoom at 400%','browser-zoom':'Browser zoom','listener-interaction':'Interactive control discovery','state-contrast':'Hover and focus contrast','link-cues':'Active link distinction','declared-tooltips':'Declared tooltip behavior','tooltip-interaction':'Tooltip observations','bypass-behavior':'Skip-link activation and focus','page-set-comparison':'Selected-page comparison',keyboard:'Keyboard traversal','keyboard-changes':'Changes during keyboard navigation','alternative-patterns':'Grouped image alternatives','orientation-rules':'Orientation CSS evidence','media-readiness':'Media tracks and controls','timing-motion':'Timing and motion inventory','scope-evidence':'Scope and technology inventory','process-journey':'Process checkpoints','layout-components':'Repeated component evidence' })[id] || 'Unrecognized automatic check';
+  },
+  automationEvidence(report) {
+    const stages = new Set('extended-inventory components orientation-portrait orientation-landscape reflow text-resize text-spacing browser-zoom-2 browser-zoom-4 listener-interaction state-contrast link-cues declared-tooltips bypass-behavior page-set-comparison keyboard'.split(' '));
+    const checkIDs = new Set([...stages,'browser-zoom','tooltip-interaction','keyboard-changes','alternative-patterns','orientation-rules','media-readiness','timing-motion','scope-evidence','process-journey','layout-components']);
+    const rank = {completed:0,limited:1,unavailable:2,interrupted:3}, tests = new Map(), measurements = new Map();
+    const source = report.supplementalChecks?.automaticRun, batchRecorded = Array.isArray(source?.tests);
+    let unsupportedEntries = 0;
+    for (const test of (batchRecorded ? source.tests : []).slice(0,100)) {
+      if (!stages.has(test?.id)) { unsupportedEntries++; continue; }
+      const status = Object.hasOwn(rank,test.status) ? test.status : 'unavailable';
+      const previous = tests.get(test.id); if (previous) unsupportedEntries++;
+      if (!previous || rank[status] > rank[previous.status]) tests.set(test.id,{id:test.id,status});
+    }
+    if (batchRecorded && source.tests.length > 100) unsupportedEntries += source.tests.length - 100;
+    const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+    const counters = {alternativeImages:0,alternativePatterns:0,mediaElements:0,mediaWithTrackErrors:0,orientationRules:0,unreadableStylesheets:0,journeyCheckpoints:0,replayedCheckpoints:0};
+    let pageComparison;
+    for (const check of [...(Array.isArray(report.supplementalChecks?.checks) ? report.supplementalChecks.checks : []), ...(report.textSpacingTest ? [report.textSpacingTest] : [])]) {
+      if (!checkIDs.has(check?.id)) continue;
+      const observations = Array.isArray(check.observations) ? check.observations : [];
+      const group = measurements.get(check.id) || {id:check.id,completed:0,limited:0,interrupted:0,observations:0,truncated:false};
+      group[check.status === 'completed-for-scope' ? 'completed' : check.status === 'interrupted' ? 'interrupted' : 'limited']++;
+      group.observations += observations.length; group.truncated ||= check.truncated === true; measurements.set(check.id,group);
+      if (check.id === 'alternative-patterns') {
+        counters.alternativeImages += observations.length;
+        counters.alternativePatterns += new Set(observations.map(item=>item.measurements?.alternativePattern).filter(value=>Number.isSafeInteger(value)&&value>0)).size;
+      }
+      if (check.id === 'media-readiness') { counters.mediaElements += observations.length; counters.mediaWithTrackErrors += observations.filter(item=>count(item.measurements?.trackLoadErrors)>0).length; }
+      if (check.id === 'orientation-rules') for (const item of observations) { counters.orientationRules += count(item.measurements?.orientationRules); counters.unreadableStylesheets += count(item.measurements?.unreadableSheets); }
+      if (check.id === 'process-journey') { counters.journeyCheckpoints += observations.length; counters.replayedCheckpoints += observations.filter(item=>item.measurements?.replayApproved===true).length; }
+      if (check.id === 'page-set-comparison' && observations.length) {
+        const data = observations[0].measurements || {};
+        pageComparison = Object.fromEntries(['pagesCompared','navigationDifferences','identificationDifferences','helpDifferences','headingDifferences'].map(key=>[key,count(data[key])]));
+        pageComparison.titleRepeated = data.titleRepeated === true;
+      }
+    }
+    if (!batchRecorded && !measurements.size) return undefined;
+    const status = !batchRecorded ? 'not-recorded' : ['running','interrupted'].includes(source.status) ? 'interrupted'
+      : source.status !== 'completed' || !tests.size || unsupportedEntries || [...tests.values()].some(test=>test.status!=='completed') ? 'limited' : 'completed';
+    return {batchRecorded,status,tests:[...tests.values()],unsupportedEntries,measurements:[...measurements.values()],counters,...(pageComparison?{pageComparison}:{})};
+  },
+  automationSummaryText(automation) {
+    if (!automation) return 'No expanded automatic batch was recorded for this state.';
+    const completed = automation.tests.filter(test=>test.status==='completed').length;
+    return automation.batchRecorded ? 'Automatic batch: ' + automation.status + '. ' + completed + ' of ' + automation.tests.length + ' recorded stages completed. Execution results do not approve WCAG criteria.'
+      : 'No expanded automatic batch was recorded. Separately recorded measurements are listed below; unrecorded tests remain unknown.';
+  },
   // Reduce disk inputs to evidence needed for reporting; never forward page
   // content, alternative text, arbitrary HTML, or cached coverage claims.
   reportEvidence(report, filename) {
@@ -453,7 +595,9 @@ globalThis.accessLensFeatures = {
       assessment: ['not-reviewed','pass','fail'].includes(keyboard.assessment?.status) && keyboard.assessment.runId === keyboard.id
         ? { status: keyboard.assessment.status, checkedAt: keyboard.assessment.checkedAt, runId: keyboard.id } : { status: 'not-reviewed' } };
     const pageKey = /^[a-f0-9]{64}$/.test(report.pageIdentity?.pageKey || '') ? report.pageIdentity.pageKey : null;
+    const automation = this.automationEvidence(report);
     const evidence = { schemaVersion: '2.0', pagePath: address.href, scannedAt: new Date(report.scannedAt).toISOString(), results, manualChecks,
+      ...(automation ? {automation} : {}),
       ...(report.findingVerifications ? { findingVerifications: accessLensFindingVerifications(report.findingVerifications) } : {}),
       ...(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(report.scanId || '') ? { scanId: report.scanId } : {}),
       completeness: { status: report.completeness?.status === 'completed-for-scope' ? 'completed-for-scope' : 'limited' },
@@ -520,10 +664,11 @@ globalThis.accessLensFeatures = {
       const testedRules = ['violations','incomplete','passes'].reduce((sum, bucket) => sum + report.results[bucket].length, 0);
       const automated = { violations: count('violations'), needsReview: count('incomplete'), passedRules: report.results.passes.length, testedRules,
         status: count('violations') ? 'issues-found' : count('incomplete') ? 'needs-review' : !testedRules ? 'not-tested' : 'no-detected-violations' };
-      const limited = report.completeness.status !== 'completed-for-scope', stale = this.stale(report.scannedAt, days);
+      const limited = report.completeness.status !== 'completed-for-scope' || Boolean(report.automation?.batchRecorded && report.automation.status !== 'completed'), stale = this.stale(report.scannedAt, days);
       const status = automated.violations || manual.fail || wcag.keyboardEvidence?.assessment.status === 'fail' ? 'issues-found'
         : restored.reviewConflictCount || tooltipRead.conflicts.length || !testedRules || automated.needsReview || manual.notTested || manual.needsRevalidation || !wcag.reviewComplete || limited || stale ? 'needs-review' : 'recorded-review-complete';
       const state = { ...(tooltipRead.checks.length?{tooltipInteractions:tooltipRead.checks}:{}), ...(tooltipRead.conflicts.length?{tooltipRunConflicts:tooltipRead.conflicts}:{}), filename: item.filename, sourceFile: item.sourceFile, scannedAt: report.scannedAt, automated, manual, status, stale, limited,
+        ...(report.automation ? {automation:report.automation} : {}),
         ...(report.findingVerifications ? { findingVerifications: report.findingVerifications } : {}),
         ...(restored.keyboardRunConflict ? { keyboardRunConflict: restored.keyboardRunConflict } : {}),
         ...(restored.reviewConflictCount ? { reviewConflicts: restored.reviewConflicts, reviewConflictCount: restored.reviewConflictCount, reviewConflictsTruncated: restored.reviewConflictsTruncated } : {}),
@@ -551,6 +696,9 @@ globalThis.accessLensFeatures = {
     const unscanned = knownPages.filter(node => !pages.has(node.id) && (!node.path || !legacyPaths.has(node.path)));
     const states = pageList.flatMap(page => page.states);
     const summary = { pages: pageList.length, states: states.length,
+      statesWithAutomaticBatch: states.filter(state=>state.automation?.batchRecorded).length,
+      statesWithIncompleteAutomaticBatch: states.filter(state=>state.automation?.batchRecorded&&state.automation.status!=='completed').length,
+      statesWithoutAutomaticBatch: states.filter(state=>!state.automation?.batchRecorded).length,
       pagesWithAutomatedIssues: pageList.filter(page => page.states.some(state => state.automated.violations)).length,
       pagesWithNoDetectedViolations: pageList.filter(page => page.states.every(state => state.automated.status === 'no-detected-violations')).length,
       statesWithoutAutomatedChecks: states.filter(state => !state.automated.testedRules).length,
@@ -570,6 +718,8 @@ globalThis.accessLensFeatures = {
       rules: [...rules.values()].map(group => ({ ...group, pages: [...group.pages] })).sort((a, b) => b.pages.length - a.pages.length || b.occurrences - a.occurrences),
       possibleSharedFixes: [...patterns.values()].filter(group => group.pages.size > 1).map(group => ({ rule: group.rule, pages: [...group.pages] })),
       limitations: ['This report describes recorded accessibility evidence, not a compliance percentage or conformance certification.',
+        'Expanded automatic batch results describe execution, not criterion approval. Missing batch evidence remains unknown; preserved running batches are reported as interrupted.',
+        'Automatic measurement summaries omit page text and labels. Selected-page comparisons are session-only; process checkpoints do not establish complete-process coverage.',
         'Only saved pages and states are included. Known unscanned pages come from the local sitemap; other unvisited pages and hidden states are unknown.',
         'Automated passes apply only to tested rules. Manual decisions are self-reported and require revalidation after new scans or evidence.',
         'No longer detected is not proof of a fix. Repeated structural patterns suggest possible shared fixes, not a shared source component.',
@@ -578,6 +728,17 @@ globalThis.accessLensFeatures = {
   siteReportHTML(report) {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
     const summary = report.summary;
+    const automationDetails = state => {
+      const automation = state.automation; if (!automation) return '';
+      const tests = automation.tests.map(test=>'<tr><th scope="row">'+escape(this.automationName(test.id))+'</th><td>'+escape(test.status)+'</td></tr>').join('');
+      const measurements = automation.measurements.map(check=>'<li>'+escape(this.automationName(check.id))+': '+escape(check.completed)+' completed, '+escape(check.limited)+' limited, '+escape(check.interrupted)+' interrupted; '+escape(check.observations)+' observation(s)'+(check.truncated?' (recorded limit)':'')+'.</li>').join('');
+      const c = automation.counters, comparison = automation.pageComparison;
+      return '<details><summary>Automatic checks and measurement evidence</summary><p>'+escape(this.automationSummaryText(automation))+'</p>'+(automation.unsupportedEntries?'<p>'+escape(automation.unsupportedEntries)+' unsupported or ambiguous stage entries remain unresolved.</p>':'')+
+        (tests?'<table><thead><tr><th scope="col">Automatic check</th><th scope="col">Execution result</th></tr></thead><tbody>'+tests+'</tbody></table>':'')+
+        '<p>'+escape(c.alternativeImages)+' image observations in '+escape(c.alternativePatterns)+' alternative-text patterns; '+escape(c.mediaElements)+' media observations, '+escape(c.mediaWithTrackErrors)+' with track-loading errors; '+escape(c.orientationRules)+' orientation rules; '+escape(c.unreadableStylesheets)+' unreadable stylesheets; '+escape(c.journeyCheckpoints)+' process checkpoints ('+escape(c.replayedCheckpoints)+' replayed).</p>'+
+        (comparison?'<p>Selected-page comparison: '+escape(comparison.pagesCompared)+' earlier page(s); '+escape(comparison.navigationDifferences)+' navigation differences, '+escape(comparison.identificationDifferences)+' naming differences, '+escape(comparison.helpDifferences)+' help differences and '+escape(comparison.headingDifferences)+' heading differences. Repeated page title: '+(comparison.titleRepeated?'observed':'not observed')+'. Session-only comparisons and differences require contextual review.</p>':'')+
+        '<ul>'+measurements+'</ul></details>';
+    };
     const conflictDetails = state => !state.reviewConflictCount ? '' : `<details open><summary>Unresolved review conflicts: ${escape(state.reviewConflictCount)}</summary><p>No current approval or finding confirmation was inferred from contradictory latest decisions. Original evidence remains unchanged; record a new explicit review.</p>${state.keyboardRunConflict ? '<p>Complete a fresh keyboard traversal. Selecting or reassessing earlier transcripts cannot resolve this ambiguity.</p>' : ''}<ul>${state.reviewConflicts.map(conflict => `<li>${escape(conflict.checkId || conflict.kind)}: ${conflict.decisions.map(record=>`${escape(record.status)} · ${escape(record.checkedAt)} · ${escape(record.attribution ? record.attribution.firstName + ' ' + record.attribution.lastName + ' (self-declared)' : 'Unknown auditor')}`).join('; ')}${conflict.decisionsTruncated ? ' · Additional original decisions not listed.' : ''}</li>`).join('')}</ul>${state.reviewConflictsTruncated ? '<p>Conflict details are bounded; inspect original records for the remaining conflicts.</p>' : ''}</details>`;
     const tooltipDetails = state => {
       if(!state.tooltipInteractions?.length && !state.tooltipRunConflicts?.length)return '';
@@ -590,8 +751,8 @@ globalThis.accessLensFeatures = {
       if (!rows.length) return '';
       return `<details><summary>Observed element coverage</summary><p>Recorded rule and review-candidate targets only; overlapping targets count once in the total. Missing locators do not mean no relevant elements. Complete enumeration and criterion conformance are not established by these counts.</p><table><thead><tr><th scope="col">Criterion</th><th scope="col">Rule targets</th><th scope="col">Review candidates</th><th scope="col">Observed total</th><th scope="col">Unlocated checks</th><th scope="col">Known limit</th></tr></thead><tbody>${rows.map(item=>{const c=item.elementCoverage;return `<tr><th scope="row">${escape(item.id)}</th><td>${escape(c.uniqueLocatedTargets)}</td><td>${escape(c.uniqueCandidateTargets)}</td><td>${escape(c.uniqueObservedTargets)}</td><td>${escape((c.unlocatedRuleElementChecks||0)+(c.unlocatedCandidateChecks||0))}</td><td>${c.candidateEnumerationLimited?'Yes':'No recorded limit'}</td></tr>`;}).join('')}</tbody></table></details>`;
     };
-    const pages = report.pages.map(page => `<section><h2>${escape(page.pagePath)}</h2><p>${escape(page.status)}</p>${page.states.map(state => `<h3>State ${escape(state.filename.slice(12, 24))}</h3><p>Scanned ${escape(state.scannedAt)} · ${state.stale ? 'Stale' : 'Recent'} · ${state.limited ? 'Limited scope' : 'Completed automated scope'}</p><p>Automated: ${state.automated.violations} issue occurrences; ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass; ${state.manual.fail} fail; ${state.manual.notApplicable} not applicable; ${state.manual.notTested} not tested; ${state.manual.needsRevalidation} need revalidation.</p>${coverageDetails(state)}${tooltipDetails(state)}${conflictDetails(state)}${verificationDetails(state)}${state.keyboard ? `<p>Keyboard assessment: ${escape(state.keyboard.reviewStatus)}</p>` : ''}<details><summary>Manual decisions and review dates</summary><table><thead><tr><th scope="col">Check</th><th scope="col">Decision</th><th scope="col">Reviewed</th></tr></thead><tbody>${accessLensWorkflow.checklist.map(([id, name]) => `<tr><th scope="row">${escape(name)}</th><td>${escape(state.manualChecks[id]?.status || 'not-tested')}</td><td>${escape(state.manualChecks[id]?.checkedAt || '—')}</td></tr>`).join('')}</tbody></table></details>`).join('')}</section>`).join('');
-    return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Access Lens site review</title><style>body{font:16px/1.6 system-ui;color:#172b48;background:#fff;max-width:1050px;margin:auto;padding:24px}section{border-top:1px solid #aaa;margin-top:24px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border:1px solid #aaa;overflow-wrap:anywhere}h2,p{overflow-wrap:anywhere}summary{cursor:pointer} .notice{padding:16px;background:#fff3cd;color:#382900}</style><main><h1>Site accessibility review</h1><p>${escape(report.sitePath)} · Generated ${escape(report.generatedAt)}</p><p class="notice">${report.sources.partial ? 'Partial report: some files could not be included. ' : ''}Recorded evidence only. This report does not establish WCAG conformance.</p><h2>Coverage and results</h2><p>${summary.pages} saved pages; ${summary.states} page states; ${summary.knownUnscannedPages} known pages without saved reports. ${summary.staleStates} stale states; ${summary.limitedStates} limited states.</p><p>${summary.pagesWithAutomatedIssues} pages with automated issues; ${summary.pagesWithNoDetectedViolations} pages with no detected automated violations or incomplete checks; ${summary.pagesWithManualFailures} pages with manual failures; ${summary.pagesWithReviewGaps} pages with review gaps. ${summary.recordedReviewComplete} pages with recorded review complete.</p><p>${summary.noLongerDetected} previous issue occurrences no longer detected in the latest comparisons; verify fixes manually.</p><details><summary>File coverage</summary><pre>${escape(JSON.stringify(report.sources, null, 2))}</pre></details><h2>Recurring automated issues</h2><ul>${report.rules.map(rule => `<li>${escape(rule.id)}: ${rule.pages.length} pages, ${rule.occurrences} occurrences. ${escape(accessLensWorkflow.guidance(rule.id).fix)}</li>`).join('') || '<li>No automated violations in included reports.</li>'}</ul><h2>Known pages without saved reports</h2><ul>${report.knownUnscannedPages.map(page => `<li>${escape(page.path || page.id)}</li>`).join('') || '<li>None recorded; unvisited pages and states remain unknown.</li>'}</ul>${pages}<h2>Limits</h2><ul>${report.limitations.map(text => `<li>${escape(text)}</li>`).join('')}</ul></main></html>`;
+    const pages = report.pages.map(page => `<section><h2>${escape(page.pagePath)}</h2><p>${escape(page.status)}</p>${page.states.map(state => `<h3>State ${escape(state.filename.slice(12, 24))}</h3><p>Scanned ${escape(state.scannedAt)} · ${state.stale ? 'Stale' : 'Recent'} · ${state.limited ? 'Limited scope' : 'Completed automated scope'}</p><p>Automated: ${state.automated.violations} issue occurrences; ${state.automated.needsReview} checks needing review. Manual: ${state.manual.pass} pass; ${state.manual.fail} fail; ${state.manual.notApplicable} not applicable; ${state.manual.notTested} not tested; ${state.manual.needsRevalidation} need revalidation.</p>${automationDetails(state)}${coverageDetails(state)}${tooltipDetails(state)}${conflictDetails(state)}${verificationDetails(state)}${state.keyboard ? `<p>Keyboard assessment: ${escape(state.keyboard.reviewStatus)}</p>` : ''}<details><summary>Manual decisions and review dates</summary><table><thead><tr><th scope="col">Check</th><th scope="col">Decision</th><th scope="col">Reviewed</th></tr></thead><tbody>${accessLensWorkflow.checklist.map(([id, name]) => `<tr><th scope="row">${escape(name)}</th><td>${escape(state.manualChecks[id]?.status || 'not-tested')}</td><td>${escape(state.manualChecks[id]?.checkedAt || '—')}</td></tr>`).join('')}</tbody></table></details>`).join('')}</section>`).join('');
+    return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Access Lens site review</title><style>body{font:16px/1.6 system-ui;color:#172b48;background:#fff;max-width:1050px;margin:auto;padding:24px}section{border-top:1px solid #aaa;margin-top:24px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border:1px solid #aaa;overflow-wrap:anywhere}h2,p{overflow-wrap:anywhere}summary{cursor:pointer} .notice{padding:16px;background:#fff3cd;color:#382900}</style><main><h1>Site accessibility review</h1><p>${escape(report.sitePath)} · Generated ${escape(report.generatedAt)}</p><p class="notice">${report.sources.partial ? 'Partial report: some files could not be included. ' : ''}Recorded evidence only. This report does not establish WCAG conformance.</p><h2>Coverage and results</h2><p>${escape(summary.statesWithAutomaticBatch || 0)} states with an expanded automatic batch; ${escape(summary.statesWithIncompleteAutomaticBatch || 0)} with limited or interrupted batches; ${escape(summary.statesWithoutAutomaticBatch || 0)} without a recorded expanded batch. Missing batch evidence is not proof that tests ran.</p><p>${summary.pages} saved pages; ${summary.states} page states; ${summary.knownUnscannedPages} known pages without saved reports. ${summary.staleStates} stale states; ${summary.limitedStates} limited states.</p><p>${summary.pagesWithAutomatedIssues} pages with automated issues; ${summary.pagesWithNoDetectedViolations} pages with no detected automated violations or incomplete checks; ${summary.pagesWithManualFailures} pages with manual failures; ${summary.pagesWithReviewGaps} pages with review gaps. ${summary.recordedReviewComplete} pages with recorded review complete.</p><p>${summary.noLongerDetected} previous issue occurrences no longer detected in the latest comparisons; verify fixes manually.</p><details><summary>File coverage</summary><pre>${escape(JSON.stringify(report.sources, null, 2))}</pre></details><h2>Recurring automated issues</h2><ul>${report.rules.map(rule => `<li>${escape(rule.id)}: ${rule.pages.length} pages, ${rule.occurrences} occurrences. ${escape(accessLensWorkflow.guidance(rule.id).fix)}</li>`).join('') || '<li>No automated violations in included reports.</li>'}</ul><h2>Known pages without saved reports</h2><ul>${report.knownUnscannedPages.map(page => `<li>${escape(page.path || page.id)}</li>`).join('') || '<li>None recorded; unvisited pages and states remain unknown.</li>'}</ul>${pages}<h2>Limits</h2><ul>${report.limitations.map(text => `<li>${escape(text)}</li>`).join('')}</ul></main></html>`;
   },
   async scanMetadata(report, days = 7) {
     const rules = {}, patterns = [];

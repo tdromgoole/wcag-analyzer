@@ -1,0 +1,60 @@
+name: Accessibility scan regression checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Regression suite to run
+        required: true
+        default: scans
+        type: choice
+        options:
+          - scans
+          - full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scans-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: Windows Chrome regressions
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CI: 'true'
+      ACCESS_LENS_CI_SUITE: ${{ github.event_name == 'workflow_dispatch' && inputs.suite || 'scans' }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build unpacked extension
+        run: npm run build
+      - name: Install test browsers
+        run: npx playwright install chromium chrome
+      - name: Run regression suite
+        run: npm run test:ci
+      - name: Upload synthetic test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: scan-regressions-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

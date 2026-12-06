@@ -8,23 +8,32 @@ async function setup(page){
 test('default wizard guides issues, individual checks, scope and incomplete summary without inventing decisions',async({page})=>{
   const ui=await setup(page);
   await expect(ui.locator('#wizardHeading')).toHaveText('Step 1 of 4: Scan page');
-  await ui.getByRole('button',{name:'Use current scan',exact:true}).click();
+  await expect(ui.getByRole('button',{name:'Back',exact:true})).toBeDisabled();
+  await ui.getByRole('button',{name:'Next',exact:true}).click();
   await expect(ui.locator('#wizardHeading')).toBeFocused();
-  await ui.getByRole('button',{name:'Continue to manual checks',exact:true}).click();
+  await expect(ui.locator('#wizardHeading')).toHaveText('Step 2 of 4: Detected issues');
+  await ui.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(ui.locator('#wizardHeading')).toHaveText('Step 1 of 4: Scan page');
+  await ui.getByRole('button',{name:'Next',exact:true}).click();
+  await ui.getByRole('button',{name:'Next',exact:true}).click();
   await expect(ui.locator('.manual-item')).toHaveCount(1);
   const first=await ui.locator('#wizardCheck').inputValue();
   await ui.getByRole('button',{name:'Next check / leave pending',exact:true}).click();
   await expect(ui.locator('#wizardCheck')).not.toHaveValue(first);
   await ui.locator('#wizardCheck').selectOption('scope-pages');
   await expect(ui.locator('.manual-item')).toHaveCount(1);
-  await ui.getByRole('button',{name:'Go to summary',exact:true}).click();
+  await ui.getByRole('button',{name:'Next',exact:true}).click();
   await expect(ui.locator('#auditWizard')).toContainText('Review incomplete');
   await expect(ui.locator('#auditWizard')).toContainText('0 of');
   await expect(ui.getByRole('button',{name:'Save report',exact:true})).toBeVisible();
+  await expect(ui.getByRole('button',{name:'Next',exact:true})).toBeDisabled();
+  await ui.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(ui.locator('#wizardHeading')).toHaveText('Step 3 of 4: Manual checks');
+  await expect(ui.locator('#wizardCheck')).toHaveValue('scope-pages');
 });
 test('advanced workspaces remain available and wizard resumes its position',async({page})=>{
   const ui=await setup(page);
-  await ui.getByRole('button',{name:'Use current scan',exact:true}).click();
+  await ui.getByRole('button',{name:'Next',exact:true}).click();
   await ui.getByRole('button',{name:'Advanced workspaces',exact:true}).click();
   await expect(ui.locator('#viewSelect')).toHaveValue('Review');
   await ui.locator('[data-workspace="Test tools"]').click();
@@ -37,12 +46,12 @@ test('advanced workspaces remain available and wizard resumes its position',asyn
 
 test('wizard records an explicit decision and restarts after a new scan',async({page})=>{
   const ui=await setup(page);
-  await ui.getByRole('button',{name:'Use current scan',exact:true}).click();
-  await ui.getByRole('button',{name:'Continue to manual checks',exact:true}).click();
+  await ui.getByRole('button',{name:'Next',exact:true}).click();
+  await ui.getByRole('button',{name:'Next',exact:true}).click();
   await ui.locator('#wizardCheck').selectOption('scope-pages');
   await ui.locator('[data-check="scope-pages"]').selectOption('pass');
   await expect(ui.locator('#saveStatus')).not.toHaveText('');
-  await ui.getByRole('button',{name:'Go to summary',exact:true}).click();
+  await ui.getByRole('button',{name:'Next',exact:true}).click();
   await expect(ui.locator('#auditWizard')).toContainText('1 of');
   await ui.locator('#scan').click();
   await expect(ui.locator('#export')).toBeEnabled();

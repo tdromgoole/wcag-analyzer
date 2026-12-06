@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:scans": "playwright test --config playwright.scans.config.js",
+    "test:ci": "playwright test --config playwright.ci.config.js",
     "lab": "node tests/server.js",
     "test:lab": "playwright test laboratory",
     "test:lab:stress": "playwright test --config playwright.stress.config.js",

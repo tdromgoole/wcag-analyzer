@@ -160,6 +160,7 @@ test('upgraded report identity accepts legacy copies and keeps configured routes
 test('site report panel reads the folder, refreshes external edits, and exports JSON and readable HTML', async ({ page }) => {
   await page.evaluate(() => {
     window.folderSnapshot = makeSavedReport('/reviewed');
+    folderSnapshot.supplementalChecks = {checks:[],automaticRun:{startedAt:folderSnapshot.scannedAt,finishedAt:folderSnapshot.scannedAt,status:'limited',tests:[{id:'reflow',status:'completed'},{id:'keyboard',status:'unavailable'}]}};
     folderSnapshot.manualChecks.keyboard = { status: 'fail', checkedAt: new Date().toISOString() };
     const filename = `access-lens-${'a'.repeat(64)}.json`;
     const settings = { directory: { queryPermission: async () => 'granted', entries: async function* () {
@@ -180,6 +181,10 @@ test('site report panel reads the folder, refreshes external edits, and exports 
   await ui.locator('#viewSelect').selectOption('Site report');
   await expect(ui.locator('#savedSiteReportSummary')).toContainText('1 saved pages');
   await expect(ui.locator('.results')).toContainText('Manual: 1 pages with failures');
+  await expect(ui.locator('#savedAutomationSummary')).toContainText('1 limited or interrupted batches');
+  await ui.locator('.results > details.rule > summary').click();
+  await ui.locator('.saved-automation-results > summary').click();
+  await expect(ui.locator('.saved-automation-results')).toContainText('Keyboard traversal: unavailable');
   const downloadReport = async (label) => {
     const pending = page.waitForEvent('download'); await ui.getByText(label, { exact: true }).click();
     let data = ''; for await (const chunk of await (await pending).createReadStream()) data += chunk;
@@ -188,11 +193,14 @@ test('site report panel reads the folder, refreshes external edits, and exports 
   const json = JSON.parse(await downloadReport('Export site report JSON'));
   expect(json.reportType).toBe('site-review');
   expect(json.pages[0].states[0].manualChecks.keyboard.status).toBe('fail');
+  expect(json.pages[0].states[0].automation.tests).toContainEqual({id:'keyboard',status:'unavailable'});
   const html = await downloadReport('Export site report HTML');
   expect(html).toContain('Manual decisions and review dates');
-  await page.evaluate(() => { folderSnapshot.manualChecks.keyboard = { status: 'pass', checkedAt: new Date().toISOString() }; });
+  expect(html).toContain('Automatic checks and measurement evidence');
+  await page.evaluate(() => { folderSnapshot.manualChecks.keyboard = { status: 'pass', checkedAt: new Date().toISOString() }; folderSnapshot.supplementalChecks.automaticRun.tests[1].status='completed'; folderSnapshot.supplementalChecks.automaticRun.status='completed'; });
   await ui.locator('#refreshSiteReport').click();
   await expect(ui.locator('.results')).toContainText('Manual: 0 pages with failures');
+  await expect(ui.locator('#savedAutomationSummary')).toContainText('0 limited or interrupted batches');
   const exported = await page.context().newPage();
   await exported.setContent(html);
   await expect(exported.getByRole('heading', { name: 'Site accessibility review' })).toBeVisible();
@@ -263,4 +271,45 @@ test('all 897 views are included beyond the former total byte limit', async ({ p
   expect(result.summary).toMatchObject({ pages: 897, states: 897 });
   expect(result.sources).toMatchObject({ includedFiles: 897, partial: false, limitReached: false });
   expect(result.sources.bytesRead).toBeGreaterThan(100 * 1024 * 1024);
+});
+
+test('new automation evidence survives saved-site projection and HTML without forwarding page content or cached claims',async({page})=>{
+  const result=await page.evaluate(()=>{
+    const report=makeSavedReport('/automation');report.schemaVersion='2.1';report.scanId=crypto.randomUUID();
+    report.automation={privateText:'PRIVATE_CACHED',status:'completed'};
+    report.supplementalChecks={automaticRun:{status:'completed',tests:[{id:'reflow',status:'completed',reason:'PRIVATE_REASON'},{id:'keyboard',status:'unavailable'}]},checks:[
+      {id:'alternative-patterns',status:'completed-for-scope',criteria:['1.1.1'],observations:Array.from({length:3},()=>({target:['main > img'],measurements:{alternativePattern:1},text:'PRIVATE_ALT_TEXT'}))},
+      {id:'media-readiness',status:'limited',criteria:['1.2.2'],observations:[{target:['main > video'],measurements:{trackLoadErrors:1},message:'PRIVATE_MEDIA'}]},
+      {id:'page-set-comparison',status:'completed-for-scope',criteria:['3.2.3'],observations:[{target:['html'],measurements:{pagesCompared:2,navigationDifferences:1,identificationDifferences:0,helpDifferences:1,headingDifferences:0,titleRepeated:true,privateName:'PRIVATE_NAME'}}]},
+      {id:'process-journey',status:'completed-for-scope',criteria:[],observations:[{target:['html'],measurements:{journeyStep:1,replayApproved:true}}]}
+    ]};
+    const original=JSON.stringify(report),first=accessLensFeatures.reportEvidence(report,`access-lens-${'a'.repeat(64)}.json`),legacy=accessLensFeatures.reportEvidence(makeSavedReport('/legacy'),`access-lens-${'b'.repeat(64)}.json`);
+    const site=accessLensFeatures.savedSiteReport([first,legacy],location.origin);
+    return {site,html:accessLensFeatures.siteReportHTML(site),unchanged:original===JSON.stringify(report)};
+  });
+  expect(result.unchanged).toBe(true);expect(result.site.conformanceEstablished).toBe(false);
+  expect(result.site.summary).toMatchObject({statesWithAutomaticBatch:1,statesWithIncompleteAutomaticBatch:1,statesWithoutAutomaticBatch:1});
+  const automation=result.site.pages.find(page=>page.pagePath.endsWith('/automation')).states[0].automation;
+  expect(automation.status).toBe('limited');expect(automation.counters).toMatchObject({alternativeImages:3,alternativePatterns:1,mediaElements:1,mediaWithTrackErrors:1,journeyCheckpoints:1,replayedCheckpoints:1});
+  expect(automation.pageComparison).toMatchObject({pagesCompared:2,navigationDifferences:1,helpDifferences:1,titleRepeated:true});
+  expect(result.html).toContain('Keyboard traversal</th><td>unavailable');expect(result.html).toContain('without a recorded expanded batch');
+  expect(JSON.stringify(result)).not.toContain('PRIVATE_');
+});
+
+test('legacy measurements do not invent a batch and interrupted or duplicate stage evidence cannot claim completion',async({page})=>{
+  const result=await page.evaluate(()=>{
+    const report=makeSavedReport('/legacy-automation');report.automation={batchRecorded:true,status:'completed',tests:[{id:'PRIVATE_ID',status:'completed'}]};
+    const cached=accessLensFeatures.reportEvidence(report,`access-lens-${'c'.repeat(64)}.json`).report.automation;
+    report.supplementalChecks={checks:[{id:'reflow',status:'completed-for-scope',criteria:['1.4.10'],observations:[]}]};
+    const legacy=accessLensFeatures.automationEvidence(report);
+    report.supplementalChecks.automaticRun={status:'running',tests:[{id:'reflow',status:'completed'}]};
+    const interrupted=accessLensFeatures.automationEvidence(report);
+    report.supplementalChecks.automaticRun={status:'completed',tests:[{id:'reflow',status:'completed'},{id:'reflow',status:'unavailable'},{id:'PRIVATE_ID',status:'completed'}]};
+    const ambiguous=accessLensFeatures.automationEvidence(report);
+    return {cached,legacy,interrupted,ambiguous};
+  });
+  expect(result.cached).toBeUndefined();expect(result.legacy).toMatchObject({batchRecorded:false,status:'not-recorded',tests:[]});
+  expect(result.interrupted.status).toBe('interrupted');
+  expect(result.ambiguous).toMatchObject({status:'limited',unsupportedEntries:2,tests:[{id:'reflow',status:'unavailable'}]});
+  expect(JSON.stringify(result)).not.toContain('PRIVATE_');
 });

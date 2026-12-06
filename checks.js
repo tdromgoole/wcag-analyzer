@@ -475,7 +475,7 @@ globalThis.accessLensChecks = {
       for (const element of sampled.elements) {
         sampledElements++;
         const box = element.getBoundingClientRect(), style = getComputedStyle(element);
-        if(profile!=='reflow' && rendered.has(element) && (!box.width || !box.height || style.visibility!=='visible')){
+        if(rendered.has(element) && (!box.width || !box.height || style.visibility!=='visible')){
           if(observations.length>=cap){truncated=true;reason='observation-limit';break;}
           observations.push({target:this.target(element),measurements:{hiddenAfterLayout:true,viewportWidth:innerWidth}});
           continue;

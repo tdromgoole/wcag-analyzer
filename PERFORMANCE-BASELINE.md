@@ -1,5 +1,17 @@
 # Phase 0 — Synthetic Performance Baseline
 
+## December 5, 2026 verification
+
+Recorded samples: [2026-12-05-scan.json](benchmark-results/2026-12-05-scan.json). Ran `node scripts/benchmark-scan.js` serially after the browser tests, using Chrome 158.0.8127.108, axe-core 4.14.0 and 71 selected rules at 1280 × 800.
+
+| Fixture | Elements | Scan/export/local preservation, two samples | Node disk write, two samples |
+| --- | ---: | --- | --- |
+| Small | 95 | 73–131 ms | 1.7–1.8 ms |
+| Medium | 615 | 304–341 ms | 5.6–9.8 ms |
+| Large | 2,415 | 1,161–1,580 ms | 18–21 ms |
+
+These are synthetic observations with two samples per size. They exclude active keyboard/tooltip/zoom stages and selected-folder durability, and do not establish application performance or a production percentile. The earlier measurements below remain historical baselines.
+
 **Date:** November 19, 2026  
 **Command:** `node scripts/benchmark-scan.js`  
 **Environment:** Headless Chrome 157.0.8103.80; axe-core 4.14.0; 70 selected rules; viewport 1280 × 800; two sequential measurements per size.

@@ -1,5 +1,16 @@
 # Work Follow-ups — Accessibility Scanner
 
+**December 5, 2026 expanded-scan handoff:** The full local browser suite passed all 794 tests in 11.7 minutes. A separate four-test smoke run passed using the new CI configuration. `.github/workflows/scans.yml` prepares Windows/Chrome pull-request checks and a manually selected full-suite run; remote execution remains pending until the workflow is committed and pushed. These engineering checks do not complete the workplace verification below.
+
+The installed-extension integration was then extended and all four tests in that spec passed. It saves an expanded scan through a real browser-managed filesystem directory, opens a separate extension settings page, recovers the persisted directory handle and validates the saved report and automatic-stage summaries. It also clicks **Stop automatic checks**, verifies the scan control becomes available within five seconds and confirms viewport/debugger cleanup. This uses Chrome's origin-private storage and a local fixture, not the workplace folder picker or an authenticated application. The synthetic performance rerun is recorded in [Performance baseline](PERFORMANCE-BASELINE.md).
+
+## Expanded Scan Verification — At Work
+
+- [ ] On an approved representative application, run **Scan page** before login, after login, with a dynamic dialog open and through a complete representative process. Record the page/state scope and incomplete or unavailable scan stages.
+- [ ] Confirm that zoom, orientation emulation, text spacing and focus recover after completion and after **Stop**. Compare the reflow observations with actual zoom and physical orientation on the approved device matrix.
+- [ ] Save to the actual selected folder, reopen the report and verify the automatic-stage summaries, reflow observations and process checkpoints. Record save failures and timings without copying credentials, entered values or application content into this repository.
+- [ ] Use NVDA with the approved browser to assess dialog names/focus, keyboard recovery, status announcements and tooltip behavior. Record actual human observations separately from DOM checks and automated screen-reader assertions.
+
 **December 2, 2026 usability completion:** Local engineering from [Usability follow-ups](USABILITY-FOLLOW-UPS.md) is implemented in 1.16.0. The owner confirmed representative-application access, the approved browser/device matrix and human-review evidence are **work only**. Application/save-latency measurement, actual user evaluations, physical orientation/zoom and remaining laboratory human reviews stay unperformed here. New Wizard NVDA and native Chrome extension checks are scoped automation, not completion of those human tasks.
 
 **November 30, 2026 release update:** Version 1.15.0 adds clearer review cards, in-place decisions, automatic scan reuse and more testing assistance. Remaining product upgrades are tracked in [Usability follow-ups](USABILITY-FOLLOW-UPS.md). The dated handoff and verification counts below are historical, not a current release inventory.

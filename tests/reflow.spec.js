@@ -48,8 +48,17 @@ test('inspector runs reflow, restores the viewport, exports evidence and revalid
   });
   await page.addScriptTag({path:path.resolve('content.js')});
   const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#wizardReflowResults')).toContainText('320 CSS pixels');
+  await ui.getByRole('button',{name:'Run reflow scan',exact:true}).click();
+  await expect(ui.locator('#wizardReflowResults')).toContainText('overflow/clipping candidates');
+  await expect(ui.locator('#wizardReflow')).toBeFocused();
+  expect(page.viewportSize()).toEqual(size);
+  await ui.getByRole('button',{name:'Review reflow findings',exact:true}).click();
+  await expect(ui.locator('#additionalTechnicalEvidence')).toHaveAttribute('open','');
+  await expect(ui.locator('.supplemental[data-check="reflow"]')).toBeFocused();
   await ui.locator('#viewSelect').selectOption('Manual');await ui.locator('[data-check="1.4.10"]').selectOption('pass');
   await ui.locator('#viewSelect').selectOption('Additional checks');await ui.locator('#runReflow').click();
+  await expect(ui.locator('#export')).toBeEnabled();
   await expect(ui.locator('.supplemental[data-check="reflow"]')).toHaveCount(1);
   expect(page.viewportSize()).toEqual(size);await expect(ui.locator('#export')).toBeEnabled();
   await ui.locator('#additionalTechnicalEvidence > summary').click();
@@ -61,6 +70,24 @@ test('inspector runs reflow, restores the viewport, exports evidence and revalid
   expect(check.observations.length).toBeGreaterThan(0);expect(check.status).toBe('completed-for-scope');
   expect(report.wcagCoverage.criteria.find(item=>item.id==='1.4.10').status).toBe('needs-revalidation');
   expect(data).not.toContain('PRIVATE_CONTENT');
+});
+
+test('reflow reports content hidden by narrow-screen CSS without treating it as a pass', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4178');
+  await page.setContent('<style>@media(max-width:400px){#vanishing{display:none}}</style><main><h1>Reflow</h1><p id="vanishing">Essential content</p><p>Still visible</p></main>');
+  await page.addScriptTag({path:path.resolve('checks.js')});
+  const size = page.viewportSize();
+  await page.exposeFunction('hiddenResize', () => page.setViewportSize({width:320,height:800}));
+  await page.exposeFunction('hiddenRestore', () => page.setViewportSize(size));
+  const result = await page.evaluate(async () => {
+    const target = accessLensChecks.target(document.querySelector('#vanishing'));
+    const check = await accessLensChecks.reflow({resize:hiddenResize,restore:hiddenRestore});
+    return {check,target};
+  });
+  expect(result.check.observations).toContainEqual({target:result.target,measurements:{hiddenAfterLayout:true,viewportWidth:320}});
+  expect(result.check.reviewRequired).toBe(true);
+  expect(page.viewportSize()).toEqual(size);
+  await expect(page.locator('#vanishing')).toBeVisible();
 });
 
 test('reflow restores viewport after cancellation and never treats an unsuccessful resize as a completed test',async({page})=>{
