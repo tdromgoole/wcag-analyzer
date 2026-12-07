@@ -9,6 +9,8 @@ async function seed(page){await page.evaluate(async()=>{
  }
 });}
 async function folder(page){await page.evaluate(()=>{
+ // Archive mocks represent an existing README; folder-readme.spec.js covers real file creation.
+ accessLensSettings.ensureFolderReadme=async()=>({existing:true});
  window.archiveFiles={};window.writes=0;window.failure='';window.permission='granted';window.onArchiveClose=null;
  const directory={entries:async function*(){for(const[name,text]of Object.entries(archiveFiles))yield[name,{kind:'file',getFile:async()=>new File([text],name)}];},getFileHandle:async(name,options)=>{
   if(!(name in archiveFiles)){if(!options?.create)throw new DOMException('Missing','NotFoundError');archiveFiles[name]='';}

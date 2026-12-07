@@ -39,7 +39,43 @@ globalThis.accessLensControlDiscoveryDriver = {
     const session = this.session;
     if (session && !session.reason) { session.reason = reason; session.interrupt(); }
   },
+  async inventory(message,sender) {
+    if(!sender.tab?.id||sender.frameId!==0||!sender.documentId||!/^https?:/.test(sender.url||''))return {error:'Listener inspection requires the current webpage.'};
+    const busy=()=>this.session||['accessLensKeyboardDriver','accessLensTooltipDriver','accessLensReflowDriver','accessLensStateContrastDriver','accessLensDialogDriver','accessLensZoomDriver'].some(name=>globalThis[name]?.session);
+    if(busy())return {error:'Wait for the current test to finish.'};
+    const settings=await accessLensSettings.read();if(accessLensFeatures.policy(settings,sender.url).excluded)return {error:'This page is excluded in Settings.'};
+    if(!await chrome.permissions.contains({permissions:['debugger']}))return {error:'Browser debugger access is unavailable.'};
+    const report=accessLensSettings.normalizeEvidence(message.report),address=new URL(sender.url);address.search='';address.hash='';address.username='';address.password='';
+    if(report.pagePath!==address.href)return {error:'Scan the current page before inspecting listeners.'};
+    if(busy())return {error:'Another test started. Retry when it finishes.'};
+    const session={tabId:sender.tab.id,documentId:sender.documentId,attached:false,group:'access-lens-listener-inventory-'+crypto.randomUUID()};
+    session.interrupted=new Promise(resolve=>{session.interrupt=()=>resolve(null);});this.session=session;
+    const inventory={status:'interrupted',keyboardListenerCount:0,motionListenerCount:0,orientationListenerCount:0};
+    const target={tabId:session.tabId},command=async(method,params)=>{if(session.reason)throw new Error();const result=await Promise.race([chrome.debugger.sendCommand(target,method,params),session.interrupted]);if(session.reason)throw new Error();return result;};
+    try{
+      session.timer=setTimeout(()=>this.stop('time-limit'),10000);await chrome.debugger.attach(target,'1.3');session.attached=true;
+      const tree=await command('Page.getFrameTree');if(tree.frameTree?.frame?.url!==sender.url)throw new Error();
+      for(const expression of ['window','document']){
+        const object=await command('Runtime.evaluate',{expression,objectGroup:session.group});if(!object.result?.objectId)throw new Error();
+        const result=await command('DOMDebugger.getEventListeners',{objectId:object.result.objectId,depth:1,pierce:false});
+        for(const listener of result.listeners||[]){
+          if(['keydown','keyup','keypress'].includes(listener.type))inventory.keyboardListenerCount++;
+          if(listener.type==='devicemotion')inventory.motionListenerCount++;
+          if(['deviceorientation','deviceorientationabsolute'].includes(listener.type))inventory.orientationListenerCount++;
+        }
+      }
+      const after=await command('Page.getFrameTree');if(after.frameTree?.frame?.url!==sender.url)throw new Error();
+      inventory.status='completed-for-scope';
+    }catch{/* Partial counts remain explicitly interrupted. */}
+    finally{
+      clearTimeout(session.timer);
+      if(session.attached){await Promise.race([chrome.debugger.sendCommand(target,'Runtime.releaseObjectGroup',{objectGroup:session.group}).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,500))]);await chrome.debugger.detach(target).catch(()=>{});}
+      if(this.session===session)this.session=null;
+    }
+    return {inventory};
+  },
   async handle(message, sender) {
+    if(message.action==='inventory')return this.inventory(message,sender);
     if (!sender.tab?.id || sender.frameId !== 0 || !sender.documentId) return { error: 'Discovery requires the top-level page. Refresh and retry.' };
     if (message.action === 'cancel') {
       if (this.session?.tabId === sender.tab.id && this.session.documentId === sender.documentId) this.stop();

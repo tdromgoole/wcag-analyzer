@@ -6,7 +6,7 @@ async function load(page,html='<main><h1>Static fixture</h1><p>Readable text</p>
   await page.goto('http://127.0.0.1:4178');await page.setContent(html);
   for(const file of ['checks.js','inspection.js','export.js','workflow.js','features.js','save-settings.js','recovery.js'])await page.addScriptTag({path:path.resolve(file)});
 }
-test('automatic skips require an inert complete document and never manufacture manual coverage',async({page})=>{
+test('automatic N/A describes the complete scanned DOM without manufacturing manual decisions',async({page})=>{
   await load(page);
   const result=await page.evaluate(()=>{
     document.querySelectorAll('script').forEach(node=>node.remove());
@@ -18,19 +18,19 @@ test('automatic skips require an inert complete document and never manufacture m
     const coverage=accessLensWorkflow.coverage(report);
     const normalized=accessLensSettings.normalizeEvidence(report);
     const blocked=[];
-    for(const tag of ['video','audio','iframe','object','canvas','img','svg','custom-widget','script']){const node=document.createElement(tag);document.body.append(node);blocked.push(accessLensChecks.snapshot().automaticApplicability.length===0);node.remove();}
+    for(const tag of ['video','audio','iframe','object','canvas','img','svg','custom-widget','script']){const node=document.createElement(tag);document.body.append(node);blocked.push(!accessLensChecks.snapshot().automaticApplicability.some(item=>item.reasonCode==='no-media-in-scanned-dom'));node.remove();}
     report.manualChecks={'1.2.2':{status:'fail',checkedAt:report.scannedAt}};
     return {unconfirmed,initial,changed,reopened,coverage,normalized,blocked,failed:accessLensWorkflow.wizardApplicability(report)};
   });
-  expect(result.unconfirmed.every(item=>item.status!=='automatically-skipped')).toBe(true);
-  expect(result.initial.filter(item=>item.status==='automatically-skipped')).toHaveLength(5);
+  expect(result.unconfirmed.filter(item=>item.status==='automatically-skipped')).toHaveLength(7);
+  expect(result.initial.filter(item=>item.status==='automatically-skipped')).toHaveLength(7);
   expect(result.changed.every(item=>item.status!=='automatically-skipped')).toBe(true);
-  expect(result.reopened.find(item=>item.id==='1.2.2').status).toBe('unresolved');
+  expect(result.reopened.find(item=>item.id==='1.2.2').status).not.toBe('automatically-skipped');
   expect(result.failed.find(item=>item.id==='1.2.2').status).not.toBe('automatically-skipped');
   expect(result.normalized.manualChecks).toBeUndefined();
   expect(result.coverage.reviewComplete).toBe(false);
-  expect(result.coverage.criteria.find(item=>item.id==='1.2.2').status).toBe('not-tested');
-  expect(result.blocked).toEqual(Array(9).fill(true));
+  expect(result.coverage.criteria.find(item=>item.id==='1.2.2').status).toBe('not-applicable');
+  expect(result.blocked).toEqual([true,true,true,true,false,false,false,false,false]);
 });
 test('whole-audit progress includes general checks and revalidates against newer measurement evidence',async({page})=>{
   await load(page);

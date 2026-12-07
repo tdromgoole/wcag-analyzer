@@ -305,6 +305,8 @@ globalThis.accessLensWorkflow = {
   accessLensWorkflow.checklist.push(...accessLensWorkflow.scopeChecks);
   accessLensWorkflow.coverage = function(report, days = 7) {
     const keyboardChecks=globalThis.accessLensFeatures?.keyboardReview?.(report)?.checks || [];
+    let automaticRecords = [];
+    try { automaticRecords = globalThis.accessLensAutomaticApplicability?.(report.supplementalChecks?.automaticApplicability || []) || []; } catch { /* Invalid evidence cannot establish N/A. */ }
     const criteria = this.criteria.map(criterion => {
       const tag = 'wcag' + criterion.id.replaceAll('.', '');
       const rules = {};
@@ -332,7 +334,11 @@ globalThis.accessLensWorkflow = {
       const limited = (report.completeness?.status !== 'completed-for-scope' || candidateEnumerationLimited) && !pageReviewed;
       const elementReviews = manual.elementReviews || [];
       const currentElementFailures = elementReviews.some(review => review.scanId === report.scanId && review.status === 'fail');
+      const absence = automaticRecords.find(record => record.source === 'automatic-dom-scan' && record.criteria.includes(criterion.id));
+      const automaticAbsence = absence && !report.supplementalChecks?.applicabilityReopened?.includes(criterion.id) && !rules.violations.length && !rules.incomplete.length && !supplemental.some(check => check.candidates) && !candidateEnumerationLimited;
+      const absenceStale = Boolean(report.supplementalChecks?.applicabilityInvalidatedAt) || !Number.isFinite(scanned) || scanned > Date.now() || Date.now() - scanned > days * 86400000;
       const status = rules.violations.length || manual.status === 'fail' || currentElementFailures ? 'fail'
+        : automaticAbsence ? (absenceStale ? 'needs-revalidation' : 'not-applicable')
         : stale ? 'needs-revalidation'
         : elementReviews.some(review => review.scanId === report.scanId && review.status === 'not-tested') ? 'needs-review'
         : !['pass','not-applicable'].includes(manual.status) ? (rules.incomplete.length || supplemental.some(check => check.candidates) || candidateEnumerationLimited ? 'needs-review' : 'not-tested')
@@ -360,8 +366,9 @@ globalThis.accessLensWorkflow = {
           const source = Object.hasOwn(this.applicabilitySources,item.id) ? this.applicabilitySources[item.id] : null;
           return source?.criteria.includes(criterion.id) && item.reasonCode === source.reasonCode && item.requiresAuditorConfirmation === true && Array.isArray(item.criteria) && item.criteria.includes(criterion.id);
         }) : undefined;
-      return { id: criterion.id, level: criterion.level, name: criterion.title, instruction: criterion.instruction, reference: criterion.url, method: Object.values(rules).some(list => list.length) || supplemental.length ? 'automated-and-manual' : 'manual', rules, supplemental, elementCoverage, manual, status,
-        ...(applicabilitySuggestion ? { applicabilitySuggestion } : {}) };
+      return { id: criterion.id, level: criterion.level, name: criterion.title, instruction: criterion.instruction, reference: criterion.url, method: automaticAbsence ? 'automated' : Object.values(rules).some(list => list.length) || supplemental.length ? 'automated-and-manual' : 'manual', rules, supplemental, elementCoverage, manual, status,
+        ...(automaticAbsence ? { automaticApplicability: absence } : {}),
+        ...(applicabilitySuggestion && !automaticAbsence ? { applicabilitySuggestion } : {}) };
     });
     const counts = {};
     for (const criterion of criteria) counts[criterion.status] = (counts[criterion.status] || 0) + 1;
@@ -400,6 +407,7 @@ accessLensWorkflow.wizardApplicability = function(report, {changed = false, reop
   return this.checklist.map(([id,title]) => {
     const criterion = coverage.criteria.find(item => item.id === id);
     const manual = report.manualChecks?.[id];
+    if (criterion?.automaticApplicability && !changed && !reopened.includes(id) && criterion.status === 'not-applicable') return {id,title,status:'automatically-skipped',observation:criterion.automaticApplicability};
     const record = automatic.find(item => item.criteria.includes(id));
     const blocked = !scopeConfirmed || changed || Boolean(report.supplementalChecks?.applicabilityInvalidatedAt) || reopened.includes(id) || report.supplementalChecks?.applicabilityReopened?.includes(id) || manual?.status && manual.status !== 'not-tested' || manual?.elementReviews?.length || criterion?.status==='fail' || criterion?.rules.violations.length || criterion?.rules.incomplete.length || criterion?.supplemental.some(item => item.candidates) || criterion?.elementCoverage.candidateEnumerationLimited || report.completeness?.status !== 'completed-for-scope' || report.supplementalChecks?.truncated;
     return {id,title, status: record && !blocked ? 'automatically-skipped' : criterion?.applicabilitySuggestion || record || ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'].includes(id) ? 'unresolved' : 'requires-review', ...(record ? {observation:record} : {})};
@@ -417,4 +425,17 @@ accessLensWorkflow.auditProgress = function(report, {changed = false, reopened =
   return {total:items.length,recorded:items.filter(item => item.recorded).length,automaticSkips:items.filter(item => item.skipped).length,pending:items.filter(item => !item.skipped && (!item.recorded || ['scope-limited','needs-review','needs-revalidation'].includes(item.status))).length,
     issues:(report.results?.violations || []).reduce((sum,rule) => sum + (rule.nodes?.length || 0),0),
     candidates:(report.results?.incomplete || []).reduce((sum,rule) => sum + (rule.nodes?.length || 0),0),scope:items.filter(item => item.id.startsWith('scope-')),items,coverage};
+};
+
+// Reviewer-assisted tools collect bounded evidence; the reviewer records the decision.
+accessLensWorkflow.reviewGuides = {
+  'scope-pages': {title:'Page and state coverage helper',steps:['Use each menu, tab, expander and dialog; scan each distinct state.','Review embedded content and closed/custom widgets separately.','Check responsive layouts and the entire page, including off-screen content.'],tools:['sitemap','layout','dialog']},
+  'scope-processes': {title:'Complete-process checkpoint helper',steps:['Record the normal task from start through confirmation.','Include alternative paths, validation, cancellation and recovery.','Scan each checkpoint and review every participating page.'],tools:['journey','sitemap']},
+  'scope-support': {title:'Browser and assistive-technology matrix',steps:['Select a browser and assistive technology you actually tested.','Complete the relevant tasks and record the observed result for that combination.','Check every supported combination and any equivalent alternative.'],tools:['keyboard','journey']},
+  'scope-interference': {title:'Non-interference indicators',steps:['Check keyboard traps using the keyboard tools.','Review running audio and animation, including pause/stop controls.','Review flashing and timed or updating content separately; this inventory does not measure flash thresholds.'],tools:['keyboard','timing-motion','media-readiness','feedback']},
+  'scope-set': {title:'Page-set comparison helper',steps:['Scan the pages in your evaluation scope, including alternative entry points.','Compare repeated navigation, identification and help.','Check ways to locate pages and review differences in context.'],tools:['page-set-comparison','site','sitemap']},
+  '1.3.3': {title:'Sensory-instruction walkthrough',steps:['Locate each candidate on the live page and read its instruction there.','Check whether understanding depends only on position, shape, size, color, orientation or sound.','Verify the instruction also identifies its target in a way that does not rely on that sensory characteristic.'],tools:[]},
+  '2.1.4': {title:'Character-shortcut observer',steps:['Inspect declared shortcut targets and global keyboard listeners.','Start observation and use the app’s known single-character shortcuts outside editable fields. Keys are not stored and the tool sends no input.','Verify each shortcut can be disabled/remapped or works only when its component has focus. No observed shortcut does not establish absence.'],tools:['keyboard']},
+  '2.4.6': {title:'Heading and label walkthrough',steps:['Follow the structural heading outline and locate each heading on the page.','Read each heading or label on the live page; verify it describes the topic or purpose.','Review labels for native and custom controls. Level jumps and label presence are observations, not a criterion pass/fail.'],tools:[]},
+  '2.5.4': {title:'Motion-actuation review helper',steps:['Inspect global motion/orientation listeners and handler properties. No sensor permission is requested or sensor data recorded.','On the intended device, exercise any motion action and verify an equivalent conventional control.','Check that motion response can be disabled, accounting for permitted exceptions. Generic Sensor APIs, nested frames and physical device behavior remain separate review.'],tools:[]}
 };

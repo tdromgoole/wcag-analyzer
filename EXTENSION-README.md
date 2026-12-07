@@ -1,33 +1,39 @@
 # Access Lens
 
-Access Lens helps you find, understand, and work through website accessibility issues in Chrome and Microsoft Edge. Automatic scans, guided reviews, and local reports support your review from the first finding to the final follow-up.
+Access Lens helps you find and work through website accessibility issues in Chrome and Microsoft Edge. Start with an automatic scan, review findings on the page, and save your results locally.
 
-**Current version: 2.0.0** · [What’s new](CHANGELOG.md)
+**Current version: 2.1.0** · [What’s new](CHANGELOG.md)
 
-## More checks in one scan
+## Scan first, then review
 
-Choose **Scan page** to check more of the page’s appearance and behavior, including keyboard navigation, contrast, zoom, text spacing, orientation, and reflow on narrow screens. Progress and results show what ran, what needs attention, and where further review is needed. You can stop a scan at any time.
+Opening Access Lens starts a scan and takes you directly to **Review**. Checks cover common accessibility issues and supported page behavior, including contrast, keyboard navigation, zoom, text spacing, orientation, and narrow-screen reflow.
 
-## A guided path through your review
+A progress bar shows what is running. Results group completed, limited, and interrupted checks so you can see what still needs attention. Stop a scan or retry an individual check when needed.
 
-The four-step Wizard helps you scan, review findings, complete manual checks, and save your results. Back and Next buttons make it easy to move between steps. Open individual tools whenever you need a closer look.
+Choose **Full scan** for checks that need the page focused. Choose **Background scan** to keep working in other tabs; checks that need focus are listed for a later Full scan.
 
-Compare selected pages for consistency, or record a process and revisit its steps. Replaying an action requires your approval, and entered form values are not recorded.
+## Work through findings
 
-## Findings you can return to
+Review one finding at a time, highlight its location on the page, and record your decision. Element descriptions use HTML structure rather than captured page text. The optional Wizard offers a guided route through the review.
 
-Save reports and review history to your chosen folder. Reopened reports retain automatic-check summaries, measurements, and unfinished work. Clear save and recovery messages help you track results that still need saving.
+Checks that depend on media or input fields can be marked **N/A** when those elements are absent from the scanned page state. If a click reveals new content, use **Scan changed state** to check it. Follow-up observations help identify form feedback and newly opened dialogs.
 
-Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text and entered form values, but include page addresses, technical findings, and optional reviewer names.
+Review helpers support the checks that need human judgment, including headings and labels, shortcuts, motion controls, page and process coverage, and browser/assistive-technology testing. You can also compare selected pages and record processes to revisit their steps.
+
+## Keep reports and history locally
+
+Save reports and review history to a folder you choose. Reopen saved findings, continue unfinished reviews, and export results for sharing. The first save creates a **readme.md** explaining the saved files and their fields; existing README files are preserved.
+
+Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text and entered form values, but include page addresses, structural evidence, review decisions, and optional reviewer names. Process replay asks for approval before each action.
 
 ## Get started
 
 1. Open your browser’s Extensions page, enable **Developer mode**, choose **Load unpacked**, and select this folder.
 2. Open a website and select the Access Lens toolbar button.
-3. Follow the Wizard and choose a save folder in **Settings**.
+3. Work through **Review** and choose a save folder in **Settings**.
 
 After an update, reload the extension and refresh the website.
 
-Automated checks are a starting point. Human review and assistive-technology testing remain necessary; Access Lens does not certify WCAG conformance.
+Automated checks support accessibility reviews; they do not certify WCAG conformance. Human judgment, assistive-technology testing, and complete process reviews remain necessary.
 
 See the [release notes](CHANGELOG.md) and [progress and remaining verification](USABILITY-FOLLOW-UPS.md) for more information.

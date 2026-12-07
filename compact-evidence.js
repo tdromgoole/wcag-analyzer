@@ -168,6 +168,7 @@
         if (await settings.directory.queryPermission({mode:'readwrite'}) !== 'granted') throw this.failure('FOLDER_PERMISSION');
         const staged = await this.retainedSnapshots(), entries = Object.values(staged);
         if (!entries.length) return {archived:0,remaining:0};
+        await this.ensureFolderReadme(settings.directory);
         const bundle = await this.compactEvidence(entries), directory = await settings.directory.getDirectoryHandle('access-lens-history',{create:true});
         const name = `bundle-${bundle.bundleId}.json`;
         let file;

@@ -3,9 +3,9 @@ const path=require('node:path');
 async function setup(page){
   await page.goto('http://127.0.0.1:4178');
   for(const file of [require.resolve('axe-core/axe.min.js'),...['checks.js','inspection.js','export.js','workflow.js','features.js','save-settings.js','recovery.js','content.js'].map(f=>path.resolve(f))])await page.addScriptTag({path:file});
-  const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();return ui;
+  const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();await ui.locator('#viewSelect').selectOption('Wizard');return ui;
 }
-test('default wizard guides issues, individual checks, scope and incomplete summary without inventing decisions',async({page})=>{
+test('optional wizard guides issues, individual checks, scope and incomplete summary without inventing decisions',async({page})=>{
   const ui=await setup(page);
   await expect(ui.locator('#wizardHeading')).toHaveText('Step 1 of 4: Scan page');
   await expect(ui.getByRole('button',{name:'Back',exact:true})).toBeDisabled();

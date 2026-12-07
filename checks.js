@@ -76,6 +76,7 @@ globalThis.accessLensChecks = {
       ['horizontal-overflow','Content outside the viewport',['1.4.10']],
       ['text-clipping','Text in clipping containers',['1.4.4','1.4.10']],
       ['positive-tabindex','Positive tab order values',['2.4.3']],
+      ['reading-order','CSS-reordered content requiring sequence review',['1.3.2','2.4.3']],
       ['video-captions','Video without a captions track',['1.2.2']],
       ['autoplay-media','Autoplay media without native controls',['1.4.2','2.2.2']],
       ['input-purpose','Email/telephone fields without purpose metadata',['1.3.5']],
@@ -159,6 +160,7 @@ globalThis.accessLensChecks = {
         if ((clip.horizontal || clip.vertical) && (text || el.textContent.trim())) add('text-clipping', el, { horizontal: clip.horizontal, vertical: clip.vertical, excessX: clip.excessX, excessY: clip.excessY });
       }
       if (el.tabIndex > 0 && !el.disabled && !el.closest('[inert]')) add('positive-tabindex', el, { tabIndex: el.tabIndex });
+      if (Number.parseInt(style.order,10) && el.parentElement && ['flex','inline-flex','grid','inline-grid'].includes(getComputedStyle(el.parentElement).display)) add('reading-order',el,{cssOrder:Number.parseInt(style.order,10),tabIndex:el.tabIndex});
       if (el.localName === 'video' && ![...el.querySelectorAll('track')].some(track => track.kind === 'captions')) add('video-captions', el, { nativeControls: el.controls, muted: el.muted });
       if (el.localName === 'input' && ['email','tel'].includes(el.type)) {
         const tokens = (el.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/);
@@ -178,14 +180,15 @@ globalThis.accessLensChecks = {
     const uncertainMedia = sampled.truncated || sampled.elements.some(el => ['audio','video','iframe','frame','embed','object','canvas'].includes(el.localName) || el.localName.includes('-') && !el.shadowRoot);
     const applicabilitySuggestions = uncertainMedia ? [] : [{ id: 'native-media-absence', criteria: ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'],
       reasonCode: 'no-native-audio-or-video-observed', requiresAuditorConfirmation: true, scope: 'sampled-document-and-open-shadow-roots' }];
-    // Automatic skips are deliberately restricted to an inert document snapshot.
-    // Native-media absence on a scripted/opaque page remains only a suggestion.
-    const scripts = document.scripts.length > 0;
-    const opaque = sampled.elements.some(el => ['audio','video','iframe','frame','embed','object','canvas','svg','img','picture'].includes(el.localName) || el.matches('input[type="image"]') || el.localName.includes('-') || el.shadowRoot || el.hasAttribute('is') || [...el.attributes].some(a => a.name.startsWith('on')) || getComputedStyle(el).animationName !== 'none' || ['backgroundImage','borderImageSource','maskImage','listStyleImage'].some(property => getComputedStyle(el)[property] && getComputedStyle(el)[property] !== 'none') || ['::before','::after'].some(pseudo => { const content = getComputedStyle(el,pseudo).content; return content && !['none','normal','""'].includes(content); }));
-    const automaticApplicability = !sampled.truncated && !scripts && !opaque && document.readyState === 'complete'
-      ? [{ source: 'automatic-static-document', scope: 'observed-static-page-state', status: 'no-media-observed', reasonCode: 'no-media-in-inert-document', recordedAt: new Date().toISOString(), criteria: ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'] }] : [];
-    const observedInputs = sampled.elements.some(el=>el.matches('input,select,textarea,form') || el.isContentEditable || el.hasAttribute('contenteditable') ||
+    // Applicability describes this inspected DOM state. Scripts and future
+    // interactions are reassessed by the next scan, rather than blocking N/A.
+    const mediaPresent = sampled.elements.some(el => ['audio','video','iframe','frame','embed','object'].includes(el.localName));
+    const automaticApplicability = !sampled.truncated && !mediaPresent && document.readyState === 'complete'
+      ? [{ source: 'automatic-dom-scan', scope: 'observed-page-state', status: 'no-media-observed', reasonCode: 'no-media-in-scanned-dom', recordedAt: new Date().toISOString(), criteria: ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5','1.4.2'] }] : [];
+    const observedInputs = sampled.elements.some(el=>el.matches('input,select,textarea') || el.isContentEditable || el.hasAttribute('contenteditable') ||
       (el.getAttribute('role') || '').trim().toLowerCase().split(/\s+/).some(role=>['textbox','searchbox','combobox','listbox','slider','spinbutton','checkbox','radio','switch','grid','treegrid'].includes(role)));
+    const embeddedContent=sampled.elements.some(el=>['iframe','frame','embed','object'].includes(el.localName));
+    if(!sampled.truncated&&!embeddedContent&&!observedInputs&&document.readyState==='complete')automaticApplicability.push({source:'automatic-dom-scan',scope:'observed-page-state',status:'not-applicable',reasonCode:'no-input-fields-in-scanned-dom',recordedAt:new Date().toISOString(),criteria:['1.3.5']});
     if (!uncertainMedia && !observedInputs) applicabilitySuggestions.push({id:'input-absence',criteria:['1.3.5'],reasonCode:'no-input-fields-observed',
       requiresAuditorConfirmation:true,scope:'sampled-document-and-open-shadow-roots'});
     return { recordedAt: new Date().toISOString(), status: sampled.truncated ? 'limited' : 'completed-for-scope', sampledElements: sampled.elements.length, truncated: sampled.truncated, viewport, checks, applicabilitySuggestions, automaticApplicability, observationLimit, elementLimit,
@@ -393,6 +396,81 @@ globalThis.accessLensChecks = {
       timer=setTimeout(()=>finish('limited',activated?'next-tab-not-observed':'activation-not-observed'),Math.min(30000,Math.max(1,timeout)));
       if(signal?.aborted)abort();
     });
+  },
+  reviewAssistant(id,{report={},sitemap={},journey=null,listenerInventory=null}={}) {
+    if(!globalThis.accessLensWorkflow?.reviewGuides||!Object.hasOwn(accessLensWorkflow.reviewGuides,id))throw new Error('Unsupported review helper.');
+    const budget=this.budget('passive'),sampled=this.elements(budget.elementLimit),cap=budget.observationLimit||Infinity,observations=[];let truncated=sampled.truncated;
+    const now=new Date().toISOString(),elements=sampled.elements,visible=element=>{const box=element.getBoundingClientRect();return Boolean(box.width&&box.height&&getComputedStyle(element).visibility==='visible');};
+    const add=(element,measurements)=>{if(observations.length<cap-1)observations.push({target:this.target(element),measurements});else truncated=true;};
+    const nodes=Object.values(sitemap.nodes||{}),stateCount=nodes.reduce((sum,node)=>sum+Object.keys(node.states||{}).length,0);
+    let candidates=[];
+    if(id==='scope-pages')candidates=elements.filter(el=>el.matches('iframe,object,embed,canvas,dialog,details,[role="dialog"],[role="tab"],[role="tabpanel"],[aria-expanded],[hidden],[aria-hidden="true"]'));
+    if(id==='1.3.3'){
+      candidates=elements.filter(el=>el.matches('p,li,label,legend,[aria-describedby]'));const sampledSet=new Set(elements);
+      for(const element of [...candidates])for(const reference of (element.getAttribute('aria-describedby')||'').slice(0,4000).trim().split(/\s+/).slice(0,20)){
+        const target=element.getRootNode().getElementById?.(reference);if(target&&sampledSet.has(target)&&!candidates.includes(target))candidates.push(target);
+      }
+    }
+    if(id==='2.4.6')candidates=elements.filter(el=>el.matches('h1,h2,h3,h4,h5,h6,[role="heading"],label,legend,button,input:not([type="hidden"]),select,textarea,[role="button"],[role="link"],[role="textbox"],[role="combobox"],[role="checkbox"],[role="radio"],[role="switch"],[role="slider"],[aria-label],[aria-labelledby]'));
+    if(id==='2.1.4')candidates=elements.filter(el=>el.hasAttribute('accesskey')||el.hasAttribute('aria-keyshortcuts'));
+    if(id==='2.5.4')candidates=elements.filter(el=>el.matches('button,a[href],input[type="button"],input[type="submit"],[role="button"]'));
+    if(id==='scope-interference')candidates=elements.filter(el=>el.matches('audio,video,marquee,blink')||el.getAnimations?.().some(animation=>animation.playState==='running'));
+    let heading=0;
+    for(const element of candidates){
+      const measurements={phase:'structure-candidate',visible:visible(element)};
+      if(id==='2.4.6'){
+        const rawLevel=/^h[1-6]$/.test(element.localName)?Number(element.localName[1]):element.getAttribute('role')==='heading'?Number(element.getAttribute('aria-level')):0,level=Number.isSafeInteger(rawLevel)&&rawLevel>=1&&rawLevel<=100000?rawLevel:0;
+        measurements.headingLevel=level;measurements.headingLevelJump=Boolean(level&&heading&&level>heading+1);if(level)heading=level;
+        measurements.nameAttributePresent=element.hasAttribute('aria-label');measurements.labelReferencePresent=element.hasAttribute('aria-labelledby');measurements.labelPresent=Boolean(element.labels?.length||element.matches('label,legend'));
+      }
+      if(id==='2.1.4'){measurements.accessKeyPresent=element.hasAttribute('accesskey');measurements.shortcutDeclarationPresent=element.hasAttribute('aria-keyshortcuts');}
+      if(id==='scope-interference'&&element.matches('audio,video'))Object.assign(measurements,{autoplay:element.autoplay,paused:element.paused,muted:element.muted,nativeControls:element.controls});
+      add(element,measurements);
+    }
+    const summary={phase:'review-summary',reviewCandidateCount:candidates.length,embeddedFrames:elements.filter(el=>el.matches('iframe,frame,object,embed')).length,openShadowRoots:elements.filter(el=>Boolean(el.shadowRoot)).length};
+    if(id.startsWith('scope-'))Object.assign(summary,{savedPageCount:nodes.filter(node=>Object.keys(node.states||{}).length).length,visitedStateCount:stateCount,pendingStateCount:nodes.filter(node=>!Object.keys(node.states||{}).length).length});
+    if(id==='scope-processes')Object.assign(summary,{processRecorded:Boolean(journey?.steps?.length),processStepCount:journey?.steps?.length||0,checkpointCount:journey?.steps?.filter(step=>step.action==='scan').length||0});
+    if(id==='scope-support')summary.supportObservationCount=(report.supplementalChecks?.checks||[]).find(check=>check.id==='review-helper-scope-support')?.observations.filter(item=>item.measurements.phase==='support-result').length||0;
+    if(id==='2.1.4')Object.assign(summary,{accessKeyCount:candidates.filter(el=>el.hasAttribute('accesskey')).length,shortcutDeclarationCount:candidates.filter(el=>el.hasAttribute('aria-keyshortcuts')).length});
+    if(id==='2.5.4')Object.assign(summary,{motionPropertyHandler:typeof window.ondevicemotion==='function',orientationPropertyHandler:typeof window.ondeviceorientation==='function'});
+    if(id==='2.1.4'||id==='2.5.4')Object.assign(summary,{listenerInventoryAvailable:listenerInventory?.status==='completed-for-scope',keyboardListenerCount:listenerInventory?.keyboardListenerCount||0,motionListenerCount:listenerInventory?.motionListenerCount||0,orientationListenerCount:listenerInventory?.orientationListenerCount||0});
+    observations.unshift({target:['html:nth-child(1)'],measurements:summary});
+    return {id:'review-helper-'+id,name:accessLensWorkflow.reviewGuides[id].title,scanId:report.scanId,criteria:id.startsWith('scope-')?[]:[id],recordedAt:now,finishedAt:now,status:truncated?'limited':'completed-for-scope',reason:'reviewer-assisted-evidence-only',observations,truncated,elementLimit:budget.elementLimit,observationLimit:budget.observationLimit,inspectedElements:sampled.elements.length,reviewRequired:true,completeEnumeration:false};
+  },
+  feedbackStructure() {
+    const sampled=this.elements(this.budget('feedback').elementLimit),entries=new Map();
+    for (const element of sampled.elements) {
+      const rect=element.getBoundingClientRect(),style=getComputedStyle(element);
+      let live=false;
+      for(let owner=element;owner;owner=owner.parentElement||owner.getRootNode().host){
+        if(owner.hasAttribute('aria-live')){live=['polite','assertive'].includes(owner.getAttribute('aria-live'));break;}
+        if(owner.matches('[role="status"],[role="alert"],[role="log"]')){live=true;break;}
+      }
+      entries.set(element,{visible:Boolean(rect.width&&rect.height&&style.visibility==='visible'&&Number(style.opacity)>0),live});
+    }
+    return {entries,truncated:sampled.truncated};
+  },
+  feedbackStructureEvidence(before, changed) {
+    const after=this.feedbackStructure(),observations=[],budget=this.budget('feedback');let truncated=before.truncated||after.truncated;
+    const add=(element,measurements)=>{if(observations.length<(budget.observationLimit||Infinity))observations.push({target:this.target(element),measurements});else truncated=true;};
+    const references=(element,attribute)=>{
+      const ids=(element.getAttribute(attribute)||'').trim().split(/\s+/).filter(Boolean);
+      return {present:ids.length>0,resolved:ids.length>0&&ids.every(id=>Boolean(element.getRootNode().getElementById?.(id)))};
+    };
+    for(const [element,state] of after.entries){
+      const prior=before.entries.get(element),newlyVisible=state.visible&&Boolean(prior&&!prior.visible);
+      if (!changed.has(element)&&prior&&!newlyVisible) continue;
+      const ariaInvalid=element.hasAttribute('aria-invalid')&&!['false',''].includes(element.getAttribute('aria-invalid'));
+      const nativeInvalid=Boolean(element.willValidate&&element.validity&&!element.validity.valid);
+      const field=element.matches('input:not([type="hidden"]),select,textarea,[role="textbox"],[role="combobox"],[role="checkbox"],[role="radio"],[role="spinbutton"]');
+      if(field&&(ariaInvalid||nativeInvalid)){
+        const error=references(element,'aria-errormessage'),description=references(element,'aria-describedby');
+        add(element,{phase:'invalid-field',ariaInvalid,nativeInvalid,errorReferencePresent:error.present,errorReferenceResolved:error.resolved,descriptionReferencePresent:description.present,descriptionReferenceResolved:description.resolved,visible:state.visible});
+      }else if(!field && state.visible && (changed.has(element)||!prior||newlyVisible)){
+        add(element,{phase:'content-update',stateChanged:true,newlyVisible,liveRegionPresent:state.live,liveRegionChanged:state.live,focused:document.activeElement===element,visible:true});
+      }
+    }
+    return {observations,truncated,inspectedElements:after.entries.size,after};
   },
   feedbackState(id='feedback') {
     const sampled=this.elements(this.budget(id).elementLimit);

@@ -41,6 +41,22 @@ globalThis.accessLensSettings = {
         incoming.supplementalChecks = { ...(incoming.supplementalChecks || previous.supplementalChecks), checks: [...(incoming.supplementalChecks?.checks || []).filter(check => check.id !== discovered.id), discovered] };
       }
     }
+    for(const old of previous.supplementalChecks?.checks?.filter(check=>check.id?.startsWith('review-helper-'))||[]){
+      const current=incoming.supplementalChecks?.checks?.find(check=>check.id===old.id);
+      let merged=!current||Date.parse(old.finishedAt)>Date.parse(current.finishedAt)?structuredClone(old):structuredClone(current);
+      if(old.id==='review-helper-scope-support'&&current){
+        const combinations=new Map();
+        for(const source of [old,current])for(const row of source.observations.filter(item=>item.measurements.phase==='support-result')){
+          const key=JSON.stringify([row.measurements.browserFamily,row.measurements.assistiveTechnology]),time=Date.parse(row.measurements.observedAt||source.finishedAt),prior=combinations.get(key);
+          if(!prior||time>prior.time)combinations.set(key,{time,rows:[row]});
+          else if(time===prior.time&&!prior.rows.some(item=>item.measurements.reviewOutcome===row.measurements.reviewOutcome))prior.rows.push(row);
+        }
+        const rows=[...combinations.values()].flatMap(item=>item.rows);
+        merged.observations=merged.observations.filter(item=>item.measurements.phase!=='support-result').concat(rows);merged.observationLimit=0;
+        const summary=merged.observations.find(item=>item.measurements.phase==='review-summary');if(summary)summary.measurements.supportObservationCount=rows.length;
+      }
+      incoming.supplementalChecks={...(incoming.supplementalChecks||previous.supplementalChecks),checks:[...(incoming.supplementalChecks?.checks||[]).filter(check=>check.id!==old.id),merged]};
+    }
     const tooltipRuns=[...(incoming.supplementalChecks?.checks || []),...(previous.supplementalChecks?.checks || [])].filter(check=>check.id==='tooltip-interaction');
     for(const check of previous.supplementalChecks?.checks?.filter(check=>['state-contrast','dialog-behavior'].includes(check.id)) || []){
       const current=incoming.supplementalChecks?.checks?.find(item=>item.id===check.id&&JSON.stringify(item.target)===JSON.stringify(check.target));
@@ -159,6 +175,7 @@ globalThis.accessLensSettings = {
     // Never return native messages: they can include local file paths.
     const codes = {
       FOLDER_PERMISSION: 'Folder access needs to be restored. Open Settings, click Restore folder access, then retry saving.',
+      README_WRITE: 'Could not create readme.md in the selected folder. Check folder access, then retry saving or archiving.',
       NO_FOLDER: 'Choose a save folder in Settings before saving automatically or reading site reports.',
       FRESH_TRAVERSAL_REQUIRED: 'Complete a fresh keyboard traversal before assessing this run. Earlier ambiguous transcripts cannot be selected or reassessed.',
       INVALID_REPORT: 'The report format does not match this extension version. Replace the entire extension folder with the latest build, reload the extension, then refresh this webpage and scan again.',
@@ -495,6 +512,204 @@ globalThis.accessLensSettings = {
       });
     } finally { db.close(); }
   },
+  folderReadmeText() {
+    return `# Access Lens evidence folder
+
+This folder contains accessibility scan evidence and reviewer decisions. Files describe recorded page states, not a certification that an entire site conforms to WCAG. Optional fields depend on the extension version and which tools ran. Read each file's **schemaVersion** and **tool.version** before importing it.
+
+## Files in this folder
+
+HASH and ID in the filename patterns below stand for the identifiers in actual filenames.
+
+| File | Purpose |
+| --- | --- |
+| access-lens-HASH.json | Latest saved report for a page/state identity. Later saves can replace this working report after preserving earlier evidence. The hash is an identifier, not an authentication signature. |
+| sitemap.json | Recorded page/state coverage, links and attempt summaries. Includes recorded pages only; it is not proof of a complete crawl. |
+| access-lens-history/snapshot-ID.json | Preserved snapshot wrapper containing a report and event summaries. |
+| access-lens-history/bundle-ID.json | Compact preserved evidence: shared technical payloads, review states, snapshots and events. |
+| readme.md | This field guide. An existing README is preserved rather than overwritten. |
+
+Times such as **scannedAt**, **recordedAt**, **finishedAt**, **checkedAt** and **observedAt** are ISO 8601 timestamps, normally UTC (ending in Z). Times shown in the extension may be localized. Missing optional fields mean not recorded, not a zero result or a pass.
+
+## Page-report fields (scan schema 2.1; legacy 2.0 is also readable)
+
+| Field | Meaning |
+| --- | --- |
+| schemaVersion | Format version of this report, distinct from the extension version. |
+| tool | Scanner identity/version and engine metadata. These describe the evaluation tool, not the scanned application's build. |
+| scanId | Unique identifier for this scan. Decisions, observations and verification records refer to it. |
+| scannedAt | Time of the page-rule scan. Later measurements and decisions have their own timestamps. |
+| pagePath | Recorded origin and pathname. Credentials, query values and fragment values are removed. Hashed filenames do not hide the pathname inside the report. |
+| pageIdentity | Identity settings: pageKey, queryKeysUsed, hashRouteUsed and routeValuesExported. Route values are not exported. |
+| pageState | State key, slot, and observed counts of dialogs, selectedTabs and expandedControls. A slot distinguishes explicitly recorded states; it does not enumerate all possible states. |
+| attribution | Optional self-declared scan auditor. Null/missing means unknown. See attribution below. |
+| scope | Stated document/standard scope and limitations. Embedded frames and closed shadow roots require separate review. |
+| privacy | Declared content handling, including mode, alternativeTextIncluded, structuralLocatorsOnly, pagePathIncluded and queryAndFragmentIncluded. |
+| summary | Rule and element counts for the result buckets. Rule checks, element occurrences, unique elements and criterion counts are different measures. |
+| results | The page-rule results, grouped as violations, incomplete, passes and inapplicable. |
+| inventory | Informational features, alerts, structure, aria and order groups. Presence counts are not accessibility passes. |
+| completeness | Measured scope, exclusions, limits, asset readiness, DOM changes and durationMs. completed-for-scope refers only to the recorded scope. |
+| scanPasses | First/second-pass provenance: engines, considered/attempted/resolved checks, continuations and limitations. |
+| contrastAnalysis | Contrast candidate/resolution counts, viewport sweep coverage and interruption information. |
+| supplementalChecks | Bounded layout, interaction, content-inventory and reviewer-helper evidence. |
+| textSpacingTest | Text-spacing run, settings, observations, overrideProblems, limits and restoration-related outcome. |
+| keyboardTest | Recorded keyboard traversal, focus/visibility observations and an optional human assessment. |
+| manualChecks | Reviewer decisions keyed by criterion or scope-check ID. |
+| wcagCoverage | Derived criterion/scope coverage and pending-review summary. It does not replace the underlying findings or reviewer records. |
+| comparison | New, remaining and noLongerDetected findings compared with the earlier baseline. No longer detected is not the same as verified fixed. |
+| findingVerifications | Explicit reviewer confirmations/withdrawals about particular earlier findings. Recurring failures remain visible. |
+
+## Result buckets and rule/element records
+
+- **violations**: the automated engine detected a failing rule condition.
+- **incomplete**: a measurement was unresolved or needs human review; it is not a confirmed failure.
+- **passes**: that automated rule condition passed for the tested elements/state. This is not a whole-criterion or whole-page pass.
+- **inapplicable**: the rule had no matching targets. This alone does not establish criterion-wide N/A.
+
+Each rule includes **id**, **help**, **description**, **impact**, **tags** and **nodes**. Tags map rule evidence to WCAG criteria; one rule can map to multiple criteria. **impact** is the engine's severity classification.
+
+A node's **target** is a structural locator array. A single item is a DOM selector path; additional items cross supported open shadow roots. Locators describe a particular DOM state and can become stale. **locatorAvailable: false** means no usable structural target was preserved. Rescan a changed page to refresh locations.
+
+Node flags such as **elementType**, **role**, **focusable**, **disabled**, **labelPresent**, **labelReferencePresent**, **descriptionReferencePresent** and **altPresent** record structure/presence. **states** records constrained ARIA states. **relationships** records parent/label/ARIA-reference targets and reference resolution. **measurements** contains numeric/style observations, not page text.
+
+Rule checks inside **any**, **all** and **none** contain check IDs, impact and supported measurement/provenance fields. **secondPass** explains whether additional measurement was attempted and whether it resolved the original gap. Contrast data can include **fgColor**, **bgColor**, **contrastRatio**, **expectedContrastRatio**, unsupported-effect reasons, occlusion, text-run summaries and optional numeric/color diagnostics. Colors use the recorded measurement representation; ratios are contrast ratios. No persisted screenshot is required to interpret these numeric results.
+
+## Status values: read them in context
+
+| Value | Meaning |
+| --- | --- |
+| completed / completed-for-scope | The run finished within its measured scope, including its stated limits. Not an automatic WCAG pass. |
+| limited | Useful evidence was collected, but a limit, verification gap or contextual review remains. |
+| interrupted | The run stopped before finishing. Retained observations may be partial. |
+| unavailable | A required driver/capability was missing, or a focus-dependent check was deferred to a full scan. Read reason. |
+| needs-review / incomplete | More interpretation or measurement is required; no failure is assumed. |
+| no-indicators-detected | That bounded inventory found no indicators. It does not establish complete absence. |
+| not-tested | No reviewer decision/evaluation is recorded for that part. Automated evidence may still exist. |
+| pass / fail | A recorded reviewer decision, or the documented outcome of a particular measurement. The containing field determines the scope. |
+| not-applicable | A recorded manual decision or supported automatic applicability result for the scanned DOM state. See its provenance. |
+| needs-revalidation | An earlier decision/evidence is stale, belongs to an older scan, or predates relevant new measurements. |
+| scope-limited | A decision is recorded, but the necessary page/scope review remains incomplete. |
+
+**reason** explains a status, for example a budget limit, style override that could not be verified, lost focus, viewport restoration problem, or requires-focused-scan. **truncated: true** means some candidates/elements were not retained or inspected. **observationLimit** and **elementLimit** are the selected budgets; zero removes that particular budget. **inspectedElements** / **sampledElements** report the measured population. An observation count is not necessarily a distinct-element count.
+
+The 16 additional automatic check groups are batches, separate from the configured page-rule scan. Dialog, feedback and reviewer-helper observations can be collected later. A group count is not the total number of individual rules or element checks.
+
+## Supplemental evidence
+
+**supplementalChecks.automaticRun** contains startedAt, finishedAt, overall status, and **tests** entries with id, status and reason. **guidedChecks** lists interactions/reviews that remain outside that automatic batch.
+
+**supplementalChecks.checks** contains records with id, name, criteria, recordedAt/finishedAt, optional runId/scanId, status, reason, bounds, **reviewRequired** and **completeEnumeration**. **observations** is an array of target + measurements records. **reviewRequired: true** and **completeEnumeration: false** explicitly retain the need for review.
+
+Measurement fields vary by test. Common groups are:
+
+- Layout: viewportWidth, left/right, horizontal/vertical clipping, excessX/excessY, beforeExcessX/Y, afterExcessX/Y, hiddenAfterLayout and twoDimensionalCandidate. Geometry is in CSS pixels unless a field explicitly says otherwise. A table/map exception candidate is not an accepted exception.
+- Text settings: expectedPx, actualPx, property, settings and overrideProblems. font-relative spacing settings are documented in the run; numeric applied/expected values are measurements, not text content.
+- CSS reading order: cssOrder and tabIndex identify reordered candidates. They do not decide whether the resulting sequence is meaningful.
+- Media/animation: presence, controls, muted/paused/autoplay, track readiness/errors, cue counts, durationSeconds, durationMs, iterations/infinite and reduced-motion flags. Presence does not prove alternative/caption accuracy or flash safety.
+- Links/forms/structure: native/declared roles, field state, error/description-reference presence and resolution, live-region flags, visibility, stateChanged and phase. These do not contain field values or message text.
+- Orientation/stylesheets: inspectedRules, orientationRules, hidingRules, rotatingRules and unreadableSheets.
+- Page-set/process: pagesCompared, navigation/identification/help/heading differences, journeyStep, phase and replayApproved. Replaying a selected checkpoint does not establish process completeness.
+
+Special runs can include **stateMeasurements**, **dialogMeasurements**, **target**, **popupTarget**, **triggerTarget**, **selectionSource**, **initialPopupVisible**, **windowMs**, **zoomFactor**, **originalZoomFactor** and **zoomRestored**. Their **phase** and **step** identify the observation within the interaction. Focus, visibility and Escape observations require contextual review; a completed sequence is not a criterion approval.
+
+**automaticApplicability** records source, scope, status, reasonCode, recordedAt and criteria. Current DOM-based results can mark media criteria N/A when no media is observed, or 1.3.5 N/A when no input fields are observed, subject to scope/limits and conflicting evidence. They apply only to the scanned state and do not fabricate a human decision. **applicabilityInvalidatedAt** marks subsequent page changes; **applicabilityReopened** lists reopened criteria. Rescan if a click or later load adds relevant content.
+
+**applicabilitySuggestions** are unconfirmed suggestions with an ID, reasonCode, scope and requiresAuditorConfirmation flag. Older **applicabilityScope** records preserve an auditor's scope confirmation. Suggestions and automatic observations have different provenance.
+
+**samplingPlans** preserve explicit representative-sample approvals: id, familyId, groupId, scanId/pageKey/stateKey, approvedAt, source, scope, attribution and members with structural target, variant and selected. A sample is not proof that every variant/state works.
+
+## Reviewer-assistance records
+
+Checks named **review-helper-ID** store evidence for the nine remaining review helpers. They keep **reviewRequired: true** and **completeEnumeration: false**; collecting a helper does not approve its criterion/scope.
+
+- **phase: review-summary**: structural candidate count, embeddedFrames, openShadowRoots, savedPageCount, visitedStateCount, pendingStateCount, processStepCount, checkpointCount and supportObservationCount as relevant. These describe loaded/observed records, not all possible pages/states.
+- **phase: structure-candidate**: target, visible, headingLevel/headingLevelJump, label/name/reference presence, declared-shortcut/access-key presence, and supported media/control flags. Read headings, labels and instructions on the live page; their text is not stored.
+- Global listener counts: keyboardListenerCount, motionListenerCount and orientationListenerCount, with listenerInventoryAvailable. Counts can include tooling and do not prove a particular shortcut or device behavior. Handler-property flags distinguish property presence from a full integration test.
+- **phase: shortcut-observation**: observedCharacterEvents, preventedCharacterEvents, focusChangeEvents and domChangeEvents. Editable-field typing is ignored, characters are not stored, and the observer sends no input. Effects require the reviewer's interpretation.
+- **phase: support-result**: browserFamily, assistiveTechnology, reviewOutcome and observedAt. These are selected controlled values for a manually tested combination, not proof that the extension operated that assistive technology. Newer observations update the same combination; equally dated conflicting outcomes can remain visible for re-testing.
+
+The five scope IDs are **scope-pages**, **scope-processes**, **scope-support**, **scope-interference** and **scope-set**. The individual helper criteria are **1.3.3**, **2.1.4**, **2.4.6** and **2.5.4**. A final reviewer decision is stored separately in manualChecks.
+
+## Manual decisions, attribution and verification
+
+**manualChecks** maps criterion IDs (for example 1.4.10) and scope IDs to **status**, **checkedAt** and **attribution**. Older compatibility checklist keys can also occur. A manual pass does not clear an automated failure.
+
+**elementReviews** optionally records reviewId, scanId, target, status, checkedAt, attribution and a constrained notApplicableReason. An element decision does not approve the whole criterion. **applicabilityDecision** preserves suggestionId, reasonCode and the supporting scanId for an explicitly confirmed suggestion.
+
+**attribution** is either unknown/null or contains auditorId, firstName, lastName, identityType: self-declared and authenticated: false. These disclosed reviewer names are an exception to technical content-free evidence; they are not authenticated identities or application-user accounts.
+
+**findingVerifications** ties an explicit confirmation/withdrawal to a specific finding and its source scan, with a decision time/actor. **verified-fixed** is a reviewer confirmation, not an automatic consequence of noLongerDetected. Original evidence and recurring failures remain meaningful.
+
+## Keyboard traversal
+
+**keyboardTest** identifies the run, startedAt/finishedAt, scannedAt/pageStateKey, mode, stepsPerDirection, status, reason, limitations and reviewRequired. **entries** records step, elapsedMs, direction, structural target, boundary, documentFocused, flags, rectangle, indicator and optional visibility sampling counts. Visibility may contain method, sampledPoints, visiblePoints, coveredPoints, unknownPoints and outsideViewportPoints. These are hit-test observations, not a pixel-perfect occlusion measurement.
+
+Recorded traversal key names are constrained to **Start**, **Tab** and **Shift+Tab**. Separate shortcut observation stores counts only. **assessment** is the human keyboard-review decision with checkedAt, runId and attribution. **freshTraversalAfter** indicates a required fresh traversal after conflicting/ambiguous earlier evidence.
+
+## Derived WCAG coverage
+
+**wcagCoverage** includes standard, level, total, counts, criteria, scopeChecks, keyboardEvidence, scope, reviewComplete and conformanceEstablished. Each criterion contains id/level/name/reference/instruction, method, rule IDs by result bucket, supplemental evidence summaries, elementCoverage, manual decision and derived status. Some also include automaticApplicability or applicabilitySuggestion.
+
+**elementCoverage** distinguishes ruleElementChecks, uniqueLocatedTargets, uniqueCandidateTargets, uniqueObservedTargets, unlocated checks, unavailable node lists, additionalCandidateChecks and candidateEnumerationLimited. **completeAutomatedCoverage: false** and **relevantElementEnumeration: not-established** prevent these counts being mistaken for complete criterion evaluation.
+
+**reviewComplete** describes the recorded decisions and scope requirements. **conformanceEstablished** remains false: an automated result summary is not a WCAG conformance claim. Preserve the underlying evidence when interpreting coverage.
+
+## Sitemap and site-summary fields
+
+**sitemap.json** uses schemaVersion 1.0, generatedAt, coverage, nodes and limitations. Nodes can contain id, parent, path, linked, dateAdded, states and attempts. IDs and state keys are hashes; path is the recorded pathname. States summarize recorded scans, pending review, manual/automated findings, rules/patterns and freshness. Attempts can record interrupted/failed/excluded visits without a completed scan.
+
+**complianceAt** is a historical recorded-review milestone computed from recorded states. It can retain an earlier time after later issues appear and does not establish current WCAG conformance. Unvisited/unrecorded states remain outside the map's evidence.
+
+A separately exported site-review report has reportType **site-review**, sitePath, generatedAt, source/coverage summaries and grouped page/state findings. Source-limit and partial flags describe missing, unreadable, oversized, queued or excluded data.
+
+## Preserved snapshots and compact bundles
+
+A **preserved-snapshot** wrapper contains schemaVersion 1.0, reportType, id, filename, recordedAt, report, events and optional sourceSnapshotIds. **report** is the complete supported scan record described above. **sourceSnapshotIds** links transformed/migrated staging copies to their source identities; original folder files are not silently rewritten.
+
+A **compact-preserved-evidence** bundle uses schemaVersion 2.0 or 3.0 and contains **bundleId**, **payloads**, **snapshots**, **events**, and (for 3.0) **values**:
+
+- payloads entries pair payloadId with shared technical report data. Identical technical data can be stored once.
+- snapshots entries contain id, filename, recordedAt, payloadId, reviewState and optional sourceSnapshotIds.
+- reviewState holds manualChecks, wcagCoverage, findingVerifications and keyboardAssessment where recorded, separate from shared technical payloads.
+- values is a typed shared-value dictionary used by the packed 3.0 format. Use Access Lens's supported expansion/validation tooling rather than treating packed values as an ordinary page report.
+- events describe preserved scan/review/assessment/verification evidence using eventId, eventType, occurredAt, snapshot/scan references and the relevant constrained payload. Their event type determines which optional fields appear.
+
+Snapshot, payload and bundle IDs are content identifiers used for consistency/read-back verification. They are not digital signatures authenticating a person. Keep latest reports, the sitemap and preserved history together when transferring an evidence folder.
+
+## Privacy and interpretation
+
+New technical evidence is content-free: structure, constrained flags, counts, supported measurements and reviewer choices are retained instead of page text, field values, pressed shortcut characters, sensor readings, credentials or raw screenshots. The scanner can analyze content transiently to perform its checks. Page addresses and optional self-declared auditor names remain as described above. Older files may declare a different privacy mode; their schema/privacy metadata must be read rather than assumed to match newer files.
+
+For every finding, use its scan/state identity, time, source, limits and review provenance together. Missing fields, zero candidates, an inapplicable rule, a limited run or an old decision must not be silently converted into a full-page pass.
+`;
+  },
+  async ensureFolderReadme(directory) {
+    const write=async()=>{
+      try{
+        for(const name of ['readme.md','README.md']){
+          try{await directory.getFileHandle(name);return {existing:true};}catch(error){if(error.name!=='NotFoundError')throw error;}
+        }
+        if(typeof directory.entries==='function')for await(const [name,entry] of directory.entries())if(name.toLowerCase()==='readme.md'){if(entry.kind!=='file')throw new Error();return {existing:true};}
+        const handle=await directory.getFileHandle('readme.md',{create:true});
+        // A file created by another writer while we checked is preserved.
+        if((await handle.getFile()).size)return {existing:true};
+        let stream;
+        try{
+          stream=await handle.createWritable();await stream.write(this.folderReadmeText());await stream.close();
+          return {created:true};
+        }catch(error){
+          await stream?.abort().catch(()=>{});
+          // Remove only our failed, empty first-write placeholder so retry can
+          // create the guide. A pre-existing empty README returned above.
+          try{if(!(await handle.getFile()).size)await directory.removeEntry('readme.md');}catch{}
+          throw error;
+        }
+      }catch{throw this.failure('README_WRITE');}
+    };
+    const operation=(this.folderReadmeSave||Promise.resolve()).catch(()=>{}).then(()=>globalThis.navigator?.locks?.request?navigator.locks.request('access-lens-folder-readme',write):write());
+    this.folderReadmeSave=operation;
+    try{return await operation;}finally{if(this.folderReadmeSave===operation)delete this.folderReadmeSave;}
+  },
   async saveSitemap(site) {
     // All sites share one filename. Serialize writes and read the latest map
     // inside the lock so overlapping scan completions cannot write stale data.
@@ -508,6 +723,7 @@ globalThis.accessLensSettings = {
     if (!settings.directory) return { download: true };
     if (await settings.directory.queryPermission({ mode: 'readwrite' }) !== 'granted') throw this.failure('FOLDER_PERMISSION');
     const report = accessLensFeatures.sitemapExport(await this.sitemap(site), settings.staleDays);
+    await this.ensureFolderReadme(settings.directory);
     const file = await settings.directory.getFileHandle('sitemap.json', { create: true });
     const stream = await file.createWritable();
     try {
@@ -547,6 +763,7 @@ globalThis.accessLensSettings = {
     await this.mergeSavedReview(report, file, previous => this.retainSnapshot(previous, filename), settings.staleDays, resolutionGuard);
     if (globalThis.accessLensWorkflow?.coverage) report.wcagCoverage = accessLensWorkflow.coverage(report, settings.staleDays);
     await this.retainSnapshot(report, filename);
+    await this.ensureFolderReadme(settings.directory);
     const stream = await file.createWritable();
     try {
       await stream.write(JSON.stringify(report, null, 2));

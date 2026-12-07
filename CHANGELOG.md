@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.1.0 — 2026-12-06
+
+### Scan first and keep working
+
+- Opening Access Lens starts a scan and opens Review. The Wizard remains available as an optional guide.
+- Clarified the difference between the 71 configured page rules and 16 additional automatic-check groups. Grouped automatic results into completed, limited, interrupted, and unavailable sections.
+- Added a scan progress bar, named stages, cancellation, and individual retries for limited or interrupted checks.
+- Added Background scan for page rules, inventories, and supported text-layout checks while working in other tabs. Focus-dependent checks are deferred to Full scan.
+- Added structural observations of form feedback and changed page states, with Scan changed state for revealed content. Newly opened dialogs receive keyboard probes in Full mode; Background mode queues them for review. Follow-up observation can be paused.
+
+### Clearer findings and supported reviews
+
+- Made reflow and other layout candidates available directly in Review, with element-by-element navigation, measurements, and recorded decisions.
+- Replaced long selectors in primary finding descriptions with HTML structure and page highlights. Locating elements preserves the current review task; technical evidence remains available separately.
+- Automatically mark supported media and input-purpose checks N/A when the relevant elements are absent from the scanned state and the inspected scope supports that conclusion. Page changes invalidate these conclusions; rescan when content is added.
+- Show criteria with automatic evidence under Needs review while preserving their remaining manual steps. Added CSS reading-order observations.
+- Added helpers for page/state coverage, complete processes, browser/assistive-technology support, non-interference, page-set review, sensory instructions, character shortcuts, headings and labels, and motion actuation.
+- Added a saved browser/assistive-technology matrix, bounded user-driven shortcut observation, and motion-listener inventories. Helpers preserve human decisions separately and do not capture page text, entered values, pressed characters, or sensor readings.
+
+### Saving and release information
+
+- The first report, sitemap, or preserved-history save creates readme.md in the selected evidence folder, explaining file formats, fields, statuses, measurements, and privacy boundaries.
+- Preserve existing README files, including case variants and empty files. Coordinate concurrent first saves and retain queued reports when guide creation needs retrying.
+- Updated extension, package, inspector, and report tool versions to 2.1.0. Existing report schema versions remain unchanged.
+- Simplified both README editions and added background-scanning, assistive-technology-review, and reading-order keywords. Existing finding categories remain appropriate.
+- Added regression coverage for scan-first review, progress and background behavior, follow-up observations, review helpers, and evidence-folder guides.
+
 ## 2.0.0 — 2026-12-05
 
 ### More checks in one scan

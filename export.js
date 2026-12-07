@@ -403,10 +403,14 @@ globalThis.accessLensExport = (report, address = report.page?.url || location.hr
 
 // Separate machine observation; never a human criterion decision.
 globalThis.accessLensAutomaticApplicability = value => {
-  const criteria = ['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5'];
-  if (!Array.isArray(value) || value.length > 1) throw new Error('Invalid automatic applicability.');
+  if (!Array.isArray(value) || value.length > 2) throw new Error('Invalid automatic applicability.');
+  const seen=new Set();
   return value.map(item => {
-    if (!item || Object.keys(item).some(key => !['source','scope','status','reasonCode','recordedAt','criteria'].includes(key)) || item.source !== 'automatic-static-document' || item.scope !== 'observed-static-page-state' || !['no-media-observed','not-applicable'].includes(item.status) || item.reasonCode !== 'no-media-in-inert-document' || !Number.isFinite(Date.parse(item.recordedAt)) || JSON.stringify(item.criteria) !== JSON.stringify(criteria)) throw new Error('Invalid automatic applicability.');
+    const current=item?.source==='automatic-dom-scan',input=current&&item.reasonCode==='no-input-fields-in-scanned-dom';
+    const criteria=input?['1.3.5']:['1.2.1','1.2.2','1.2.3','1.2.4','1.2.5',...(current?['1.4.2']:[])];
+    const reason=input?'no-input-fields-in-scanned-dom':current?'no-media-in-scanned-dom':'no-media-in-inert-document';
+    if (!item || Object.keys(item).some(key => !['source','scope','status','reasonCode','recordedAt','criteria'].includes(key)) || !['automatic-static-document','automatic-dom-scan'].includes(item.source) || item.scope !== (current ? 'observed-page-state' : 'observed-static-page-state') || !['no-media-observed','not-applicable'].includes(item.status) || item.reasonCode !== reason || !Number.isFinite(Date.parse(item.recordedAt)) || JSON.stringify(item.criteria) !== JSON.stringify(criteria) || seen.has(input?'input':'media')) throw new Error('Invalid automatic applicability.');
+    seen.add(input?'input':'media');
     return {source:item.source,scope:item.scope,status:item.status,reasonCode:item.reasonCode,recordedAt:new Date(item.recordedAt).toISOString(),criteria:[...criteria]};
   });
 };

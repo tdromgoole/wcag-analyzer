@@ -5,6 +5,8 @@ const fs = require('node:fs');
 async function load(page) {
   await page.goto('http://127.0.0.1:4178');
   for (const file of ['save-settings.js', 'recovery.js']) await page.addScriptTag({ path: path.resolve(file) });
+  // Archive mocks represent an already documented folder; real README creation is covered separately.
+  await page.evaluate(()=>{accessLensSettings.ensureFolderReadme=async()=>({existing:true});});
 }
 
 test('coalescing and deleting pending saves never loses earlier scan or review snapshots', async ({ page }) => {

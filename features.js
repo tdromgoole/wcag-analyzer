@@ -54,7 +54,7 @@ globalThis.accessLensFeatures = {
     return { runOnly: { type: 'rule', values: [...rules.map(rule => rule.ruleId), 'aria-dialog-name'] }, iframes: false };
   },
   async runAxe(context, options = {}) {
-    const { signal, allowScroll = true, ...engineOptions } = options;
+    const { signal, allowScroll = true, background = false, ...engineOptions } = options;
     signal?.throwIfAborted();
     // Excluding our DOM from axe does not exclude it from browser hit testing.
     // Remove the fixed inspector and all shadow overlays from rendering while
@@ -84,7 +84,7 @@ globalThis.accessLensFeatures = {
     try {
       const results = await axe.run(context, { ...engineOptions, ...this.scanOptions() });
       signal?.throwIfAborted();
-      await this.secondPass(results, { signal, allowScroll });
+      if (!background) await this.secondPass(results, { signal, allowScroll });
       signal?.throwIfAborted();
       results.accessLensEngineDiagnostics = diagnostics;
       return results;
@@ -99,14 +99,30 @@ globalThis.accessLensFeatures = {
       if (console.warn === capture) console.warn = original;
     }
   },
-  async runAutomaticChecks(report, { signal, limits = {}, drivers = {}, onProgress = () => {} } = {}) {
+  async runAutomaticChecks(report, { signal, limits = {}, drivers = {}, onProgress = () => {}, background = false, only = null } = {}) {
     const checks = globalThis.accessLensChecks;
     if (!checks) return;
     report.supplementalChecks ||= { checks: [] };
+    const supportedStages=new Set('extended-inventory components orientation-portrait orientation-landscape reflow text-resize text-spacing browser-zoom-2 browser-zoom-4 listener-interaction state-contrast link-cues declared-tooltips bypass-behavior page-set-comparison keyboard'.split(' '));
+    if(only&&(!Array.isArray(only)||!only.length||only.length>16||only.some(id=>!supportedStages.has(id))))throw new Error('Unsupported automatic check selection.');
+    const previousRun = only ? structuredClone(report.supplementalChecks.automaticRun) : null;
+    const selected = only ? new Set(only) : null;
+    let activeStage; const replaced = new Set();
     const run = report.supplementalChecks.automaticRun = { startedAt: new Date().toISOString(), status: 'running', tests: [] };
     const address = location.href;
     const guard = () => { signal?.throwIfAborted(); if (location.href !== address) throw new Error('Page changed during automatic checks.'); };
     const keep = check => {
+      if (selected && !replaced.has(activeStage)) {
+        const outputs = {'extended-inventory':['orientation-rules','scope-evidence','alternative-patterns','media-readiness','timing-motion'],components:['layout-components'],'declared-tooltips':['tooltip-interaction']};
+        const ids=outputs[activeStage] || [check.id];
+        report.supplementalChecks.checks=report.supplementalChecks.checks.filter(item=>{
+          if (!ids.includes(item.id)) return true;
+          if (item.id==='browser-zoom') return item.zoomFactor!==check.zoomFactor;
+          if (activeStage==='declared-tooltips') return item.selectionSource==='auditor-selected-pair';
+          return false;
+        });
+        replaced.add(activeStage);
+      }
       if (check.id === 'text-spacing') report.textSpacingTest = check;
       else {
         // Text resize shares the supplemental observation format used by the layout batch.
@@ -119,18 +135,25 @@ globalThis.accessLensFeatures = {
       }
       return check;
     };
+    const total = selected ? selected.size : globalThis.accessLensAutomation ? 16 : 11;
+    const focusedChecks = new Set(['orientation-portrait','orientation-landscape','reflow','browser-zoom-2','browser-zoom-4','listener-interaction','state-contrast','link-cues','declared-tooltips','bypass-behavior','keyboard']);
     const task = async (id, action) => {
-      guard(); onProgress(id);
+      if (selected && !selected.has(id)) return;
+      activeStage=id;
+      guard(); onProgress(id, {completed:run.tests.length,total,phase:'started'});
       const entry = { id, status: 'unavailable', reason: 'driver-unavailable' }; run.tests.push(entry);
       try {
+        if (background && focusedChecks.has(id)) { entry.reason = 'requires-focused-scan'; return; }
         if (!action) return;
         const result = await action(); guard();
         entry.status = result?.status === 'interrupted' ? 'interrupted' : result?.status === 'limited' || result?.truncated ? 'limited' : 'completed';
         entry.reason = result?.reason || 'measurements-recorded';
         if (result?.reason === 'restoration-failed') throw Object.assign(new Error('Restore the test viewport before scanning again.'), { code: 'RESTORATION_FAILED' });
       } catch (error) {
-        if (signal?.aborted || location.href !== address || error.code === 'RESTORATION_FAILED') throw error;
+        if (signal?.aborted || location.href !== address || error.code === 'RESTORATION_FAILED') { entry.status='interrupted';entry.reason=signal?.aborted?'stopped-by-user':'measurement-interrupted';throw error; }
         entry.status = 'unavailable'; entry.reason = 'measurement-unavailable';
+      } finally {
+        onProgress(id, {completed:run.tests.length,total,phase:'finished'});
       }
     };
     try {
@@ -190,6 +213,12 @@ globalThis.accessLensFeatures = {
       if (run.status === 'running') run.status = 'interrupted';
       run.finishedAt = new Date().toISOString();
       run.guidedChecks = ['pointer-cancellation', 'form-feedback', 'dialog-behavior', 'custom-tooltip-pairs', 'complete-process-scope', 'manual-review'];
+      if (previousRun) {
+        for(const id of selected)if(!run.tests.some(test=>test.id===id))run.tests.push({id,status:'unavailable',reason:'module-unavailable'});
+        const attempts=new Map(run.tests.map(test=>[test.id,test]));
+        run.tests=[...(previousRun.tests || []).map(test=>attempts.get(test.id)||test),...run.tests.filter(test=>!previousRun.tests?.some(prior=>prior.id===test.id))];
+        if (run.status!=='interrupted') run.status=run.tests.some(test=>test.status!=='completed')?'limited':'completed';
+      }
     }
   },
   async resolveLinks(results) {
@@ -490,11 +519,11 @@ globalThis.accessLensFeatures = {
       limitations: ['Repeated rule/structural patterns are candidates for a shared fix, not proof of a shared source component.', 'Counts cover recorded states, not a complete site crawl. Page identifiers are hashes.'] };
   },
   automationName(id) {
-    return ({ 'extended-inventory':'Orientation, image alternatives, media and timing',components:'Component discovery','orientation-portrait':'Portrait layout','orientation-landscape':'Landscape layout',reflow:'Reflow at 320px','text-resize':'Text at 200%','text-spacing':'Text spacing','browser-zoom-2':'Browser zoom at 200%','browser-zoom-4':'Browser zoom at 400%','browser-zoom':'Browser zoom','listener-interaction':'Interactive control discovery','state-contrast':'Hover and focus contrast','link-cues':'Active link distinction','declared-tooltips':'Declared tooltip behavior','tooltip-interaction':'Tooltip observations','bypass-behavior':'Skip-link activation and focus','page-set-comparison':'Selected-page comparison',keyboard:'Keyboard traversal','keyboard-changes':'Changes during keyboard navigation','alternative-patterns':'Grouped image alternatives','orientation-rules':'Orientation CSS evidence','media-readiness':'Media tracks and controls','timing-motion':'Timing and motion inventory','scope-evidence':'Scope and technology inventory','process-journey':'Process checkpoints','layout-components':'Repeated component evidence' })[id] || 'Unrecognized automatic check';
+    return ({ 'extended-inventory':'Orientation, image alternatives, media and timing',components:'Component discovery','orientation-portrait':'Portrait layout','orientation-landscape':'Landscape layout',reflow:'Reflow at 320px','text-resize':'Text at 200%','text-spacing':'Text spacing','browser-zoom-2':'Browser zoom at 200%','browser-zoom-4':'Browser zoom at 400%','browser-zoom':'Browser zoom','listener-interaction':'Interactive control discovery','state-contrast':'Hover and focus contrast','link-cues':'Active link distinction','declared-tooltips':'Declared tooltip behavior','tooltip-interaction':'Tooltip observations','bypass-behavior':'Skip-link activation and focus','page-set-comparison':'Selected-page comparison',keyboard:'Keyboard traversal','keyboard-changes':'Changes during keyboard navigation','alternative-patterns':'Grouped image alternatives','orientation-rules':'Orientation CSS evidence','media-readiness':'Media tracks and controls','timing-motion':'Timing and motion inventory','scope-evidence':'Scope and technology inventory','process-journey':'Process checkpoints','layout-components':'Repeated component evidence','form-feedback':'Form and status feedback','dialog-behavior':'Modal dialog behavior' })[id] || 'Unrecognized automatic check';
   },
   automationEvidence(report) {
     const stages = new Set('extended-inventory components orientation-portrait orientation-landscape reflow text-resize text-spacing browser-zoom-2 browser-zoom-4 listener-interaction state-contrast link-cues declared-tooltips bypass-behavior page-set-comparison keyboard'.split(' '));
-    const checkIDs = new Set([...stages,'browser-zoom','tooltip-interaction','keyboard-changes','alternative-patterns','orientation-rules','media-readiness','timing-motion','scope-evidence','process-journey','layout-components']);
+    const checkIDs = new Set([...stages,'form-feedback','dialog-behavior','browser-zoom','tooltip-interaction','keyboard-changes','alternative-patterns','orientation-rules','media-readiness','timing-motion','scope-evidence','process-journey','layout-components']);
     const rank = {completed:0,limited:1,unavailable:2,interrupted:3}, tests = new Map(), measurements = new Map();
     const source = report.supplementalChecks?.automaticRun, batchRecorded = Array.isArray(source?.tests);
     let unsupportedEntries = 0;

@@ -1,7 +1,7 @@
 {
   "name": "wcag-analyzer",
-  "version": "2.0.0",
-  "description": "Guided website accessibility reviews with an audit wizard, practical testing tools, and local reports",
+  "version": "2.1.0",
+  "description": "Scan websites for accessibility issues, work through guided reviews, and save reports locally",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
@@ -45,7 +45,10 @@
     "tooltip-testing",
     "page-consistency-review",
     "process-recording",
-    "approved-process-replay"
+    "approved-process-replay",
+    "background-accessibility-scanning",
+    "assistive-technology-review",
+    "reading-order-testing"
   ],
   "author": "",
   "license": "ISC",

@@ -34,6 +34,9 @@ test('optional element reviews preserve attribution/history, block failures and 
  expect(restored.checklist['2.1.1'].elementReviews[0].status).toBe('fail');
  expect(restored.checklist['2.1.1'].elementReviews[0].attribution.firstName).toBe('Synthetic');
  await decision.selectOption('pass');await expect(decision).toBeEnabled();
+ // Active first-run evidence needs a page-scope review before criterion approval.
+ await expect(ui.locator('.criterion-evidence[data-criterion="2.1.1"]')).toContainText(/^scope-limited ·/);
+ await ui.locator('[data-check="scope-pages"]').selectOption('pass');
  await expect(ui.locator('.criterion-evidence[data-criterion="2.1.1"]')).toContainText(/^pass ·/);
  await decision.selectOption('not-tested');await expect(decision).toBeEnabled();
  await expect(ui.locator('.criterion-evidence[data-criterion="2.1.1"]')).toContainText(/^needs-review ·/);

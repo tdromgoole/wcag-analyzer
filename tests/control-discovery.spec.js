@@ -166,7 +166,7 @@ test('keyboard cleanup keeps debugger ownership until detach completes and rejec
   expect((await keyboard.handle({ action: 'begin', filename }, sender)).error).toContain('discovery');
 });
 
-test('inspector starts discovery only on request, records evidence and supports cancellation without changing scans', async ({ page }) => {
+test('inspector runs initial discovery, supports explicit retries and cancels without changing scans', async ({ page }) => {
   await page.goto(sender.url);
   const cdp = await page.context().newCDPSession(page), app = worker(cdp);
   let calls = 0;
@@ -183,9 +183,9 @@ test('inspector starts discovery only on request, records evidence and supports 
   });
   try {
     for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js','checks.js','export.js','workflow.js','features.js','content.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
-    const ui = page.locator('#access-lens-extension'); await expect(ui.locator('#export')).toBeEnabled(); expect(calls).toBe(0);
+    const ui = page.locator('#access-lens-extension'); await expect(ui.locator('#export')).toBeEnabled(); expect(calls).toBe(1);
     await ui.locator('#viewSelect').selectOption('Additional checks'); await ui.locator('#runControlDiscovery').click();
-    await expect(ui.locator('#runControlDiscovery')).toBeEnabled(); expect(calls).toBe(1);
+    await expect(ui.locator('#runControlDiscovery')).toBeEnabled(); expect(calls).toBe(2);
     await expect(ui.locator('[data-check="listener-interaction"]')).toHaveCount(1);
     const saved = await page.evaluate(() => window.saved.at(-1));
     expect(saved.decisionsChanged).toBe(true); expect(saved.report.supplementalChecks.checks.find(check => check.id === 'listener-interaction').observations.length).toBeGreaterThan(0);
@@ -199,4 +199,16 @@ test('inspector starts discovery only on request, records evidence and supports 
     await ui.locator('[data-check="listener-interaction"]').evaluate(element => { element.open = true; element.scrollIntoView(); });
     await page.screenshot({ path: 'test-results/control-discovery-inspector.png' });
   } finally { await cdp.detach(); }
+});
+
+test('global listener inventory detects keyboard and motion registrations without source capture, sensor access or injected input',async({page})=>{
+ await page.goto(sender.url);await page.setContent('<main>PRIVATE_CONTENT</main>');
+ await page.evaluate(()=>{window.eventsActivated=0;window.addEventListener('devicemotion',()=>{});window.addEventListener('deviceorientation',()=>{});document.addEventListener('keydown',()=>eventsActivated++);});
+ const cdp=await page.context().newCDPSession(page),app=worker(cdp);
+ try{
+  const result=await app.driver.handle({action:'inventory',filename,report:report()},sender);
+  expect(result.error).toBeUndefined();expect(result.inventory).toMatchObject({status:'completed-for-scope',motionListenerCount:1,orientationListenerCount:1});expect(result.inventory.keyboardListenerCount).toBeGreaterThanOrEqual(1);
+  expect(JSON.stringify(result)).not.toMatch(/PRIVATE_|scriptId|handler|function/);expect(app.commands.some(method=>method.startsWith('Input.')||method.startsWith('Sensor.'))).toBe(false);
+  expect(await page.evaluate(()=>eventsActivated)).toBe(0);expect(app.detaches).toBe(1);expect(app.driver.session).toBeNull();
+ }finally{await cdp.detach();}
 });

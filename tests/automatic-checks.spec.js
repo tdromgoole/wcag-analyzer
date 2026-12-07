@@ -35,10 +35,12 @@ test('Scan page runs active checks sequentially, restores the browser, and prese
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['vendor/axe.min.js','inspection.js','checks.js','export.js','workflow.js','features.js','automation.js','contrast.js','state-contrast.js','keyboard.js','dialog.js','content.js'] });
     });
-    const ui = page.locator('#access-lens-extension'); await expect(ui.locator('#export')).toBeEnabled();
-    // Opening the inspector stays passive; the user's Scan page starts active tests.
-    await expect(ui.locator('#automaticCheckResults')).toHaveCount(0);
-    await ui.locator('#scan').click();
+    const ui = page.locator('#access-lens-extension');
+    // The first analyzer run includes active measurements without another scan.
+    await expect(ui.locator('#scanProgressPanel')).toBeVisible();
+    await expect(ui.locator('#scanProgress')).toHaveAttribute('max','18');
+    await expect(ui.locator('#export')).toBeEnabled({timeout:60000});
+    await expect(ui.locator('#viewSelect')).toHaveValue('Review');
     await expect(ui.locator('#automaticCheckResults')).toBeVisible({ timeout: 60000 });
     await expect(ui.locator('#scan')).toBeEnabled();
     const snapshots = await worker.evaluate(async () => Object.values(await accessLensSettings.retainedSnapshots()).map(entry => entry.report));
@@ -117,7 +119,7 @@ test('Scan page runs active checks sequentially, restores the browser, and prese
     await ui.getByRole('button',{name:'Stop process',exact:true}).click();
     const stoppedAt = Date.now();
     await ui.locator('#scan').click();
-    await ui.getByRole('button', { name: 'Stop automatic checks', exact: true }).click();
+    await ui.getByRole('button', { name: 'Stop scan', exact: true }).click();
     await expect(ui.locator('#scan')).toBeEnabled({ timeout: 5000 });
     expect(Date.now() - stoppedAt).toBeLessThan(5000);
     await expect.poll(() => page.evaluate(() => innerWidth)).toBe(before.width);
@@ -176,4 +178,24 @@ test('viewport restoration failures stop the batch instead of testing an altered
     return { zoomed, code, status: report.supplementalChecks.automaticRun.status };
   });
   expect(result).toEqual({ zoomed: false, code: 'RESTORATION_FAILED', status: 'interrupted' });
+});
+
+test('selected reflow retries replace their measurements while preserving other checks and stage outcomes',async({page})=>{
+  await setup(page);const original=page.viewportSize();
+  await page.exposeFunction('retryViewport',()=>page.setViewportSize({width:320,height:800}));
+  await page.exposeFunction('restoreRetryViewport',()=>page.setViewportSize(original));
+  const result=await page.evaluate(async()=>{
+    const now=new Date().toISOString();const untouched={id:'orientation-landscape',name:'Landscape',criteria:['1.3.4'],recordedAt:now,status:'completed-for-scope',observations:[],truncated:false};
+    const report={supplementalChecks:{checks:[untouched],automaticRun:{startedAt:now,finishedAt:now,status:'limited',tests:[{id:'orientation-landscape',status:'completed',reason:'measured-landscape'},{id:'reflow',status:'unavailable',reason:'driver-unavailable'}]}}};
+    const stages=[],drivers={resize:async profile=>{stages.push(profile);await retryViewport();},restoreViewport:restoreRetryViewport,zoom:async()=>{throw new Error('Unrelated zoom stage ran');}};
+    for(let index=0;index<2;index++)await accessLensFeatures.runAutomaticChecks(report,{only:['reflow'],drivers});
+    return {report,stages,untouched};
+  });
+  expect(result.stages).toEqual(['reflow','reflow']);
+  expect(result.report.supplementalChecks.checks.filter(check=>check.id==='reflow')).toHaveLength(1);
+  expect(result.report.supplementalChecks.checks.find(check=>check.id==='orientation-landscape')).toEqual(result.untouched);
+  expect(result.report.supplementalChecks.automaticRun.tests).toHaveLength(2);
+  expect(result.report.supplementalChecks.automaticRun.tests[0]).toEqual({id:'orientation-landscape',status:'completed',reason:'measured-landscape'});
+  expect(result.report.supplementalChecks.automaticRun.tests[1].status).toBe('completed');
+  expect(page.viewportSize()).toEqual(original);
 });

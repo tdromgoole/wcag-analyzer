@@ -11,14 +11,14 @@ test('supplementary evidence finds review candidates without exposing content or
     <main><span role="tooltip" id="PRIVATE_TOOLTIP">PRIVATE_HELP</span><a aria-describedby="PRIVATE_TOOLTIP" href="#PRIVATE_MISSING">PRIVATE_LINK</a><table><tr><td>PRIVATE_CELL</td></tr></table><p style="width:40px;height:10px;overflow:hidden;white-space:nowrap">PRIVATE_TEXT long text</p>
     <p style="position:absolute;left:2000px">Overflow</p><button id="PRIVATE_ID" tabindex="3">Button</button>
     <video width="100" height="50"></video><audio autoplay></audio><input type="email" name="PRIVATE_NAME" value="PRIVATE_VALUE">
-    <div style="animation:PRIVATE_ANIMATION 10s infinite;background:linear-gradient(black,white)">Animated</div><custom-private-name></custom-private-name></main>`);
+    <div style="animation:PRIVATE_ANIMATION 10s infinite;background:linear-gradient(black,white)">Animated</div><div style="display:flex"><span style="order:1">Sequence</span></div><custom-private-name></custom-private-name></main>`);
   await page.evaluate(() => {
     document.querySelector('custom-private-name').attachShadow({ mode: 'open' }).innerHTML = '<button tabindex="2">Shadow</button>';
     const host = document.createElement('div'); host.id = 'access-lens-extension';
     host.attachShadow({ mode: 'open' }).innerHTML = '<button tabindex="99">Inspector excluded</button>'; document.body.append(host);
   });
   const evidence = await page.evaluate(() => accessLensChecks.snapshot());
-  expect(evidence.checks).toHaveLength(14);
+  expect(evidence.checks).toHaveLength(15);
   for (const check of evidence.checks) {
     expect(check.status).toBe('needs-review');
     expect(check.observations.length).toBeGreaterThan(0);
@@ -79,7 +79,7 @@ test('inspector exports supplemental evidence and revalidates human reviews afte
   await ui.locator('[data-check="1.4.12"]').selectOption('pass');
   await expect(ui.locator('.criterion-evidence[data-criterion="1.4.12"]')).toContainText('pass');
   await ui.locator('#viewSelect').selectOption('Additional checks');
-  await expect(ui.locator('#additionalSummary')).toContainText('14 evidence checks');
+  await expect(ui.locator('#additionalSummary')).toContainText('16 evidence checks');
   await ui.locator('#runTextSpacing').click();
   await expect(ui.locator('.supplemental[data-check="text-spacing"]')).toHaveCount(1);
   await expect(ui.locator('#export')).toBeEnabled();
@@ -89,7 +89,7 @@ test('inspector exports supplemental evidence and revalidates human reviews afte
   const pending = page.waitForEvent('download'); await ui.locator('#export').click();
   let data = ''; for await (const chunk of await (await pending).createReadStream()) data += chunk;
   const report = JSON.parse(data);
-  expect(report.supplementalChecks.checks).toHaveLength(14);
+  expect(report.supplementalChecks.checks).toHaveLength(16);
   expect(report.textSpacingTest.reviewRequired).toBe(true);
   expect(report.wcagCoverage.criteria.find(c => c.id === '1.4.12').status).toBe('needs-revalidation');
   expect(report.wcagCoverage.reviewComplete).toBe(false);
@@ -265,4 +265,25 @@ test('table/grid discovery retains structure and shadow targets without cell dat
 for(const id of ['tables-broken-headers','tables-associated-headers'])test(`table discovery keeps laboratory ${id} for contextual review`,async({page})=>{
  const item=require('../laboratory/manifest.json').cases.find(item=>item.id===id);await page.goto('http://127.0.0.1:4178/laboratory/'+item.fixture);await page.addScriptTag({path:path.resolve('checks.js')});
  const check=await page.evaluate(()=>accessLensChecks.snapshot().checks.find(item=>item.id==='table-relationships'));expect(check.observations.length).toBeGreaterThan(0);expect(check.status).toBe('needs-review');
+});
+
+test('CSS order produces structural sequence observations without claiming a meaningful-sequence failure',async({page})=>{
+  await page.goto('http://127.0.0.1:4178');
+  await page.setContent('<main><div style="display:flex"><button style="order:2">PRIVATE_SECOND</button><button style="order:1">PRIVATE_FIRST</button></div></main>');
+  for(const file of ['checks.js','export.js','workflow.js','features.js','save-settings.js','recovery.js'])await page.addScriptTag({path:path.resolve(file)});
+  const result=await page.evaluate(()=>{
+    const snapshot=accessLensChecks.snapshot(),check=snapshot.checks.find(item=>item.id==='reading-order');
+    const report={schemaVersion:'2.1',scanId:crypto.randomUUID(),scannedAt:snapshot.recordedAt,pagePath:location.href,privacy:{mode:'content-free'},results:{violations:[],incomplete:[],passes:[],inapplicable:[]},supplementalChecks:snapshot};
+    return {check,coverage:accessLensWorkflow.coverage(report).criteria.find(item=>item.id==='1.3.2'),normalized:accessLensSettings.normalizeEvidence(report)};
+  });
+  expect(result.check.observations.map(item=>item.measurements.cssOrder)).toEqual([2,1]);
+  expect(result.coverage.status).toBe('needs-review');
+  expect(result.normalized.supplementalChecks.checks.find(item=>item.id==='reading-order')).toEqual(result.check);
+  expect(JSON.stringify(result)).not.toContain('PRIVATE_');
+  for(const file of [require.resolve('axe-core/axe.min.js'),path.resolve('inspection.js'),path.resolve('content.js')])await page.addScriptTag({path:file});
+  const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  await ui.locator('[data-queue=manual]').click();await ui.locator('#reviewTask').selectOption('criterion:1.3.2');
+  await ui.locator('[data-open-tool=reading-order]').click();
+  await expect(ui.locator('#evidence-reading-order')).toHaveAttribute('open','');
+  await expect(ui.locator('#evidence-reading-order')).toBeFocused();
 });

@@ -11,7 +11,7 @@ test('persistent navigation reaches a searchable catalog and opens the exact con
   await ui.locator('[data-workspace="Test tools"]').click();
   await expect(ui.locator('.workspace-nav')).toBeVisible();await expect(ui.locator('.review-nav')).toBeHidden();
   await expect(ui.locator('#findingFilter')).toBeHidden();await expect(ui.locator('.toolbar')).toBeHidden();
-  await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(28);
+  await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(38);
   await ui.locator('#toolSearch').fill('2.5.2');
   await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(1);
   await expect(ui.locator('#toolCatalog')).toContainText('Pointer cancellation');
@@ -20,7 +20,7 @@ test('persistent navigation reaches a searchable catalog and opens the exact con
   await expect(ui.locator('[data-workspace="Test tools"]')).toHaveAttribute('aria-pressed','true');
   await ui.locator('[data-workspace="Test tools"]').click();await expect(ui.locator('#toolSearch')).toHaveValue('2.5.2');
   await ui.locator('#toolSearch').fill('no-such-tool');await expect(ui.locator('#toolCatalog')).toContainText('No matching tools');
-  await ui.locator('#toolSearch').fill('');await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(28);
+  await ui.locator('#toolSearch').fill('');await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(38);
   await ui.locator('aside').screenshot({path:'test-results/workspace-catalog.png'});
 });
 
@@ -50,7 +50,7 @@ test('extended automation and process tools are discoverable without silently st
   const ui=await setup(page);
   await ui.locator('[data-workspace="Test tools"]').click();
   await ui.locator('[data-open-tool="alternative-patterns"]').click();
-  await expect(ui.locator('.results')).toContainText('Choose Scan page to collect this automatic evidence');
+  await expect(ui.locator('#evidence-alternative-patterns')).toHaveAttribute('open','');
   await expect(ui.locator('#scan')).toBeEnabled();
   await ui.locator('[data-workspace="Test tools"]').click();
   await ui.locator('[data-open-tool="journey"]').click();

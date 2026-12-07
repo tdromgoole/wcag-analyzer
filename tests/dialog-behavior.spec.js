@@ -154,3 +154,24 @@ test('cancellation releases the pending native key before detaching and holds de
     expect(commands.indexOf('Input.dispatchKeyEvent:keyUp')).toBeLessThan(commands.indexOf('detach'));expect(driver.session).toBeNull();
   }finally{release?.();await driver.end();}
 });
+
+test('an opened dialog is tested automatically without a tool detour',async({page})=>{
+  const app=await setup(page);
+  try{
+    await page.addScriptTag({path:path.resolve('content.js')});
+    const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+    await expect(ui.locator('#viewSelect')).toHaveValue('Review');
+    await page.locator('#opener').click();
+    await expect(page.locator('#modal')).toBeHidden({timeout:15000});
+    await expect(ui.locator('#scan')).toBeEnabled();
+    await expect(ui.locator('#viewSelect')).toHaveValue('Review');
+    await ui.locator('[data-queue=manual]').click();
+    await expect(ui.locator('#reviewTask option')).toContainText(['Modal dialog behavior']);
+    const pending=page.waitForEvent('download');await ui.locator('#export').click();
+    let text='';for await(const chunk of await(await pending).createReadStream())text+=chunk;
+    const report=JSON.parse(text),check=report.supplementalChecks.checks.find(check=>check.id==='dialog-behavior');
+    expect(check.status).toBe('completed-for-scope');expect(check.dialogMeasurements).toHaveLength(18);
+    expect(text).not.toContain('PRIVATE_');
+    expect(report.manualChecks['2.1.2']?.status).not.toBe('pass');
+  }finally{await app.driver.end();await app.cdp.detach();}
+});

@@ -48,8 +48,10 @@ test('inspector runs reflow, restores the viewport, exports evidence and revalid
   });
   await page.addScriptTag({path:path.resolve('content.js')});
   const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  await ui.locator('#viewSelect').selectOption('Wizard');
   await expect(ui.locator('#wizardReflowResults')).toContainText('320 CSS pixels');
   await ui.getByRole('button',{name:'Run reflow scan',exact:true}).click();
+  await expect(ui.locator('#scan')).toBeEnabled();
   await expect(ui.locator('#wizardReflowResults')).toContainText('overflow/clipping candidates');
   await expect(ui.locator('#wizardReflow')).toBeFocused();
   expect(page.viewportSize()).toEqual(size);
