@@ -50,9 +50,10 @@ jobs:
         run: npm run test:ci
       - name: Upload synthetic test reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: scan-regressions-${{ github.run_id }}-${{ github.run_attempt }}
+          archive: true
           path: |
             playwright-report/
             test-results/

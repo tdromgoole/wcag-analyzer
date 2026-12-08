@@ -57,7 +57,7 @@ test('contrast diagnostics reject arbitrary strings and invalid numeric values',
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js','workflow.js','features.js','export.js','content.js'].map(file => path.resolve(file))]) await page.addScriptTag({ path: file });
   const ui = page.locator('#access-lens-extension');
   await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
-  await ui.locator('.stat[data-kind="incomplete"]').click();
+  await ui.locator('#evidenceCategory').selectOption('incomplete');
   const card = ui.locator('details.rule').filter({ hasText: 'Contrast measurement gaps' });
   await card.locator(':scope > summary').click();
   await expect(card).toContainText('Measurement incomplete — no failure confirmed');

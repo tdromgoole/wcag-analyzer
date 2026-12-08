@@ -65,7 +65,7 @@ test('manual queue opens the real saved checklist and reviewed decisions reflect
 
 test('review panel fits narrow viewports and developer details stay secondary', async ({page}) => {
   const ui = await setup(page);
-  await expect(ui.locator('.review-card details')).not.toHaveAttribute('open','');
+  await expect(ui.locator('.review-card details').filter({has:page.locator('summary').filter({hasText:'Developer details'})})).not.toHaveAttribute('open','');
   await page.setViewportSize({width:320,height:640});
   const panel = await ui.locator('aside').boundingBox();
   expect(panel.x).toBe(0); expect(panel.width).toBeLessThanOrEqual(320);

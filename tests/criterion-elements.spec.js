@@ -19,7 +19,7 @@ test('criterion element drilldown locates recorded failures without changing evi
   await expect(images).toContainText('image-alt: Failing check');
   await expect(images).toContainText('not a complete inventory');
   const target = images.locator('button').first();
-  await expect(target).toContainText('img:nth-child(');
+  await expect(target).toContainText('img (child');
   await target.click();
   await expect(ui).toBeVisible();
   expect(await download()).toEqual(before);

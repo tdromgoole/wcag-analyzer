@@ -4,6 +4,13 @@
 
 ### Consistent, compact review workspace
 
+- Add measurement-recovery tasks with concrete instructions and isolated retry controls, distinct from observed accessibility concerns.
+- Add task-specific verification steps, explicit whole-criterion decision scope, structural-group navigation and a shortcut to representative-sampling approval.
+- Keep sampling controls disabled while population discovery saves, preventing a late refresh from discarding newly selected representatives.
+- Explain queue count units and unresolved checklist work in an expandable Review progress section. Candidate measurements leave the pending queue only when all mapped criteria have current explicit reviewed outcomes; new evidence revalidates them.
+- Show rescan changes, decisions needing revalidation and the reason for any changed review position. Return to the same recorded element location when it remains in the same page/state task; disappearance never automatically verifies a fix.
+- Ignore unchanged attribute/text writes and same-delivery restored values when detecting page changes. Explain actual changes and potentially affected targets while retaining full-state invalidation for content, appearance and behavior changes.
+- Add optional local usability-session timing, aggregate action counts and outcome exports, plus a real-application/human-validation protocol. Actual workplace and human evaluations remain pending.
 - Show the same five review queue counts in every view. Selecting a count opens the matching queue in Review.
 - Replace the older numeric tiles with an evidence-category selector, distinguishing rule measurement gaps and informational inventories from the broader review queues.
 - Group the All views menu into Review, Test tools & evidence, and Reports, with clearer destination names. Keep evidence filters beside their related controls.
@@ -18,6 +25,7 @@
 
 ### Release information and verification
 
+- Update CI artifact uploads to the Node 24-based action and retain the zipped synthetic reports. Align regression fixtures with scan-first review, collapsed evidence, current save-folder guide behavior, and replacement of per-control measurements. Include real-folder guide creation, hash updates, and failure recovery in the CI scan suite.
 - Update package, extension, inspector, and foreground/background report tool versions to 2.1.1. Report schema versions remain unchanged.
 - Refresh both product READMEs as high-level introductions and document the unified navigation. Existing accessibility keywords and the five review categories remain appropriate.
 - Add regression coverage for shared counts across every dropdown view, compact task placement, changed-page rechecks, immediate guide creation, hash-based updates, and matching-file write avoidance.

@@ -1,4 +1,38 @@
 globalThis.accessLensFeatures = {
+  reviewRecovery(test) {
+    if (!test || test.status === 'completed' || test.status === 'limited' && !/unverified|unavailable|limit|interrupt|restor|driver|requires|focus|module|timeout/.test(test.reason || '')) return null;
+    const reason=({'style-overrides-unverified':'The requested text settings could not be verified','driver-unavailable':'The browser measurement driver was unavailable','requires-focused-scan':'This check needs a full scan with the page focused','measurement-unavailable':'The measurement was unavailable','stopped-by-user':'The measurement was stopped'})[test.reason]||(test.reason || 'measurement-unavailable').replaceAll('-', ' ');
+    return {id:test.id,status:test.status,reason,
+      instruction:/style.*unverified/.test(test.reason || '')?'Open the text preview, verify that the requested settings take effect, and inspect clipping and usable controls. Retry after removing conflicting page changes.':
+        /limit/.test(test.reason || '')?'Review the measured sample and its limits. Increase the related test limit or use an explicitly approved representative sample before retrying.':
+        'Keep the page focused and restore any active preview. Retry this measurement; if it remains unavailable, use the related test tool and record what you could verify manually.'};
+  },
+  effectivePageMutations(records, isInspectorNode) {
+    // Compare the first old value in this delivery with the final value. Setting
+    // an unchanged value or restoring it in the same batch is not a new state.
+    const seen=new WeakMap();
+    return records.filter(record=>{
+      if(isInspectorNode(record.target))return false;
+      if(record.type==='childList'){
+        const added=[...record.addedNodes],removed=[...record.removedNodes];
+        if(added.length===1&&removed.length===1&&added[0].nodeType===3&&removed[0].nodeType===3&&added[0].data===removed[0].data)return false;
+        return ![...added,...removed].every(isInspectorNode);
+      }
+      if(!['attributes','characterData'].includes(record.type))return true;
+      const key=record.type+':'+(record.attributeName||''),keys=seen.get(record.target)||new Set();
+      if(keys.has(key))return false;keys.add(key);seen.set(record.target,keys);
+      return record.oldValue !== (record.type==='attributes'?record.attributeNamespace?record.target.getAttributeNS(record.attributeNamespace,record.attributeName):record.target.getAttribute(record.attributeName):record.target.data);
+    });
+  },
+  reviewGroups(nodes, targetFor=node=>node.target) {
+    const groups=new Map();
+    nodes.forEach((node,index)=>{
+      const pattern=JSON.stringify((targetFor(node)||[]).map(part=>String(part).replace(/:nth-child\(\d+\)/g,':nth-child(*)')));
+      const key=JSON.stringify([pattern,node.measurements||null]);
+      if(!groups.has(key))groups.set(key,{key,indices:[]});groups.get(key).indices.push(index);
+    });
+    return [...groups.values()];
+  },
   async sendRuntime(message) {
     // An async boundary also catches synchronous "Extension context invalidated" throws.
     return await chrome.runtime.sendMessage(message);

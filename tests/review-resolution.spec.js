@@ -5,6 +5,7 @@ async function load(page) {
   await page.goto('http://127.0.0.1:4178');
   for (const name of ['export.js','workflow.js','features.js','save-settings.js','recovery.js','compact-evidence.js']) await page.addScriptTag({ path: path.resolve(name) });
   await page.evaluate(() => {
+    accessLensSettings.ensureFolderReadme=async()=>({existing:true}); // These mocks model report/conflict I/O only.
     window.filename = `access-lens-${'e'.repeat(64)}.json`;
     window.actor = firstName => ({ auditorId: crypto.randomUUID(), firstName, lastName: 'Synthetic', identityType: 'self-declared', authenticated: false });
     window.originalActor = actor('Original'); window.otherActor = actor('Other'); window.newActor = actor('New');

@@ -41,6 +41,7 @@ test('Scan page runs active checks sequentially, restores the browser, and prese
     await expect(ui.locator('#scanProgress')).toHaveAttribute('max','18');
     await expect(ui.locator('#export')).toBeEnabled({timeout:60000});
     await expect(ui.locator('#viewSelect')).toHaveValue('Review');
+    await ui.locator('#automaticCheckSummary > summary').click();
     await expect(ui.locator('#automaticCheckResults')).toBeVisible({ timeout: 60000 });
     await expect(ui.locator('#scan')).toBeEnabled();
     const snapshots = await worker.evaluate(async () => Object.values(await accessLensSettings.retainedSnapshots()).map(entry => entry.report));
@@ -104,6 +105,7 @@ test('Scan page runs active checks sequentially, restores the browser, and prese
     await ui.locator('#processJourney input[type="checkbox"]').check(); await expect(replay).toBeEnabled(); await replay.click();
     await expect(ui.locator('#processJourney')).toContainText('Step 2: manual-input', {timeout:60000});
     expect(await page.evaluate(()=>window.activationCount)).toBe(2);
+    await expect(ui.locator('#scan')).toBeEnabled({timeout:60000});
     await expect.poll(async () => (await worker.evaluate(()=>accessLensSettings.read('process-journey'))).replayEvidence?.length, { timeout: 15000 }).toBe(1);
     const journey = await worker.evaluate(()=>accessLensSettings.read('process-journey'));
     expect(journey.replayEvidence).toHaveLength(1); expect(JSON.stringify(journey)).not.toContain('PRIVATE_');

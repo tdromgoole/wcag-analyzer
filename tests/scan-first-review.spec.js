@@ -27,7 +27,7 @@ test('first scan exposes reflow candidates without capturing text and keeps elem
   await ui.getByRole('button',{name:'Next element',exact:true}).click();
   await expect(ui.locator('#reviewTask')).toHaveValue('measurement:reflow');
   await expect(ui.locator('#overlay .marker')).toHaveCount(0);
-  await ui.locator('.review-card > details > summary').click();
+  await ui.locator('.review-card > details > summary').filter({hasText:'Developer details'}).click();
   await ui.getByRole('button',{name:'Open full evidence',exact:true}).click();
   await expect(ui.locator('#viewSelect')).toHaveValue('Additional checks');
   await expect(ui.locator('.supplemental[data-check="reflow"]')).toHaveAttribute('open','');

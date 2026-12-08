@@ -5,6 +5,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto('http://127.0.0.1:4178');
   for (const file of ['workflow.js','features.js','export.js','save-settings.js','recovery.js']) await page.addScriptTag({ path: path.resolve(file) });
   await page.evaluate(() => {
+    // Report-only filesystem mocks; guide creation/update has real-folder tests.
+    accessLensSettings.ensureFolderReadme=async()=>({existing:true});
     window.makeSavedReport = (path, issues = []) => ({
       schemaVersion: '2.0', privacy: { mode: 'alternative-text-included' }, pagePath: location.origin + path,
       scannedAt: new Date().toISOString(), pageState: { key: '0'.repeat(64) },

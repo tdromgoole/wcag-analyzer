@@ -84,6 +84,8 @@ test('contradictory same-time reviews remain explicit conflicts with both submis
 
 test('a second same-scan save arriving during a folder write is serialized and writes the combined evidence', async ({ page }) => {
   const result = await page.evaluate(async () => {
+    // Isolate report-write serialization; folder-readme.spec.js covers guide I/O.
+    accessLensSettings.ensureFolderReadme=async()=>({existing:true});
     let contents = '', release, started, active = 0, maximum = 0, writes = 0;
     const writing = new Promise(resolve => { started = resolve; });
     const read = accessLensSettings.read.bind(accessLensSettings);

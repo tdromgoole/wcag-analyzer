@@ -58,7 +58,7 @@ test('installed extension preserves explicit sample approvals across pages witho
       await page.goto('http://127.0.0.1:4178/laboratory/fixtures/sampling/'+fixture+'.html');
       await worker.evaluate(async()=>{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});await chrome.scripting.executeScript({target:{tabId:tab.id},files:['vendor/axe.min.js','checks.js','inspection.js','export.js','workflow.js','features.js','content.js']});});
       const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
-      await ui.locator('#viewSelect').selectOption('Additional checks');await ui.locator('#discoverSamplingPopulation').click();
+      await ui.locator('#viewSelect').selectOption('Additional checks');await ui.locator('#discoverSamplingPopulation').click();await expect(ui.locator('#discoverSamplingPopulation')).toBeEnabled();
       const group=ui.locator('#componentSampling > fieldset').first();await expect(group).toBeVisible();
       await group.locator('details > summary').click();
       if(index)await group.getByLabel('Component family',{exact:true}).selectOption({index:1});
@@ -78,7 +78,7 @@ test('installed extension preserves explicit sample approvals across pages witho
   }finally{await context?.close();if(path.dirname(extension)===os.tmpdir()&&path.basename(extension).startsWith('access-lens-zoom-test-'))fs.rmSync(extension,{recursive:true,force:true});}
 });
 
-test('installed wizard requires scope confirmation, reopens skips and exports page-change invalidation',async()=>{
+test('installed wizard exposes page-state skips, reopens them and exports page-change invalidation',async()=>{
   test.setTimeout(45000);
   const extension=fs.mkdtempSync(path.join(os.tmpdir(),'access-lens-zoom-test-'));
   for(const file of require('../scripts/extension-files')){fs.mkdirSync(path.dirname(path.join(extension,file)),{recursive:true});fs.copyFileSync(path.resolve(file==='README.md'?'EXTENSION-README.md':file),path.join(extension,file));}
@@ -91,17 +91,16 @@ test('installed wizard requires scope confirmation, reopens skips and exports pa
     await page.goto('http://127.0.0.1:4178/laboratory/fixtures/images/not-applicable.html');
     await worker.evaluate(async()=>{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});await chrome.scripting.executeScript({target:{tabId:tab.id},files:['vendor/axe.min.js','checks.js','inspection.js','export.js','workflow.js','features.js','content.js']});});
     const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
-    await expect(ui.locator('#wizardSkipped > summary')).toHaveText('Show skipped checks (0)');
-    await ui.getByText('Resolve media scope',{exact:true}).click();await ui.locator('#confirmMediaScope').check();await ui.getByRole('button',{name:'Confirm inspected media scope',exact:true}).click();
-    await expect(ui.locator('#wizardSkipped > summary')).toHaveText('Show skipped checks (5)');
+    await ui.locator('#viewSelect').selectOption('Wizard');
+    const skipped=Number((await ui.locator('#wizardSkipped > summary').textContent()).match(/\((\d+)\)/)[1]);expect(skipped).toBeGreaterThan(0);
     await ui.locator('#wizardSkipped > summary').click();await ui.getByRole('button',{name:'Reopen 1.2.2',exact:true}).click();
-    await expect(ui.locator('#wizardCheck')).toHaveValue('1.2.2');await expect(ui.locator('#wizardSkipped > summary')).toHaveText('Show skipped checks (4)');
+    await expect(ui.locator('#wizardCheck')).toHaveValue('1.2.2');await expect(ui.locator('#wizardSkipped > summary')).toHaveText(`Show skipped checks (${skipped-1})`);
     await page.locator('#case-target').evaluate(el=>el.textContent+=' Page changed.');
     await expect(ui.locator('#wizardSkipped > summary')).toHaveText('Show skipped checks (0)');
     const downloading=page.waitForEvent('download');await ui.locator('#export').click();const stream=await (await downloading).createReadStream();let json='';for await(const chunk of stream)json+=chunk;
-    const report=JSON.parse(json);expect(report.supplementalChecks.applicabilityScope.source).toBe('auditor-scope-confirmation');expect(report.supplementalChecks.applicabilityReopened).toContain('1.2.2');expect(report.supplementalChecks.applicabilityInvalidatedAt).toBeTruthy();expect(Object.keys(report.manualChecks || {})).toHaveLength(0);
-    fs.writeFileSync(path.resolve('output/wizard-1.16-evidence.json'),JSON.stringify(report,null,2)+'\n');
+    const report=JSON.parse(json);expect(report.supplementalChecks.automaticApplicability.some(item=>item.source==='automatic-dom-scan')).toBe(true);expect(report.supplementalChecks.applicabilityReopened).toContain('1.2.2');expect(report.supplementalChecks.applicabilityInvalidatedAt).toBeTruthy();expect(Object.keys(report.manualChecks || {})).toHaveLength(0);
+    fs.writeFileSync(test.info().outputPath('wizard-evidence.json'),JSON.stringify(report,null,2)+'\n');
     await ui.getByRole('button',{name:'Next',exact:true}).click();await page.setViewportSize({width:360,height:760});
-    await ui.locator('aside').screenshot({path:'output/wizard-1.16.png'});
+    await ui.locator('aside').screenshot({path:test.info().outputPath('wizard.png')});
   }finally{await context?.close();if(path.dirname(extension)===os.tmpdir()&&path.basename(extension).startsWith('access-lens-zoom-test-'))fs.rmSync(extension,{recursive:true,force:true});}
 });

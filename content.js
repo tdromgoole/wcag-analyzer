@@ -197,6 +197,44 @@
   let wizardStep = 0, wizardCheck = 0, wizardScanId = '';
   const wizardReopened = new Set();
   let reviewQueue = 'issues', reviewKey = '', reviewElement = 0, guidedCriterion = '';
+  let rescanFeedback=null,usabilitySession=null;
+  const usabilityTasks=new Set(['find-issue','review-candidate','fix-recheck','recover-save','complete-process']);
+  const usabilityModes=new Set(['Keyboard and pointer','Keyboard only','Screen reader']);
+  const usabilityOutcomes=new Set(['not-recorded','completed','assisted','blocked']);
+  const usabilityValue=(control,allowed)=>allowed.has(control.value)?control.value:'not-recorded';
+  function measureReviewEvent(name){if(usabilitySession&&!usabilitySession.finishedAt)usabilitySession.counts[name]=(usabilitySession.counts[name]||0)+1;}
+  const usabilityPanel=document.createElement('details');usabilityPanel.id='usabilitySession';
+  const usabilitySummary=document.createElement('summary');usabilitySummary.textContent='Local review usability session';usabilityPanel.append(usabilitySummary);
+  const usabilityHelp=document.createElement('p');usabilityHelp.textContent='Optional task timing and action counts, held in this panel until exported or closed. No page address, page text, field values or reviewer name is recorded. Nothing is uploaded.';usabilityPanel.append(usabilityHelp);
+  const usabilityTask=document.createElement('select');usabilityTask.id='usabilityTask';usabilityTask.setAttribute('aria-label','Usability task');
+  for(const [value,label] of [['find-issue','Find and locate an issue'],['review-candidate','Verify and record a review'],['fix-recheck','Fix and recheck a finding'],['recover-save','Recover from a failed save'],['complete-process','Review an application process']]){const option=document.createElement('option');option.value=value;option.textContent=label;usabilityTask.append(option);}
+  const usabilityMode=document.createElement('select');usabilityMode.id='usabilityMode';usabilityMode.setAttribute('aria-label','Input method');
+  for(const value of ['Keyboard and pointer','Keyboard only','Screen reader']){const option=document.createElement('option');option.value=value;option.textContent=value;usabilityMode.append(option);}
+  const usabilityOutcome=document.createElement('select');usabilityOutcome.id='usabilityOutcome';usabilityOutcome.setAttribute('aria-label','Usability task outcome');
+  for(const [value,label] of [['not-recorded','Outcome not recorded'],['completed','Completed independently'],['assisted','Completed with help'],['blocked','Could not complete']]){const option=document.createElement('option');option.value=value;option.textContent=label;usabilityOutcome.append(option);}
+  const usabilityStart=document.createElement('button');usabilityStart.id='startUsability';usabilityStart.type='button';usabilityStart.textContent='Start session';
+  const usabilityExport=document.createElement('button');usabilityExport.id='exportUsability';usabilityExport.type='button';usabilityExport.textContent='Export session results';usabilityExport.disabled=true;
+  const usabilityStatus=document.createElement('p');usabilityStatus.id='usabilitySessionStatus';usabilityStatus.setAttribute('role','status');
+  usabilityStart.onclick=()=>{
+    if(usabilitySession&&!usabilitySession.finishedAt){usabilitySession.finishedAt=new Date().toISOString();usabilitySession.durationMs=Math.round(performance.now()-usabilitySession.clock);delete usabilitySession.clock;usabilityStart.textContent='Start another session';usabilityExport.disabled=false;usabilityTask.disabled=usabilityMode.disabled=false;usabilityStatus.textContent=`Session finished: ${(usabilitySession.durationMs/1000).toFixed(1)} seconds. Select the outcome before exporting.`;return;}
+    usabilitySession={schemaVersion:'1.0',toolVersion:'2.1.1',startedAt:new Date().toISOString(),clock:performance.now(),task:usabilityValue(usabilityTask,usabilityTasks),inputMethod:usabilityValue(usabilityMode,usabilityModes),counts:{}};usabilityOutcome.value='not-recorded';usabilityStart.textContent='Finish session';usabilityExport.disabled=true;usabilityTask.disabled=usabilityMode.disabled=true;usabilityStatus.textContent='Timing this task locally. Finish when the task is complete or blocked.';
+  };
+  usabilityExport.onclick=()=>{
+    if(!usabilitySession?.finishedAt)return;
+    const file={...usabilitySession,outcome:usabilityValue(usabilityOutcome,usabilityOutcomes),limitations:['User-recorded task outcome and local action counts; not an accessibility certification or representative performance benchmark.']};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='access-lens-usability-session.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  usabilityPanel.append(usabilityTask,usabilityMode,usabilityStart,usabilityOutcome,usabilityExport,usabilityStatus);scanDetails.append(usabilityPanel);
+  root.addEventListener('click',event=>{
+    const button=event.target.closest?.('button');if(!button||button.closest('#usabilitySession'))return;
+    if(button.matches('[data-queue],[data-workspace]'))measureReviewEvent('navigation');
+    if(button.matches('[data-review-group]'))measureReviewEvent('group-navigation');
+    if(button.matches('[data-task-navigation]'))measureReviewEvent('task-navigation');
+    if(button.matches('[data-open-tool]'))measureReviewEvent('tool-opens');
+    if(button.matches('[data-save-review]'))measureReviewEvent('decision-save-attempts');
+    if(button.matches('[aria-label="Next element"],[aria-label="Previous element"]'))measureReviewEvent('element-navigation');
+  },true);
+  root.addEventListener('change',event=>{if(['reviewTask','viewSelect','evidenceCategory'].includes(event.target.id))measureReviewEvent('selection-changes');},true);
   let scanController = null, completedStateSlot = '0';
   function cancelScan() {
     if (!scanController) return;
@@ -375,6 +413,7 @@
   extraStyle.textContent += '.stats{display:none!important}.toolbar{gap:6px;flex-wrap:wrap}.toolbar #viewTitle{display:none}#evidenceCategory,#findingFilter{min-width:0;max-width:100%;flex:1;padding:5px;border:1px solid #c7d0df;border-radius:5px;background:white;color:#233b5d;font:12px system-ui}.toolbar label{font-size:11px}.toolbar label[for=findingFilter]{flex-basis:45px}.toolbar #findingFilter{flex-basis:180px}.tabs select{max-width:none}';
   extraStyle.textContent += '.toolbar [hidden]{display:none!important}';
   extraStyle.textContent += '#evidenceCategory{flex-basis:100%}.toolbar #findingFilter{flex-basis:140px}.toolbar label[for=findingFilter]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}';
+  extraStyle.textContent += '#usabilitySession{font-size:12px;margin:8px 0}#usabilitySession select{display:block;width:100%;margin:6px 0;padding:5px;min-width:0;font:inherit}#usabilitySession button,#rescanOutcome button{padding:6px;border:1px solid #c7d0df;border-radius:5px;background:white;color:#233b5d;font:inherit;margin:3px 3px 3px 0}#reviewProgress,#rescanOutcome{font-size:12px;margin:8px 0;color:#31435d}#reviewProgress p,#rescanOutcome p{font-size:12px}#pageChangeReasons[open]{flex-basis:100%}#pageChangeReasons summary{font-weight:500}#reviewRepeatedGroups button{display:block;margin:6px 0}.review-card[data-outcome=measurement-incomplete] .review-status{background:#edf2f8;color:#31435d}';
   extraStyle.textContent += '#auditWizard button{margin:3px;max-width:100%;white-space:normal}#auditWizard label{display:block;margin:8px 0}#wizardCheck{display:block;max-width:100%;width:100%;margin:6px 0}.review-card{min-width:0;overflow-wrap:anywhere}.review-card select{max-width:100%}.review-card fieldset{min-width:0}.tool-review-cards{display:grid;gap:8px;margin:8px 0}.tool-review-cards .review-status{color:#263d58;background:#edf2f8}';
   extraStyle.textContent += '.workspace-nav{display:flex;gap:5px;padding:4px 10px;background:white;border-bottom:1px solid #dce3ed}.workspace-nav button{flex:1;min-width:0;padding:7px 4px;font:600 12px system-ui;color:#344861;background:#fff;border:1px solid #c7d0df;border-radius:6px}.workspace-nav button[aria-pressed=true]{background:#e8effc;color:#184d96;border-color:#255bc2}.review-nav[hidden]{display:none}.tool-card{border:1px solid #dce3ed;border-radius:8px;background:white;padding:12px;margin:8px 0}.tool-card button,.criterion-tools button{border:1px solid #c7d0df;border-radius:6px;background:white;color:#184d96;padding:7px 9px;font:600 12px system-ui;text-align:left}.tool-card p{font-size:12px;margin:7px 0}.tool-card small{color:#52647d}.criterion-tools{border-top:1px solid #dce3ed;padding-top:8px;margin-top:12px}.criterion-tools h3{font-size:12px;margin:0 0 6px}.criterion-tools button{display:block;margin:5px 0;max-width:100%}#toolSearch{display:block;width:100%;border:1px solid #c7d0df;border-radius:6px;padding:9px;margin:6px 0;font:inherit}.results:has(#toolCatalog) h2{font-size:18px;margin-top:0}';
   extraStyle.textContent += '.workspace-nav{padding-block:3px}.workspace-nav button{padding-block:5px}';
@@ -418,13 +457,15 @@
   }
   function reviewTasks() {
     const coverage = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays);
+    const needsCandidateReview=check=>freshnessChanged||!check.criteria?.length||!check.criteria.every(id=>coverage.criteria.some(criterion=>criterion.id===id&&['pass','not-applicable'].includes(criterion.status)&&!criterion.automaticApplicability));
     return {
       issues: [
         ...report.results.violations.map(rule => ({ key: 'issue:' + rule.id, rule, title: rule.help, nodes: rule.nodes, status: 'Detected issue' })),
         ...coverage.criteria.filter(c => c.manual.status === 'fail' || c.manual.elementReviews?.some(r => r.scanId === exportReport.scanId && r.status === 'fail')).map(c => ({ key: 'criterion:' + c.id, criterion: c, title: c.id + ' · ' + c.name, nodes: [], status: 'Recorded manual failure' }))
       ],
       manual: [
-        ...(exportReport.supplementalChecks?.checks || []).filter(check => ['reflow','orientation-portrait','orientation-landscape','text-resize','text-spacing','form-feedback','dialog-behavior'].includes(check.id) && (check.observations?.length || check.dialogMeasurements?.length)).map(check => ({
+        ...(exportReport.supplementalChecks?.automaticRun?.tests||[]).map(test=>accessLensFeatures.reviewRecovery(test)).filter(Boolean).map(recovery=>({key:'recovery:'+recovery.id,recovery,title:'Measurement recovery: '+accessLensFeatures.automationName(recovery.id),nodes:[],status:'Measurement incomplete — recovery needed'})),
+        ...(exportReport.supplementalChecks?.checks || []).filter(check => ['reflow','orientation-portrait','orientation-landscape','text-resize','text-spacing','form-feedback','dialog-behavior'].includes(check.id) && needsCandidateReview(check) && (check.observations?.length || check.dialogMeasurements?.length)).map(check => ({
           key: 'measurement:' + check.id + (check.id==='dialog-behavior'?':'+JSON.stringify(check.target):''), measurement: check,
           rule: { id: check.id, help: check.name, description: check.id==='form-feedback'?'Review error identification and whether status updates need announcement. Structural observations do not prove screen-reader speech.':check.id==='dialog-behavior'?'Review focus entry, containment, Escape and return to the trigger. Automated observations need contextual review.':'Measurements identify candidates, not confirmed failures. Review content loss, functionality and applicable exceptions.', criteria: check.criteria, icon: '◈' },
           title: check.name, nodes: (check.id==='dialog-behavior'?check.dialogMeasurements:check.observations).map(item => ({ target: item.target, measurements: item.measurements, html: '', text: '' })), status: ['form-feedback','dialog-behavior'].includes(check.id)?'Interaction observation — review required':'Layout measurement — review required'
@@ -482,10 +523,16 @@
     for (const [key, label] of [['issues','Issues'],['manual','Needs review'],['untested','Not evaluated'],['automated','Automated passed'],['reviewed','Reviewed']]) {
       const button = document.createElement('button'); button.textContent = `${label} ${queues[key].length}`;
       button.dataset.queue = key; button.setAttribute('aria-pressed', String(view === 'Review' && reviewQueue === key));
+      const units={issues:'finding groups and recorded criterion failures',manual:'review tasks, including measurement recovery',untested:'criteria and scope checks',automated:'automated rules',reviewed:'current criterion decisions and automatic N/A results'};
+      button.title=`${queues[key].length} ${units[key]}. Select to open this queue.`;
+      button.setAttribute('aria-description',units[key]);
       button.onclick = () => { view = 'Review'; reviewQueue = key; reviewKey = ''; reviewElement = 0; render(); root.querySelector(`[data-queue="${key}"]`)?.focus(); }; reviewNav.append(button);
     }
   }
   let freshnessBaseline=null,freshnessChanged=false;
+  const freshnessReasons=new Set();
+  let changedReviewTargets=new Set();
+  function markPageChanged(reason){if(!freshnessChanged)measureReviewEvent('page-change-notices');freshnessChanged=true;freshnessReasons.add(reason);}
   function isInspectorNode(node){
     const element=node?.nodeType===1?node:node?.parentElement;
     return Boolean(element?.closest('#access-lens-extension')||element?.getRootNode().host?.id==='access-lens-extension');
@@ -510,6 +557,11 @@
     if(followupPanel.hidden)return;
     const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Page changed';message.title='Form errors and status updates are observed automatically without reading text or field values.';followupPanel.append(message);
     const rescan=document.createElement('button');rescan.type='button';rescan.id='scanChangedState';rescan.textContent='Scan changed state';rescan.onclick=()=>scan();followupPanel.append(rescan);
+    if(freshnessReasons.size){
+      const details=document.createElement('details');details.id='pageChangeReasons';
+      const summary=document.createElement('summary');summary.textContent='Why?';summary.setAttribute('aria-label','What changed?');details.append(summary);
+      const reason=document.createElement('p');reason.textContent=[...freshnessReasons].join(' · ')+`. ${changedReviewTargets.size} recorded review target(s) touched or no longer locatable. Other findings may also be affected by layout or shared styles; refresh the full page state.`;details.append(reason);followupPanel.append(details);
+    }
     if(followupDialog){
       const dialog=document.createElement('button');dialog.type='button';dialog.id='testQueuedDialog';dialog.textContent='Test opened dialog (Tab and Escape)';dialog.disabled=!extensionContext;dialog.onclick=async()=>{const selection=followupDialog;followupDialog=null;renderFollowupQueue();await runDialogWatch(selection);};followupPanel.append(dialog);
     }
@@ -563,27 +615,37 @@
   followupEnabled.onchange=()=>{if(followupEnabled.checked)resetFollowupObservation();else{clearTimeout(followupTimer);followupChanges.clear();followupDialog=null;followupQueued=false;renderFollowupQueue();}};
   function checkScanFreshness(){
     if(!freshnessBaseline||scanController||globalThis.__accessLensScanLock||globalThis.__accessLensMeasuring)return;
-    if(location.href!==freshnessBaseline.address||innerWidth!==freshnessBaseline.width||innerHeight!==freshnessBaseline.height)freshnessChanged=true;
+    if(location.href!==freshnessBaseline.address)markPageChanged('Page address changed');
+    if(innerWidth!==freshnessBaseline.width||innerHeight!==freshnessBaseline.height)markPageChanged('Viewport size changed');
     showScanFreshness();
   }
   function watchFreshnessTree(scope){
-    freshnessObserver.observe(scope,{subtree:true,childList:true,characterData:true,attributes:true});
+    freshnessObserver.observe(scope,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,characterDataOldValue:true});
     if(scope.shadowRoot&&!isInspectorNode(scope))watchFreshnessTree(scope.shadowRoot);
     for(const element of scope.querySelectorAll('*'))if(!isInspectorNode(element)&&element.shadowRoot)watchFreshnessTree(element.shadowRoot);
   }
   const freshnessObserver=new MutationObserver(records=>{
     if(!freshnessBaseline||scanController||globalThis.__accessLensScanLock||globalThis.__accessLensMeasuring)return;
-    if(records.some(record=>!isInspectorNode(record.target)&&!(record.type==='childList'&&[...record.addedNodes,...record.removedNodes].every(node=>isInspectorNode(node)))))freshnessChanged=true;
+    const effective=accessLensFeatures.effectivePageMutations(records,isInspectorNode);
+    const changedElements=[];
+    for(const record of effective){
+      markPageChanged(record.type==='childList'?'Content added, removed or reordered':record.type==='characterData'?'Page text changed':'Element appearance or behavior changed');
+      changedElements.push(record.target.nodeType===1?record.target:record.target.parentElement);
+    }
+    if(effective.length){
+      const nodes=new Map(Object.values(reviewTasks()).flatMap(tasks=>tasks.flatMap(task=>task.nodes)).map(node=>[JSON.stringify(node.target),node]));
+      for(const [key,node] of nodes){const element=resolve(node.target);if(!element||changedElements.some(changed=>changed&&(changed===element||changed.contains(element)||element.contains(changed))))changedReviewTargets.add(key);}
+    }
     for(const record of records)if(record.type==='childList')for(const node of record.addedNodes)if(node.nodeType===1&&!isInspectorNode(node))watchFreshnessTree(node);
-    scheduleFollowup(records);
+    if(effective.length)scheduleFollowup(effective);
     showScanFreshness();
   });
   function watchScanFreshness(automatic){
-    freshnessObserver.disconnect();freshnessChanged=false;
+    freshnessObserver.disconnect();freshnessChanged=false;freshnessReasons.clear();changedReviewTargets=new Set();
     freshnessBaseline={automatic,address:location.href,width:innerWidth,height:innerHeight};
     watchFreshnessTree(document.documentElement);showScanFreshness();resetFollowupObservation();
   }
-  const onFreshnessInput=event=>{if(!freshnessBaseline||event.composedPath().some(node=>node.id==='access-lens-extension')||scanController||globalThis.__accessLensMeasuring)return;freshnessChanged=true;scheduleFollowup([{target:event.composedPath().find(node=>node instanceof Element)||event.target}]);showScanFreshness();};
+  const onFreshnessInput=event=>{if(!freshnessBaseline||event.composedPath().some(node=>node.id==='access-lens-extension')||scanController||globalThis.__accessLensMeasuring)return;markPageChanged('Form or control value changed');scheduleFollowup([{target:event.composedPath().find(node=>node instanceof Element)||event.target}]);showScanFreshness();};
   window.addEventListener('input',onFreshnessInput,true);window.addEventListener('change',onFreshnessInput,true);
   const freshnessTimer=setInterval(checkScanFreshness,1000);
   const pendingReviewSaves=new Set();
@@ -636,7 +698,7 @@
         onSaved?.();
         const current=root.querySelector(selector);
         if(current){current.querySelector('[role="status"]').textContent=result.queued?'Review recorded and queued locally. Restore folder access to finish saving.':'Review recorded.';current.querySelector('select').focus({preventScroll:true});$('.results').scrollTop=scroll;}else{reviewSaveNotice.hidden=false;reviewSaveNotice.textContent='Manual review saved. Choose the next pending check.';}
-      }catch(error){const target=root.querySelector(selector)?.querySelector('[role="status"]')||status;target.textContent=error.message||'The review could not be saved. Check Settings and retry.';}
+      }catch(error){measureReviewEvent('decision-save-errors');const target=root.querySelector(selector)?.querySelector('[role="status"]')||status;target.textContent=error.message||'The review could not be saved. Check Settings and retry.';}
       finally{confirmedSuggestion=undefined;pendingReviewSaves.delete(id);select.disabled=save.disabled=false;const current=root.querySelector(`[data-inline-review="${id}"]`);if(current){current.querySelector('select').disabled=false;current.querySelector('button').disabled=false;}}
     };
     controls.append(save,status);
@@ -799,22 +861,37 @@
     // Keep the active task first, including when the queue is empty.
     results.append(automaticDetails);
     const queues = reviewTasks(); renderReviewNavigation(queues);
+    if(rescanFeedback){
+      const feedback=document.createElement('details');feedback.id='rescanOutcome';
+      const summary=document.createElement('summary');summary.textContent=`Rescan: ${rescanFeedback.new} new · ${rescanFeedback.remaining} still detected · ${rescanFeedback.noLongerDetected} no longer detected`;feedback.append(summary);
+      const text=document.createElement('p');text.textContent=`${rescanFeedback.revalidation} criterion decision(s) need revalidation. ${rescanFeedback.position} A finding no longer detected still needs fix verification; disappearance alone does not prove it was fixed.`;feedback.append(text);
+      const verify=document.createElement('button');verify.type='button';verify.textContent='Verify changes and prior fixes';verify.onclick=()=>openReviewTool('Changes');feedback.append(verify);results.append(feedback);
+    }
     const tasks = queues[reviewQueue]; let task = tasks.find(t => t.key === reviewKey);
     if (!task) { task = tasks[0]; reviewKey = task?.key || ''; reviewElement = 0; }
     const intro = document.createElement('p'); intro.className = 'review-summary';
     intro.textContent = reviewQueue === 'issues' ? 'Fix detected failures, one element at a time.' : reviewQueue === 'manual' ? 'Review specific candidates, measurement gaps, and decisions needing revalidation.' : reviewQueue === 'untested' ? 'These checks have no recorded evaluation. Automated evidence may cover part of a criterion; project scope checks cover the audit as a whole.' : reviewQueue === 'automated' ? 'Passed automated rules for the scanned state. These results do not establish a complete WCAG criterion pass.' : 'Fresh recorded criterion decisions.'; automaticDetails.append(intro);
-    if (!task) { const empty = document.createElement('p'); empty.className = 'status'; empty.textContent = reviewQueue === 'issues' ? 'No automated failures detected. Continue with Manual checks.' : reviewQueue === 'reviewed' ? 'No fresh completed criterion reviews yet.' : 'No pending checks in this queue.'; results.append(empty); const next = document.createElement('button'); next.textContent = 'Continue reviewing'; next.onclick = () => { const keys = ['issues','manual','untested','reviewed']; reviewQueue = keys.find(key => key !== reviewQueue && queues[key].length) || 'untested'; reviewKey = ''; reviewElement = 0; render(); }; results.append(next); selected = null; updatePageBar(); position(); return; }
+    if (!task) { const empty = document.createElement('p'); empty.className = 'status'; empty.textContent = reviewQueue === 'issues' ? 'No automated failures detected. Continue with Manual checks.' : reviewQueue === 'reviewed' ? 'No fresh completed criterion reviews yet.' : 'No pending checks in this queue.'; results.append(empty); const next = document.createElement('button'); next.textContent = 'Continue reviewing'; next.onclick = () => { const keys = ['issues','manual','untested','reviewed']; reviewQueue = keys.find(key => key !== reviewQueue && queues[key].length) || 'untested'; reviewKey = ''; reviewElement = 0; render(); }; results.append(next,automaticDetails);renderReviewProgress(results,queues); selected = null; updatePageBar(); position(); return; }
     const pickerLabel = document.createElement('label'); pickerLabel.htmlFor = 'reviewTask'; pickerLabel.textContent = `${tasks.length} ${reviewQueue === 'issues' ? 'issue groups' : 'review tasks'}`;
     const picker = document.createElement('select'); picker.id = 'reviewTask'; picker.className = 'review-picker';
     for (const item of tasks) { const option = document.createElement('option'); option.value = item.key; option.textContent = item.title + (item.nodes.length ? ` (${item.nodes.length})` : ''); picker.append(option); }
     picker.value = task.key; picker.onchange = () => { reviewKey = picker.value; reviewElement = 0; render(); locateReviewElement(); $('#reviewTask')?.focus(); }; results.append(pickerLabel, picker);
     const card = document.createElement('section'); card.className = 'review-card';
     const status = document.createElement('span'); status.className = 'review-status ' + (reviewQueue === 'issues' ? '' : reviewQueue); status.textContent = task.status; card.append(status);
-    const heading = document.createElement('h2'); heading.textContent = task.title; card.append(heading);
+    const heading = document.createElement('h2'); heading.textContent = task.recovery?accessLensFeatures.automationName(task.recovery.id):task.title; card.append(heading);
     if(task.criterion)appendCriterionTools(card,task.criterion.id);
     const paragraph = (title, text) => { const h = document.createElement('h3'); h.textContent = title; const p = document.createElement('p'); p.textContent = text; card.append(h, p); };
     const action = (text, handler, primary = false) => { const b = document.createElement('button'); b.textContent = text; if (primary) b.className = 'primary'; b.onclick = handler; return b; };
-    if (task.nodes.length) {
+    card.dataset.outcome=task.recovery?'measurement-incomplete':reviewQueue==='issues'?'failure':task.nodes.length?'review-candidate':'criterion-review';
+    if(task.recovery){
+      selected=null;
+      const retry=action(freshnessChanged?'Scan changed state and recheck':'Retry measurement',()=>retryAutomaticChecks([task.recovery.id]),true);retry.dataset.recoverMeasurement=task.recovery.id;card.append(retry);
+      const toolId=({'text-resize':'layout','text-spacing':'spacing','browser-zoom-2':'browser-zoom','browser-zoom-4':'browser-zoom','orientation-portrait':'layout','orientation-landscape':'layout',reflow:'reflow','state-contrast':'state-contrast',keyboard:'keyboard','listener-interaction':'discovery','declared-tooltips':'tooltip','link-cues':'link-cues','page-set-comparison':'page-set-comparison'})[task.recovery.id]||'evidence';
+      card.append(action('Open related test tool',()=>openCatalogTool(toolCatalog.find(tool=>tool.id===toolId))));
+      paragraph('What was observed',`${task.recovery.reason}. This is a tool limitation, not a confirmed accessibility failure.`);
+      paragraph('How to verify',task.recovery.instruction);
+      paragraph('Decision to record','Record the relevant WCAG criterion only after manually checking its requirements and scope. Retrying does not automatically approve it.');
+    } else if (task.nodes.length) {
       reviewElement = Math.min(reviewElement, task.nodes.length - 1); const node = task.nodes[reviewElement]; selected = node;
       paragraph('Element structure', structuralLabel(node.target));
       if (node.measurements) paragraph(task.measurement?.id==='form-feedback'||task.measurement?.id==='dialog-behavior'?'Observed interaction':'Observed at test size', measurementSummary(node.measurements));
@@ -828,13 +905,34 @@
       const checks = [...(node.any || []), ...(node.all || []), ...(node.none || [])];
       paragraph('What needs attention', reviewQueue === 'issues' || task.rule.icon ? task.rule.description || task.rule.help : checks.map(c => accessLensFeatures.contrastEvidence(c).reason || c.message).filter(Boolean).join(' ') || 'An automatic measurement could not confirm a result. Review the element and applicable exceptions.');
       const guidance = accessLensWorkflow.guidance(task.rule.id);
-      paragraph('Next step', reviewQueue === 'issues' ? guidance.fix : task.rule.icon ? 'Review this candidate in context and record the relevant criterion decision. A review candidate is not a confirmed failure.' : 'Inspect this element and record the relevant criterion review. An incomplete measurement is not a confirmed failure.');
+      const verification={reflow:'Use the 320px preview. Check whether the indicated content remains readable and operable without two-direction scrolling, and consider the two-dimensional content exception.','orientation-portrait':'Inspect this content in portrait and landscape. Check that content and controls remain available; document any essential orientation exception.','orientation-landscape':'Inspect this content in landscape and portrait. Check that content and controls remain available; document any essential orientation exception.','text-resize':'Use the 200% text preview. Read the indicated content and operate its controls; check for lost text, clipping and overlap.','text-spacing':'Apply the text-spacing preview. Read the indicated content and operate controls; check for lost text, clipping and overlap.','form-feedback':'Trigger the relevant validation or status update. Check error identification, associated instructions and actual screen-reader announcement.','dialog-behavior':'Open the dialog with the keyboard. Check initial focus, Tab and Shift+Tab, Escape where appropriate, and focus return on closing.'};
+      paragraph('Next step', reviewQueue === 'issues' ? guidance.fix : verification[task.measurement?.id]||'Inspect this candidate in its page context, check the related criterion and its exceptions, and record what you verified. An observation alone is not a confirmed failure.');
+      paragraph('How to verify',reviewQueue==='issues'?guidance.verify:verification[task.measurement?.id]||guidance.verify);
+      const groups=accessLensFeatures.reviewGroups(task.nodes,node=>{const element=resolve(node.target);return element&&globalThis.accessLensChecks?accessLensChecks.target(element):node.target;});
+      if(groups.some(group=>group.indices.length>1)){
+        const grouped=document.createElement('details');grouped.id='reviewRepeatedGroups';
+        const heading=document.createElement('summary');heading.textContent=`Review ${task.nodes.length} elements in ${groups.length} structural group(s)`;grouped.append(heading);
+        const scope=document.createElement('p');scope.textContent='Matching structure and observations suggest a shared review, not a shared cause. All elements remain in the task; no result is copied to other elements.';grouped.append(scope);
+        groups.forEach((group,index)=>{const button=action(`Group ${index+1}: ${group.indices.length} element(s) — next member`,()=>{
+          const position=group.indices.indexOf(reviewElement);reviewElement=group.indices[(position+1)%group.indices.length];render();locateReviewElement();$('#reviewRepeatedGroups')?.setAttribute('open','');
+          (expand.hidden?root.querySelector(`[data-review-group="${index}"]`):pageBar.querySelector('button'))?.focus({preventScroll:true});
+        });button.dataset.reviewGroup=String(index);grouped.append(button);});
+        grouped.append(action('Approve a representative sample',()=>openCatalogTool(toolCatalog.find(tool=>tool.id==='sampling'))));card.append(grouped);
+      }
       const details = document.createElement('details'); details.innerHTML = '<summary>Developer details</summary>';
       const selector = document.createElement('code'); selector.className = 'element-selector'; selector.textContent = node.target.join(' → ');
       const html = document.createElement('code'); html.textContent = node.html || ''; details.append(selector,html,action('Open full evidence', () => { if(task.measurement){openReviewTool('Additional checks');const evidence=root.getElementById('additionalTechnicalEvidence');if(evidence)evidence.open=true;const check=root.querySelector(`.supplemental[data-check="${task.measurement.id}"]`);if(check)check.open=true;inspect(node);}else if(task.rule.id.startsWith('keyboard-'))openReviewTool('Keyboard test');else{category = reviewQueue === 'issues' ? 'violations' : 'incomplete'; openReviewTool('Details'); revealIssue(node);} })); card.append(details);
       if (node.failureSummary) { const explanation = document.createElement('p'); explanation.textContent = node.failureSummary; details.append(explanation); }
       if (!resolve(node.target)) paragraph('Element unavailable', 'The page has changed. Scan again to refresh its location.');
-      if (task.measurement?.criteria?.[0]) appendInlineReview(card, task.measurement.criteria[0], () => render());
+      const criteria=task.measurement?.criteria||task.rule.criteria||accessLensWorkflow.criteria.filter(criterion=>task.rule.tags?.includes('wcag'+criterion.id.replaceAll('.',''))).map(criterion=>criterion.id);
+      if(criteria.length){
+        const decisions=document.createElement('details');decisions.className='task-decisions';
+        decisions.open=Boolean(task.measurement);
+        const summary=document.createElement('summary');summary.textContent='Record the criterion decision';decisions.append(summary);
+        const scope=document.createElement('p');scope.textContent='This records a decision for the whole criterion in the current reviewed scope, not only the selected element or group. Review the remaining elements and exceptions first.';decisions.append(scope);
+        for(const id of criteria.filter(id=>accessLensWorkflow.criteria.some(criterion=>criterion.id===id)))appendInlineReview(decisions,id,()=>render());
+        card.append(decisions);
+      }
       const actions = document.createElement('div'); actions.className = 'review-actions';
       if (task.rule.id === 'color-contrast' && task.nodes.some(n => ['off-screen','limit-reached'].includes(n.secondPass?.reason))) actions.append(action('Continue measurements', continueContrastScan));
       actions.append(action(reviewQueue === 'issues' ? 'Rescan after fixing' : 'Review WCAG checks', () => reviewQueue === 'issues' ? scan() : openReviewTool('Manual',task.rule.criteria?.[0]))); card.append(actions);
@@ -854,7 +952,8 @@
     }
     const taskNavigation = document.createElement('div'); taskNavigation.className = 'review-actions';
     for (const [label, delta] of [['Previous finding', -1], ['Next finding', 1]]) {
-      const button = action(label, () => { const index = tasks.findIndex(item => item.key === reviewKey); reviewKey = tasks[(index + delta + tasks.length) % tasks.length].key; reviewElement = 0; render(); locateReviewElement(); });
+      const button = action(label, () => { const index = tasks.findIndex(item => item.key === reviewKey); reviewKey = tasks[(index + delta + tasks.length) % tasks.length].key; reviewElement = 0; render(); locateReviewElement();root.querySelector(`[data-task-navigation="${delta}"]`)?.focus({preventScroll:true}); });
+      button.dataset.taskNavigation=String(delta);
       button.disabled = tasks.length < 2; taskNavigation.append(button);
     }
     card.append(taskNavigation);
@@ -862,7 +961,17 @@
     const shortcuts = document.createElement('div'); shortcuts.className = 'review-shortcuts';
     shortcuts.append(action('Keyboard test', () => openReviewTool('Keyboard test')), action('Test tools', () => openReviewTool('Test tools')), action('Verify prior fixes', () => openReviewTool('Changes'))); results.append(shortcuts);
     results.append(automaticDetails);
+    renderReviewProgress(results,queues);
     updatePageBar(); position();
+  }
+  function renderReviewProgress(results,queues){
+    const progress=accessLensWorkflow.auditProgress(exportReport,{changed:freshnessChanged,reopened:[...wizardReopened]},scanPolicy.staleDays);
+    const details=document.createElement('details');details.id='reviewProgress';
+    const summary=document.createElement('summary');summary.textContent=`Review progress: ${progress.recorded} of ${progress.total} current manual decisions`;details.append(summary);
+    const text=document.createElement('p');text.textContent=`${progress.pending} checklist items remain unresolved; ${progress.automaticSkips} automatic page-state skips. Issues counts finding groups and recorded failures; Needs review counts tasks; Automated passed counts rules; Reviewed counts criterion outcomes, including automatic N/A. These units cannot be added into an audit completion percentage.`;details.append(text);
+    const list=document.createElement('ul');
+    for(const [key,label] of [['issues','Finding groups and recorded failures'],['manual','Review and recovery tasks'],['untested','Unevaluated criteria and scope checks'],['automated','Passed automated rules'],['reviewed','Current criterion outcomes']]){const row=document.createElement('li');row.textContent=`${label}: ${queues[key].length}`;list.append(row);}details.append(list);
+    const scope=document.createElement('p');scope.textContent='Scope: current scanned page state. Complete-page, page-set and process decisions remain explicit checklist items. A recorded decision or empty queue does not establish conformance.';details.append(scope);results.append(details);
   }
   function unfilteredRules() {
     if (!['Details','Order','Structure','Contrast'].includes(view)) return [];
@@ -1833,7 +1942,7 @@
     const again=document.createElement('button');again.type='button';again.id='rerunLayoutBatch';again.textContent='Run layout batch again';again.disabled=!globalThis.chrome?.runtime?.id||Boolean(spacingController||keyboardController||tooltipController||discoveryRunning);again.onclick=runLayoutBatch;section.append(again);
     results.append(section);
   }
-  let samplingFamilies=[],samplingError='';
+  let samplingFamilies=[],samplingError='',samplingDiscoveryRunning=false;
   async function loadSamplingFamilies(){
     if(!extensionContext)return;
     try{const response=await accessLensFeatures.sendRuntime({type:'access-lens-sampling',action:'list'});samplingFamilies=response?.families || [];samplingError=response?.error || '';}catch{samplingError='Component family history could not be loaded. Restore site access and retry.';}
@@ -1842,12 +1951,17 @@
     const groups=(exportReport.supplementalChecks?.checks || []).filter(check=>check.id==='layout-components');
     const section=document.createElement('section');section.className='review-card';section.id='componentSampling';section.tabIndex=-1;const title=document.createElement('h3');title.textContent='Reviewer-approved component sampling';section.append(title);
     const help=document.createElement('p');help.textContent='Run the layout batch to discover populations. Select a representative for each observed variant and explicitly approve the population. Families link reviewer-chosen groups across pages. Approval never copies a Pass, suppresses failures, or establishes complete criterion coverage.';section.append(help);
-    const discover=document.createElement('button');discover.id='discoverSamplingPopulation';discover.textContent='Discover component populations';discover.disabled=Boolean(spacingController||keyboardController||tooltipController||discoveryRunning||browserZoomSession);
+    const discover=document.createElement('button');discover.id='discoverSamplingPopulation';discover.textContent='Discover component populations';discover.disabled=Boolean(samplingDiscoveryRunning||spacingController||keyboardController||tooltipController||discoveryRunning||browserZoomSession);
     discover.onclick=async()=>{
+      if(samplingDiscoveryRunning)return;samplingDiscoveryRunning=true;samplingError='';discover.disabled=true;
+      section.querySelectorAll('fieldset').forEach(field=>{field.disabled=true;});
       const snapshot=exportReport;
-      const found=accessLensChecks.repeatedComponents();
-      snapshot.supplementalChecks.checks=(snapshot.supplementalChecks.checks || []).filter(check=>check.id!=='layout-components').concat(found.groups.map(group=>({...group,id:'layout-components'})));
-      await saveReport(true,true);render();
+      try{
+        const found=accessLensChecks.repeatedComponents();
+        snapshot.supplementalChecks.checks=(snapshot.supplementalChecks.checks || []).filter(check=>check.id!=='layout-components').concat(found.groups.map(group=>({...group,id:'layout-components'})));
+        await saveReport(true,true);
+      }catch{samplingError='Component discovery could not finish. Earlier evidence was retained; retry discovery.';}
+      finally{samplingDiscoveryRunning=false;if(!disposed)render();}
     };section.append(discover);
     const exportFamilies=document.createElement('button');exportFamilies.textContent='Export component families';exportFamilies.disabled=!samplingFamilies.length;
     exportFamilies.onclick=()=>{
@@ -1858,7 +1972,7 @@
     };section.append(exportFamilies);
     if(samplingError){const p=document.createElement('p');p.textContent=samplingError;section.append(p);}
     for(const group of groups){
-      const field=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=group.name+' ('+group.observations.length+' members)';field.append(legend);
+      const field=document.createElement('fieldset'),legend=document.createElement('legend');field.disabled=samplingDiscoveryRunning;legend.textContent=group.name+' ('+group.observations.length+' members)';field.append(legend);
       const familyLabel=document.createElement('label');familyLabel.textContent='Component family ';const familySelect=document.createElement('select');familySelect.setAttribute('aria-label','Component family');
       const create=document.createElement('option');create.value='new';create.textContent='Create a new family';familySelect.append(create);
       for(const family of samplingFamilies){const option=document.createElement('option');option.value=family.id;option.textContent=family.id.slice(0,8)+' · '+new Set(family.approvals.map(plan=>plan.pageKey)).size+' pages';familySelect.append(option);}familyLabel.append(familySelect);field.append(familyLabel);
@@ -3222,6 +3336,7 @@
   }
   async function retryAutomaticChecks(ids){
     if(!exportReport||scanController||spacingController||keyboardController||tooltipController||discoveryRunning||globalThis.__accessLensScanLock)return;
+    measureReviewEvent('measurement-retries');
     // A changed page needs a fresh rule scan and page-state identity before
     // measuring again. The button explicitly advertises this broader recheck.
     if(freshnessChanged){await scan();return;}
@@ -3248,6 +3363,10 @@
   }
   async function scan({reuseAutomatic=false}={}) {
     if ($('#scan').disabled) return;
+    measureReviewEvent('scan-attempts');
+    const scanClock=performance.now();
+    const priorTask=exportReport&&report?activeReviewTask():null;
+    const priorReview={key:reviewKey,target:priorTask?.nodes[reviewElement]?.target};
     reviewAssistWatcher?.cancel();supportChoice[2]='Not tested';
     const background = scanMode.value === 'background';
     scanMode.disabled=true;scanProgressPanel.hidden=false;stopProgress.disabled=false;
@@ -3362,6 +3481,18 @@
       }
       updateScanProgress('Restoring the page and saving results…', (exportReport.supplementalChecks?.automaticRun?.tests.length || 0)+1, (exportReport.supplementalChecks?.automaticRun?.tests.length || 0)+2);
       exportReport.wcagCoverage = accessLensWorkflow.coverage(exportReport, scanPolicy.staleDays);
+      rescanFeedback=null;
+      if(previous.exportReport&&previous.exportFilename===exportFilename&&comparison){
+        const queues=reviewTasks(),queue=Object.keys(queues).find(key=>queues[key].some(task=>task.key===priorReview.key));
+        let position='The previous task is no longer in its queue. Continue with the remaining tasks.';
+        if(queue){
+          reviewQueue=queue;reviewKey=priorReview.key;
+          const task=queues[queue].find(item=>item.key===reviewKey),index=task.nodes.findIndex(node=>JSON.stringify(node.target)===JSON.stringify(priorReview.target));
+          reviewElement=Math.max(0,index);position=index>=0?'Returned to the same recorded element location. Verify its identity if the DOM was reordered.':task.nodes.length?'The previous element location is no longer in this task; showing its first remaining element.':'Returned to the previous criterion or recovery task.';
+        }
+        rescanFeedback={new:comparison.new.length,remaining:comparison.remaining.length,noLongerDetected:comparison.noLongerDetected.length,revalidation:exportReport.wcagCoverage.criteria.filter(criterion=>criterion.status==='needs-revalidation').length,position};
+      }
+      if(usabilitySession&&!usabilitySession.finishedAt){measureReviewEvent('completed-scans');usabilitySession.counts['scan-duration-ms']=(usabilitySession.counts['scan-duration-ms']||0)+Math.round(performance.now()-scanClock);}
       // Fully constructed/restored evidence commits here.
       scanController = null; cancelScanButton.hidden = true; completedStateSlot = stateSlot.value;
       exportReport.comparison = comparison;
@@ -3528,22 +3659,26 @@
         if (view === 'Wizard' || view === 'Manual' || view === 'Keyboard test' || view === 'Additional checks') render();
       }
       if (response.queued) {
+        measureReviewEvent('queued-saves');
         saveStatus.textContent = `JSON queued locally for retry. ${response.error || 'Restore folder access in Settings.'}`;
         retry.hidden = false;
         await refreshSitemap();
         return response;
       }
       if (response.error) {
+        measureReviewEvent('save-errors');
         saveStatus.textContent = `Could not save JSON. ${response.error}`;
         retry.hidden = false;
         return response;
       }
       if (response.skipped && decisionsChanged) saveStatus.textContent = 'Review preserved in local evidence history. Export preserved evidence or choose a folder in Settings to archive it.';
       if (response?.saved) {
+        measureReviewEvent('folder-saves');
         saveStatus.textContent = automatic ? 'JSON auto saved to your selected folder.' : 'JSON saved to your selected folder.';
         saveDetail.textContent = `Last successful save: ${new Date().toLocaleString()} · ${filename}`;
       }
       else if (response?.download) {
+        measureReviewEvent('report-download-requests');
         const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }));
         const link = document.createElement('a'); link.href = url;
         link.download = filename;
@@ -3553,6 +3688,7 @@
       }
       return response;
     } catch (error) {
+      measureReviewEvent('save-errors');
       if (!disposed) {
         saveStatus.textContent = accessLensFeatures.contextInvalid(error)
           ? 'Could not save JSON. The extension was reloaded. Refresh this webpage to reconnect.'

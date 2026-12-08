@@ -68,11 +68,13 @@ test('inspector exports separate state observations, preserves measured outcomes
     await page.addScriptTag({path:path.resolve('content.js')});
     const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
     await ui.locator('#viewSelect').selectOption('Additional checks');
+    const priorCount=await ui.locator('.supplemental[data-check="state-contrast"]').count();
     await ui.locator('#stateContrastTarget').selectOption('1');
     await ui.locator('#runStateContrast').click();
-    await expect(ui.locator('.supplemental[data-check="state-contrast"]')).toHaveCount(1);
+    // Retesting this control replaces its result; other initial scan targets remain.
+    await expect(ui.locator('.supplemental[data-check="state-contrast"]')).toHaveCount(priorCount);
     const pending=page.waitForEvent('download');await ui.locator('#export').click();let text='';for await(const chunk of await(await pending).createReadStream())text+=chunk;
-    const report=JSON.parse(text),check=report.supplementalChecks.checks.find(check=>check.id==='state-contrast');
+    const report=JSON.parse(text),check=report.supplementalChecks.checks.filter(check=>check.id==='state-contrast').at(-1);
     expect(check.status).toBe('completed-for-scope');expect(check.stateMeasurements).toHaveLength(3);
     expect(check.stateMeasurements[2].measurements.indicatorStatus).toBe('below-threshold');
     const validation=await page.evaluate(report=>{

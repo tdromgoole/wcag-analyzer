@@ -4,6 +4,7 @@ test('current content-free reports omit alternative text through queue and folde
   await page.goto('http://127.0.0.1:4178');
   for (const name of [require.resolve('axe-core/axe.min.js'), ...['save-settings.js', 'features.js', 'recovery.js', 'inspection.js', 'export.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: name });
   const result = await page.evaluate(async () => {
+    accessLensSettings.ensureFolderReadme=async()=>({existing:true}); // Report-only mocks; real guides are tested separately.
     document.querySelector('img').alt = 'Example description';
     const results = await axe.run();
     const report = accessLensExport({ results, inventory: accessLensInventory(), scannedAt: results.timestamp });
@@ -41,6 +42,7 @@ test('sitemap saves to the selected folder as sitemap.json and reports permissio
   await page.goto('http://127.0.0.1:4178');
   for (const name of ['save-settings.js', 'features.js']) await page.addScriptTag({ path: path.resolve(name) });
   const result = await page.evaluate(async () => {
+    accessLensSettings.ensureFolderReadme=async()=>({existing:true}); // Report-only mocks; real guides are tested separately.
     let settings = {}, allowed = true, written;
     const names = [];
     accessLensSettings.read = async () => settings;
@@ -71,6 +73,7 @@ test('autosave refreshes the sitemap and retries both files when sitemap writing
   await page.goto('http://127.0.0.1:4178');
   for (const name of ['save-settings.js', 'features.js', 'recovery.js']) await page.addScriptTag({ path: path.resolve(name) });
   const result = await page.evaluate(async () => {
+    accessLensSettings.ensureFolderReadme=async()=>({existing:true}); // Report-only mocks; real guides are tested separately.
     const site = 'a'.repeat(64), id = 'b'.repeat(64), state = 'c'.repeat(64);
     const filename = `access-lens-${id}.json`;
     const report = { schemaVersion: '2.0', privacy: { mode: 'content-free' }, pagePath: location.origin, scannedAt: '2026-11-16T12:00:00.000Z' };

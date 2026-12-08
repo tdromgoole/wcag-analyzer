@@ -10,9 +10,13 @@ Open Access Lens to scan the current page and start reviewing. Every view shows 
 
 The compact workspace keeps your current task near the top. **Test tools** provides focused checks for contrast, keyboard use, enlarged text, page layout, and other accessibility needs. **Reports** brings saved results together. A guided audit is also available.
 
+Review cards explain how to verify a finding and distinguish incomplete measurements from accessibility concerns. Navigate repeated elements by structural group, and open Review progress to see what remains and what each count means.
+
 ## Keep working as the page changes
 
 Refresh the scan when interactions reveal new content. Retry an individual check on an unchanged page, or use **Scan changed state and recheck** to refresh findings for the updated page. Results show when measurements completed and when further review is needed.
+
+After a rescan, see what is new, still detected, or no longer detected, and return to the previous recorded element location where available. Verify apparent fixes before recording them as resolved.
 
 Use a Full scan for interactive checks, or choose Background scan in the scan details to keep working in other tabs.
 
@@ -33,3 +37,5 @@ After an update, reload the extension and refresh the website.
 Automated results support accessibility reviews; they do not certify WCAG conformance. Human judgment, assistive-technology testing, and complete process reviews remain necessary.
 
 Learn more: [Detailed usage](USAGE-REFERENCE.md) · [Build and testing](RELEASE-PREPARATION.md) · [Evidence and privacy](EVIDENCE-CONTRACT.md) · [Testing laboratory](laboratory/README.md)
+
+For real-user evaluation, see the [review usability protocol](REVIEW-USABILITY-VALIDATION.md). Optional local sessions record task timing, action counts and outcomes without uploading data.

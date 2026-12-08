@@ -9,7 +9,8 @@ const suites = [
   'keyboard', 'keyboard-triage', 'control-discovery', 'state-contrast',
   'tooltip', 'tooltip-per-trigger', 'bypass-behavior', 'scan-scope', 'scan-cancellation',
   'site-report', 'report-saving', 'evidence-fields', 'privacy-boundaries', 'path-privacy',
-  'workspace-navigation', 'wizard'
+  'workspace-navigation', 'wizard', 'review-workflow', 'review-design',
+  'scan-first-review', 'interaction-followups', 'scan-progress', 'folder-readme'
 ];
 
 module.exports = defineConfig({ ...base, testMatch: suites.map(name => `**/${name}.spec.js`) });

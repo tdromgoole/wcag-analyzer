@@ -49,12 +49,13 @@ test('layout batch measures all five stages, restores styles and viewport, prese
 
 test('Escape stops the batch, restores the page and retains interrupted evidence',async({page})=>{
   const {ui,original}=await setup(page);
+  const priorLandscape=await page.evaluate(()=>savedReports.at(-1).supplementalChecks.checks.filter(check=>check.id==='orientation-landscape'));
   await page.evaluate(()=>{const reflow=accessLensChecks.reflow.bind(accessLensChecks);accessLensChecks.reflow=options=>reflow({...options,settle:async()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))});});
   await ui.locator('#runLayoutBatch').click();
   await expect(ui.locator('#export')).toBeEnabled();
   expect(page.viewportSize()).toEqual(original);
   await expect(ui.locator('.supplemental[data-check="orientation-portrait"]')).toHaveCount(1);
-  await expect(ui.locator('.supplemental[data-check="orientation-landscape"]')).toHaveCount(0);
+  expect(await page.evaluate(()=>savedReports.at(-1).supplementalChecks.checks.filter(check=>check.id==='orientation-landscape'))).toEqual(priorLandscape);
   const status=await page.evaluate(()=>savedReports.at(-1).supplementalChecks.checks.find(c=>c.id==='orientation-portrait').status);
   expect(status).toBe('interrupted');
 });
@@ -206,9 +207,10 @@ test('small and unlimited observation budgets apply to reflow and both text prob
 
 test('invalid limits prevent a batch from starting instead of silently keeping a prior budget',async({page})=>{
   const {ui}=await setup(page);await ui.locator('#layoutBatchConfig summary').click();
+  const previousSaves=await page.evaluate(()=>savedReports.length);
   await ui.locator('#layout-reflow-observationLimit').fill('-1');await ui.locator('#runLayoutBatch').click();
   await expect(ui.locator('#layout-reflow-observationLimit')).toBeFocused();
-  await expect(ui.locator('#layoutBatchResults')).toHaveCount(0);
+  expect(await page.evaluate(()=>savedReports.length)).toBe(previousSaves);
   await ui.locator('#layout-reflow-observationLimit').fill('1');await ui.locator('#runLayoutBatch').click();
   await expect(ui.locator('#layoutBatchResults')).toBeVisible();
 });

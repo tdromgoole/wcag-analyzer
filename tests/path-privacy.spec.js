@@ -5,6 +5,7 @@ test('approved paths survive export, recovery, folder saving and site reporting 
   await page.goto('http://127.0.0.1:4178');
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js', 'export.js', 'workflow.js', 'features.js', 'save-settings.js', 'recovery.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
   const result = await page.evaluate(async () => {
+    accessLensSettings.ensureFolderReadme=async()=>({existing:true}); // Isolate report URL privacy from guide I/O.
     const address = 'https://SECRET_USER:SECRET_PASSWORD@example.test:8443/cases/123/edit?token=SECRET_QUERY#SECRET_FRAGMENT';
     const results = await axe.run();
     const report = accessLensExport({ results, inventory: accessLensInventory(), scannedAt: results.timestamp }, address);
