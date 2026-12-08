@@ -2,29 +2,27 @@
 
 Find website accessibility issues, work through reviews, and keep your results locally. Access Lens runs in Chrome and Microsoft Edge.
 
-**Current version: 2.1.1** · [What's new](CHANGELOG.md)
+**Current version: 2.2.0** · [What's new](CHANGELOG.md)
 
-## See what needs attention
+## Know what needs attention
 
-Open Access Lens to scan the current page and start reviewing. Every view shows the same five queues: **Issues**, **Needs review**, **Not evaluated**, **Automated passed**, and **Reviewed**. Select a queue to work through its findings, locate elements on the page, and record your decisions.
+Open Access Lens to scan a page and start reviewing. The same review queues stay available throughout the workspace, helping you distinguish detected issues, unfinished checks, and recorded decisions.
 
-The compact workspace keeps your current task near the top. **Test tools** provides focused checks for contrast, keyboard use, enlarged text, page layout, and other accessibility needs. **Reports** brings saved results together. A guided audit is also available.
+Locate findings on the page, follow practical verification steps, and record what you checked. When a measurement cannot finish, the extension explains how to recover. Grouped navigation helps you review repeated content with less backtracking.
 
-Review cards explain how to verify a finding and distinguish incomplete measurements from accessibility concerns. Navigate repeated elements by structural group, and open Review progress to see what remains and what each count means.
+## Check fixes and keep moving
 
-## Keep working as the page changes
+Rescan after changing a page to see what is new, still detected, or no longer detected. Return to your previous review location where available, verify apparent fixes, and see which decisions need another look.
 
-Refresh the scan when interactions reveal new content. Retry an individual check on an unchanged page, or use **Scan changed state and recheck** to refresh findings for the updated page. Results show when measurements completed and when further review is needed.
+Use **Test tools** for focused checks, **Reports** for saved results, and the optional guided audit for a step-by-step review. Review progress explains the work that remains.
 
-After a rescan, see what is new, still detected, or no longer detected, and return to the previous recorded element location where available. Verify apparent fixes before recording them as resolved.
+## Keep your work locally
 
-Use a Full scan for interactive checks, or choose Background scan in the scan details to keep working in other tabs.
+Choose a folder in **Settings** to save reports and review history. Continue unfinished reviews, export results for sharing, and find an automatically maintained guide alongside your saved files.
 
-## Save and continue later
+Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text and entered form values, but include page addresses, review decisions, and optional reviewer names.
 
-Choose a save folder in **Settings** to keep reports and review history. Reopen unfinished reviews or export results for sharing. The **readme.md** guide in that folder is created when missing and replaced whenever it differs from the current extension guide.
-
-Analysis runs locally, with no built-in scan upload or AI service. Saved reports omit page text and entered form values, while retaining page addresses, review decisions, and optional reviewer names.
+Optional local usability sessions record task timing and outcomes to help evaluate the review experience. Nothing is uploaded automatically.
 
 ## Get started
 
@@ -36,6 +34,4 @@ After an update, reload the extension and refresh the website.
 
 Automated results support accessibility reviews; they do not certify WCAG conformance. Human judgment, assistive-technology testing, and complete process reviews remain necessary.
 
-Learn more: [Detailed usage](USAGE-REFERENCE.md) · [Build and testing](RELEASE-PREPARATION.md) · [Evidence and privacy](EVIDENCE-CONTRACT.md) · [Testing laboratory](laboratory/README.md)
-
-For real-user evaluation, see the [review usability protocol](REVIEW-USABILITY-VALIDATION.md). Optional local sessions record task timing, action counts and outcomes without uploading data.
+Learn more: [Detailed usage](USAGE-REFERENCE.md) · [Build and testing](RELEASE-PREPARATION.md) · [Real-user evaluation](REVIEW-USABILITY-VALIDATION.md)

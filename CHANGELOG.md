@@ -1,16 +1,41 @@
 # Changelog
 
+## 2.2.0 — 2026-12-07
+
+### Clearer review and recovery
+
+- Separate incomplete measurements from accessibility concerns, with recovery instructions, individual retries, and related test tools.
+- Add practical verification steps and explicit whole-criterion decision scope to review cards. Keep recovery actions visible near the top of each task.
+- Navigate repeated elements by structural group and open representative-sampling controls directly. Grouping never copies a decision to other elements.
+- Remove candidate measurements from pending work only after all mapped criteria have current explicit reviewed outcomes; newer or changed evidence requires revalidation.
+- Explain the units behind review counts and the remaining checklist work without combining rules, elements, tasks, and criteria into a completion percentage.
+
+### Smoother rechecks and sampling
+
+- Ignore unchanged attribute/text writes, identical text-node replacements, and values restored within the same observer delivery when detecting page changes.
+- Explain actual page changes and potentially affected review targets. Content, appearance, behavior, viewport, and address changes still require a fresh page-state scan.
+- Summarize new, remaining, and no-longer-detected findings after rescanning, show decisions needing revalidation, and restore the prior task and recorded element location where available. Disappearance alone never verifies a fix.
+- Disable sampling controls while population discovery saves, preventing late refreshes from discarding new selections. Restore the controls after failure and allow discovery to be retried.
+
+### Local usability evaluation
+
+- Add optional local task timing, aggregate action counts, input-method selection, and outcome exports. Sessions do not upload data or include page addresses, page text, field values, or reviewer identities.
+- Allow only supported task, input-method, and outcome values in session exports, including when page markup is modified.
+- Add a real-user validation protocol for representative applications, keyboard-only use, screen readers, and physical devices. Actual workplace and human evaluation results remain pending.
+
+### Release and CI reliability
+
+- Update package, extension, inspector, scan-report, and usability-session versions to 2.2.0. Existing evidence schema versions remain unchanged.
+- Simplify both product READMEs, retain the five review categories, and add the usability-testing keyword.
+- Align regression fixtures with scan-first review, collapsed evidence panels, preserved earlier measurements, per-control result replacement, and save-folder README handling.
+- Add real-folder README creation, hash-update, and failure-recovery checks to the CI scan suite. Report-only filesystem mocks remain separate from guide I/O coverage.
+- Upgrade artifact uploads to the Node 24-based action while retaining zipped synthetic reports and the existing retention period.
+- Pass 262 scan checks plus 11 real-folder guide checks using the CI configuration. These are local checks; the next hosted run still requires the updated changes to be pushed.
+
 ## 2.1.1 — 2026-12-07
 
 ### Consistent, compact review workspace
 
-- Add measurement-recovery tasks with concrete instructions and isolated retry controls, distinct from observed accessibility concerns.
-- Add task-specific verification steps, explicit whole-criterion decision scope, structural-group navigation and a shortcut to representative-sampling approval.
-- Keep sampling controls disabled while population discovery saves, preventing a late refresh from discarding newly selected representatives.
-- Explain queue count units and unresolved checklist work in an expandable Review progress section. Candidate measurements leave the pending queue only when all mapped criteria have current explicit reviewed outcomes; new evidence revalidates them.
-- Show rescan changes, decisions needing revalidation and the reason for any changed review position. Return to the same recorded element location when it remains in the same page/state task; disappearance never automatically verifies a fix.
-- Ignore unchanged attribute/text writes and same-delivery restored values when detecting page changes. Explain actual changes and potentially affected targets while retaining full-state invalidation for content, appearance and behavior changes.
-- Add optional local usability-session timing, aggregate action counts and outcome exports, plus a real-application/human-validation protocol. Actual workplace and human evaluations remain pending.
 - Show the same five review queue counts in every view. Selecting a count opens the matching queue in Review.
 - Replace the older numeric tiles with an evidence-category selector, distinguishing rule measurement gaps and informational inventories from the broader review queues.
 - Group the All views menu into Review, Test tools & evidence, and Reports, with clearer destination names. Keep evidence filters beside their related controls.
@@ -25,7 +50,6 @@
 
 ### Release information and verification
 
-- Update CI artifact uploads to the Node 24-based action and retain the zipped synthetic reports. Align regression fixtures with scan-first review, collapsed evidence, current save-folder guide behavior, and replacement of per-control measurements. Include real-folder guide creation, hash updates, and failure recovery in the CI scan suite.
 - Update package, extension, inspector, and foreground/background report tool versions to 2.1.1. Report schema versions remain unchanged.
 - Refresh both product READMEs as high-level introductions and document the unified navigation. Existing accessibility keywords and the five review categories remain appropriate.
 - Add regression coverage for shared counts across every dropdown view, compact task placement, changed-page rechecks, immediate guide creation, hash-based updates, and matching-file write avoidance.

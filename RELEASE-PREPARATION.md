@@ -4,7 +4,7 @@
 npm run package
 ```
 
-This builds the unpacked extension, creates `dist/access-lens-2.0.0.zip` and writes its SHA-256 sidecar. The archive contains exactly the 35 paths in `scripts/extension-files.js`, with `manifest.json` at its root and the axe license included. It uses a fresh staging directory; stale unpacked files, scan folders, tests, benchmark results, laboratory/media assets, Node dependencies and native-reader profiles are excluded.
+This builds the unpacked extension, creates `dist/access-lens-2.2.0.zip` and writes its SHA-256 sidecar. The archive contains exactly the 35 paths in `scripts/extension-files.js`, with `manifest.json` at its root and the axe license included. It uses a fresh staging directory; stale unpacked files, scan folders, tests, benchmark results, laboratory/media assets, Node dependencies and native-reader profiles are excluded.
 
 The existing unpacked build remains available at `dist/access-lens`. Build directories and output files must be ordinary workspace paths rather than links. Packaging cleans only its newly created staging directory and temporary archive. It creates the new archive before replacing an earlier local ZIP. It does not delete scan evidence, apply a retention policy or publish anything.
 
