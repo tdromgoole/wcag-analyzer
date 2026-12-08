@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.1.1 — 2026-12-07
+
+### Consistent, compact review workspace
+
+- Show the same five review queue counts in every view. Selecting a count opens the matching queue in Review.
+- Replace the older numeric tiles with an evidence-category selector, distinguishing rule measurement gaps and informational inventories from the broader review queues.
+- Group the All views menu into Review, Test tools & evidence, and Reports, with clearer destination names. Keep evidence filters beside their related controls.
+- Move automatic-check summaries and retries below the active review task. Collapse scan mode and timestamps into scan details, and reduce page-change notices to a compact row.
+
+### Rechecks and save-folder guides
+
+- Replace blocked retries on changed pages with Scan changed state and recheck, which refreshes the page scan. Individual retries on unchanged pages retain unrelated results and report their outcome explicitly.
+- Create the save-folder readme.md immediately when choosing a folder or restoring access, as well as during report, sitemap, and history saves.
+- Compare the folder README with the bundled evidence guide using SHA-256. Replace differing files, including local edits and empty files; skip rewriting matching files. Preserve the existing filename’s capitalization.
+- Retain queued reports when guide creation or updating fails, with a recovery message.
+
+### Release information and verification
+
+- Update package, extension, inspector, and foreground/background report tool versions to 2.1.1. Report schema versions remain unchanged.
+- Refresh both product READMEs as high-level introductions and document the unified navigation. Existing accessibility keywords and the five review categories remain appropriate.
+- Add regression coverage for shared counts across every dropdown view, compact task placement, changed-page rechecks, immediate guide creation, hash-based updates, and matching-file write avoidance.
+
 ## 2.1.0 — 2026-12-06
 
 ### Scan first and keep working

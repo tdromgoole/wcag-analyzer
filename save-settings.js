@@ -175,7 +175,7 @@ globalThis.accessLensSettings = {
     // Never return native messages: they can include local file paths.
     const codes = {
       FOLDER_PERMISSION: 'Folder access needs to be restored. Open Settings, click Restore folder access, then retry saving.',
-      README_WRITE: 'Could not create readme.md in the selected folder. Check folder access, then retry saving or archiving.',
+      README_WRITE: 'Could not create or update readme.md in the selected folder. Check folder access, then retry saving or archiving.',
       NO_FOLDER: 'Choose a save folder in Settings before saving automatically or reading site reports.',
       FRESH_TRAVERSAL_REQUIRED: 'Complete a fresh keyboard traversal before assessing this run. Earlier ambiguous transcripts cannot be selected or reassessed.',
       INVALID_REPORT: 'The report format does not match this extension version. Replace the entire extension folder with the latest build, reload the extension, then refresh this webpage and scan again.',
@@ -527,7 +527,7 @@ HASH and ID in the filename patterns below stand for the identifiers in actual f
 | sitemap.json | Recorded page/state coverage, links and attempt summaries. Includes recorded pages only; it is not proof of a complete crawl. |
 | access-lens-history/snapshot-ID.json | Preserved snapshot wrapper containing a report and event summaries. |
 | access-lens-history/bundle-ID.json | Compact preserved evidence: shared technical payloads, review states, snapshots and events. |
-| readme.md | This field guide. An existing README is preserved rather than overwritten. |
+| readme.md | This field guide is replaced whenever its SHA-256 hash differs from the guide bundled with the extension. |
 
 Times such as **scannedAt**, **recordedAt**, **finishedAt**, **checkedAt** and **observedAt** are ISO 8601 timestamps, normally UTC (ending in Z). Times shown in the extension may be localized. Missing optional fields mean not recorded, not a zero result or a pass.
 
@@ -686,22 +686,24 @@ For every finding, use its scan/state identity, time, source, limits and review 
   async ensureFolderReadme(directory) {
     const write=async()=>{
       try{
+        let handle,filename='readme.md',created=false;
         for(const name of ['readme.md','README.md']){
-          try{await directory.getFileHandle(name);return {existing:true};}catch(error){if(error.name!=='NotFoundError')throw error;}
+          try{handle=await directory.getFileHandle(name);filename=name;break;}catch(error){if(error.name!=='NotFoundError')throw error;}
         }
-        if(typeof directory.entries==='function')for await(const [name,entry] of directory.entries())if(name.toLowerCase()==='readme.md'){if(entry.kind!=='file')throw new Error();return {existing:true};}
-        const handle=await directory.getFileHandle('readme.md',{create:true});
-        // A file created by another writer while we checked is preserved.
-        if((await handle.getFile()).size)return {existing:true};
+        if(!handle&&typeof directory.entries==='function')for await(const [name,entry] of directory.entries())if(name.toLowerCase()==='readme.md'){if(entry.kind!=='file')throw new Error();handle=entry;filename=name;break;}
+        if(!handle){handle=await directory.getFileHandle(filename,{create:true});created=true;}
+        const existing=await(await handle.getFile()).text(),current=this.folderReadmeText();
+        const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),byte=>byte.toString(16).padStart(2,'0')).join('');
+        if(await hash(existing)===await hash(current))return {existing:true};
         let stream;
         try{
-          stream=await handle.createWritable();await stream.write(this.folderReadmeText());await stream.close();
-          return {created:true};
+          stream=await handle.createWritable();await stream.write(current);await stream.close();
+          return created?{created:true}:{updated:true};
         }catch(error){
           await stream?.abort().catch(()=>{});
           // Remove only our failed, empty first-write placeholder so retry can
           // create the guide. A pre-existing empty README returned above.
-          try{if(!(await handle.getFile()).size)await directory.removeEntry('readme.md');}catch{}
+          try{if(created&&!(await handle.getFile()).size)await directory.removeEntry(filename);}catch{}
           throw error;
         }
       }catch{throw this.failure('README_WRITE');}

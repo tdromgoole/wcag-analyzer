@@ -13,7 +13,7 @@ test('inventory review icons reveal their DOM selector and visible selection det
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js', 'export.js', 'workflow.js', 'features.js', 'content.js'].map(name => path.resolve(name))]) await page.addScriptTag({ path: file });
   const ui = page.locator('#access-lens-extension');
   await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
-  await ui.locator('[data-kind="features"]').click();
+  await ui.locator('#evidenceCategory').selectOption('features');
   await ui.locator('.icon').first().click();
   await expect(ui.locator('.element-detail')).toBeVisible();
   await expect(ui.locator('.element-selector')).toContainText('img');
@@ -23,7 +23,7 @@ test('inventory review icons reveal their DOM selector and visible selection det
   await ui.locator('#markers').uncheck();
   await expect(ui.locator('#overlay .marker')).toHaveCount(0);
   await expect(ui.locator('#overlay .highlight')).toBeVisible();
-  await expect(ui.locator('#overlay .highlight')).toContainText('Selected element');
+  await expect(ui.locator('#overlay .highlight')).toContainText('img (child 2)');
   const bounds = await page.locator('main img').boundingBox();
   const highlight = await ui.locator('#overlay .highlight').boundingBox();
   expect(highlight).toEqual(bounds);
@@ -40,10 +40,10 @@ test('attention filtering applies across findings, ARIA and inventory views with
   await expect(ui.locator('#export')).toBeEnabled(); await ui.locator('#viewSelect').selectOption('Details');
   await expect(ui.locator('#findingFilter')).toHaveValue('attention');
   const before = await downloadReport(page, ui);
-  const totals = await ui.locator('.stats').textContent();
+  const totals = await ui.locator('.review-nav').textContent();
   await expect(ui.locator('.results')).toContainText('ARIA roles');
   for (const category of ['features', 'structure', 'aria', 'passes']) {
-    await ui.locator(`[data-kind="${category}"]`).click();
+    await ui.locator('#evidenceCategory').selectOption(category);
     const attentionCount = await ui.locator('.results .icon, .results details.rule').count();
     await ui.locator('#findingFilter').selectOption('all');
     const allCount = await ui.locator('.results .icon, .results details.rule').count();
@@ -52,13 +52,13 @@ test('attention filtering applies across findings, ARIA and inventory views with
     expect(await ui.locator('.results .icon, .results details.rule').count()).toBe(attentionCount);
     if (category === 'aria') {
       await expect(ui.locator('.icon')).toHaveCount(1);
-      await expect(ui.locator('.icon')).toHaveAttribute('aria-label', /Invalid role/);
+      await expect(ui.locator('.icon')).toHaveAttribute('aria-label', /ARIA attributes \/ role.*div \(child 2\)/);
     }
   }
-  await ui.locator('[data-kind="alerts"]').click();
+  await ui.locator('#evidenceCategory').selectOption('alerts');
   await expect(ui.locator('.icon')).toHaveCount(1);
   await ui.locator('#viewSelect').selectOption('Reference');
-  await expect(ui.locator('.results')).toContainText('Suspicious alternative text');
+  await expect(ui.locator('.review-nav')).toHaveText(totals);
   await ui.locator('#viewSelect').selectOption('Structure');
   await expect(ui.locator('.icon')).toHaveCount(0);
   await ui.locator('#findingFilter').selectOption('all');
@@ -72,7 +72,7 @@ test('attention filtering applies across findings, ARIA and inventory views with
   await ui.locator('#viewSelect').selectOption('Manual');
   await expect(ui.locator('.manual-item')).toHaveCount(66);
   await expect(ui.locator('[data-criterion]')).toHaveCount(55);
-  expect(await ui.locator('.stats').textContent()).toBe(totals);
+  expect(await ui.locator('.review-nav').textContent()).toBe(totals);
   expect(await downloadReport(page, ui)).toEqual(before);
   await ui.locator('#viewSelect').selectOption('Details');
   await page.screenshot({ path: testInfo.outputPath('attention-filter.png') });

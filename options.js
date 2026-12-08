@@ -219,6 +219,7 @@
   $('#choose').onclick = async () => {
     try {
       const directory = await showDirectoryPicker({ mode: 'readwrite', id: 'access-lens-reports' });
+      await accessLensSettings.ensureFolderReadme(directory);
       await update({ ...settings, directory });
       if (globalThis.chrome?.scripting) await accessLensAutoMode.retry();
       await retryQueue();
@@ -230,6 +231,7 @@
     try {
       // Called directly from the click while the browser's user activation is available.
       const permission = await settings.directory.requestPermission({ mode: 'readwrite' });
+      if (permission === 'granted') await accessLensSettings.ensureFolderReadme(settings.directory);
       if (permission === 'granted' && globalThis.chrome?.scripting) await accessLensAutoMode.retry();
       if (permission === 'granted') await retryQueue();
       render();

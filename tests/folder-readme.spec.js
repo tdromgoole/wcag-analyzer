@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');const path=require('node:path');
+const fs=require('node:fs');
 async function load(page){
  await page.goto('http://127.0.0.1:4178');for(const file of ['export.js','workflow.js','features.js','save-settings.js','recovery.js','compact-evidence.js'])await page.addScriptTag({path:path.resolve(file)});
  await page.evaluate(async()=>{
@@ -9,25 +10,59 @@ async function load(page){
  });
 }
 
-test('first report save creates a field guide in the same folder and later saves preserve edits',async({page})=>{
+test('first report save creates a field guide and later saves refresh a changed generated guide',async({page})=>{
  await load(page);const result=await page.evaluate(async()=>{
   const first=await accessLensSettings.saveRecoverable(report,false,filename);
   const handle=await folder.getFileHandle('readme.md'),guide=await(await handle.getFile()).text();
   const edited=guide+'\nLocal reviewer notes.\n',stream=await handle.createWritable();await stream.write(edited);await stream.close();
   const next={...report,scanId:crypto.randomUUID(),scannedAt:new Date().toISOString()};const second=await accessLensSettings.saveRecoverable(next,false,filename);
-  return {first,second,guide,retained:await(await handle.getFile()).text()===edited,files:[...await Array.fromAsync(folder.keys())]};
+  return {first,second,guide,refreshed:await(await handle.getFile()).text()===guide,files:[...await Array.fromAsync(folder.keys())]};
  });
- expect(result.first.saved).toBe(true);expect(result.second.saved).toBe(true);expect(result.retained).toBe(true);expect(result.files).toContain('readme.md');expect(result.files).toContain(`access-lens-${'a'.repeat(64)}.json`);
+ expect(result.first.saved).toBe(true);expect(result.second.saved).toBe(true);expect(result.refreshed).toBe(true);expect(result.files).toContain('readme.md');expect(result.files).toContain(`access-lens-${'a'.repeat(64)}.json`);
  for(const field of ['schemaVersion','scanId','scannedAt','pagePath','privacy','results','completeness','scanPasses','supplementalChecks','textSpacingTest','keyboardTest','manualChecks','wcagCoverage','findingVerifications','observedAt','browserFamily','cssOrder'])expect(result.guide).toContain(field);
  expect(result.guide).toContain('compact-preserved-evidence');expect(result.guide).toContain('does not establish');
 });
 
-for(const [name,text]of [['README.md','Existing project README.'],['ReadMe.MD',''],['readme.md','Existing local notes.']])test(`first save preserves an existing ${name} including an empty file`,async({page})=>{
+test('choosing a save folder creates its missing guide immediately and restoring access recreates a deleted guide',async({page})=>{
+ await load(page);
+ await page.setContent(fs.readFileSync(path.resolve('options.html'),'utf8').replace(/<script[^>]*><\/script>/g,''));
+ await page.evaluate(()=>{
+  window.preferences={autoSave:false};
+  accessLensSettings.read=async()=>preferences;
+  accessLensSettings.write=async value=>{preferences=value;};
+  window.selectedDirectory={name:'Reports',queryPermission:async()=> 'granted',requestPermission:async()=> 'granted',getFileHandle:(...args)=>folder.getFileHandle(...args),entries:()=>folder.entries(),removeEntry:(...args)=>folder.removeEntry(...args)};
+  window.showDirectoryPicker=async()=>selectedDirectory;
+ });
+ await page.addScriptTag({path:path.resolve('options.js')});
+ await page.locator('#choose').click();
+ await expect(page.locator('#folder')).toContainText('Reports');
+ expect(await page.evaluate(async()=>await(await(await folder.getFileHandle('readme.md')).getFile()).text())).toMatch(/^# Access Lens evidence folder/);
+ await page.evaluate(()=>folder.removeEntry('readme.md'));
+ await page.locator('#restore').click();
+ await expect(page.locator('#status')).toContainText('Folder access restored');
+ expect(await page.evaluate(async()=>await(await(await folder.getFileHandle('readme.md')).getFile()).text())).toMatch(/^# Access Lens evidence folder/);
+});
+
+for(const [name,text]of [['README.md','Existing project README.'],['ReadMe.MD',''],['readme.md','Existing local notes.']])test(`first save refreshes an existing ${name} including an empty file`,async({page})=>{
  await load(page);const result=await page.evaluate(async({name,text})=>{
   const handle=await folder.getFileHandle(name,{create:true}),stream=await handle.createWritable();await stream.write(text);await stream.close();
   await accessLensSettings.saveRecoverable(report,false,filename);
   const names=await Array.fromAsync(folder.keys());return {text:await(await handle.getFile()).text(),readmes:names.filter(value=>value.toLowerCase()==='readme.md')};
- },{name,text});expect(result.text).toBe(text);expect(result.readmes).toHaveLength(1);
+ },{name,text});expect(result.text).toMatch(/^# Access Lens evidence folder/);expect(result.readmes).toEqual([name]);
+});
+
+test('a bundled guide change updates the file once and matching hashes skip writes',async({page})=>{
+ await load(page);const result=await page.evaluate(async()=>{
+  await accessLensSettings.ensureFolderReadme(folder);
+  const original=accessLensSettings.folderReadmeText();
+  accessLensSettings.folderReadmeText=()=>original+'\nUpdated field documentation.\n';
+  let writes=0;
+  const directory={getFileHandle:async(...args)=>{const handle=await folder.getFileHandle(...args);return {getFile:()=>handle.getFile(),createWritable:async()=>{writes++;return handle.createWritable();}};}};
+  const updated=await accessLensSettings.ensureFolderReadme(directory);
+  const unchanged=await accessLensSettings.ensureFolderReadme(directory);
+  return {updated,unchanged,writes,text:await(await(await folder.getFileHandle('readme.md')).getFile()).text(),expected:accessLensSettings.folderReadmeText()};
+ });
+ expect(result.updated).toEqual({updated:true});expect(result.unchanged).toEqual({existing:true});expect(result.writes).toBe(1);expect(result.text).toBe(result.expected);
 });
 
 test('simultaneous first saves create only one README',async({page})=>{

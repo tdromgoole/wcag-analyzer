@@ -1,6 +1,6 @@
 {
   "name": "wcag-analyzer",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Scan websites for accessibility issues, work through guided reviews, and save reports locally",
   "main": "index.js",
   "scripts": {

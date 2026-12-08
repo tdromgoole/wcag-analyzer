@@ -49,6 +49,7 @@ test('status accordions preserve every outcome and media absence is automaticall
   });
   await page.addScriptTag({path:path.resolve('content.js')});
   const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
+  await ui.locator('#automaticCheckSummary > summary').click();
   for(const status of ['completed','limited','interrupted','unavailable']){
     const group=ui.locator(`[data-automatic-status="${status}"]`);await expect(group).not.toHaveAttribute('open','');
     await group.locator('summary').click();await expect(group).toHaveAttribute('open','');await expect(group.locator('[data-automatic-check]').first()).toBeVisible();

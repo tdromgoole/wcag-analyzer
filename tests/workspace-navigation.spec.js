@@ -9,7 +9,7 @@ async function setup(page){
 test('persistent navigation reaches a searchable catalog and opens the exact control without starting a test',async({page})=>{
   const ui=await setup(page);
   await ui.locator('[data-workspace="Test tools"]').click();
-  await expect(ui.locator('.workspace-nav')).toBeVisible();await expect(ui.locator('.review-nav')).toBeHidden();
+  await expect(ui.locator('.workspace-nav')).toBeVisible();await expect(ui.locator('.review-nav')).toBeVisible();
   await expect(ui.locator('#findingFilter')).toBeHidden();await expect(ui.locator('.toolbar')).toBeHidden();
   await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(38);
   await ui.locator('#toolSearch').fill('2.5.2');
@@ -22,6 +22,26 @@ test('persistent navigation reaches a searchable catalog and opens the exact con
   await ui.locator('#toolSearch').fill('no-such-tool');await expect(ui.locator('#toolCatalog')).toContainText('No matching tools');
   await ui.locator('#toolSearch').fill('');await expect(ui.locator('#toolCatalog .tool-card')).toHaveCount(38);
   await ui.locator('aside').screenshot({path:'test-results/workspace-catalog.png'});
+});
+
+test('every dropdown view shares the review queue counts and queue buttons return to review',async({page})=>{
+  const ui=await setup(page);
+  const counts=await ui.locator('.review-nav').textContent();
+  const views=await ui.locator('#viewSelect option').evaluateAll(options=>options.map(option=>option.value));
+  for(const view of views){
+    await ui.locator('#viewSelect').selectOption(view);
+    await expect(ui.locator('.review-nav')).toBeVisible();
+    await expect(ui.locator('.review-nav')).toHaveText(counts);
+    await expect(ui.locator('.stats')).toBeHidden();
+  }
+  await ui.locator('#viewSelect').selectOption('Details');
+  await ui.locator('#evidenceCategory').selectOption('incomplete');
+  await expect(ui.locator('#evidenceCategory option:checked')).toHaveText('Rule measurement gaps');
+  await expect(ui.locator('.review-nav')).toHaveText(counts);
+  await ui.locator('aside').screenshot({path:'test-results/shared-evidence-status.png'});
+  await ui.locator('[data-queue=manual]').click();
+  await expect(ui.locator('#viewSelect')).toHaveValue('Review');
+  await expect(ui.locator('[data-queue=manual]')).toHaveAttribute('aria-pressed','true');
 });
 
 test('pointer cancellation tools are directly available in both criterion review screens',async({page})=>{

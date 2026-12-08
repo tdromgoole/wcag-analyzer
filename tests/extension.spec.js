@@ -24,7 +24,7 @@ test('scan, locate findings, export JSON, rescan and close', async ({page}) => {
   await page.addScriptTag({path: path.resolve('content.js')});
   const ui = page.locator('#access-lens-extension');
   await expect(ui.locator('#export')).toBeEnabled({timeout:30000}); await ui.locator('#viewSelect').selectOption('Details');
-  await expect(ui.locator('.stats')).toContainText('Issues');
+  await expect(ui.locator('.review-nav')).toContainText('Issues');
   await expect(ui.locator('.results')).toContainText('alternative text');
   const marker = ui.locator('.marker').first();
   const markerNumber = await marker.textContent();
@@ -34,7 +34,7 @@ test('scan, locate findings, export JSON, rescan and close', async ({page}) => {
   await expect(ui.locator('.node.selected')).toBeFocused();
   await expect(ui.locator('.highlight')).toHaveCount(1);
   await ui.locator('summary').filter({hasText:'alternative text'}).evaluate(el => el.parentElement.open = true);
-  await ui.locator('.node').filter({hasText:'<img'}).first().click();
+  await ui.locator('.node').filter({hasText:'img (child'}).first().click();
   await expect(ui.locator('.highlight')).toHaveCount(1);
   const downloadEvent = page.waitForEvent('download');
   await ui.locator('#export').click();
@@ -62,14 +62,14 @@ test('scan, locate findings, export JSON, rescan and close', async ({page}) => {
   expect(ariaNodes.some(node => node.states?.['aria-hidden'] === 'false')).toBe(true);
   expect(report.results.violations.flatMap(rule => rule.nodes).some(node => node.target.length)).toBe(true);
   expect(report.inventory.structure.some(r=>r.id==='h1')).toBe(true);
-  await ui.locator('[data-kind=structure]').click();
+  await ui.locator('#evidenceCategory').selectOption('structure');
   await ui.locator('#findingFilter').selectOption('all');
   await expect(ui.locator('.icon')).toHaveCount(2);
   await ui.locator('.icon').first().click();
   await expect(ui.locator('.element-detail')).toContainText('Test page');
   await ui.locator('#viewSelect').selectOption('Order');
-  await expect(ui.locator('.inspection-note')).toContainText('keyboard order');
-  await ui.locator('[data-kind=violations]').click();
+  await expect(ui.locator('.inspection-note').filter({hasText:'keyboard order'})).toBeVisible();
+  await ui.locator('#evidenceCategory').selectOption('violations');
   expect(report.scope.limitations.length).toBeGreaterThan(0);
   await page.locator('img').evaluate(el=>el.alt='Descriptive test image');
   await ui.locator('#scan').click();

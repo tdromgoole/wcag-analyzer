@@ -9,6 +9,22 @@ async function setup(page){
   await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();return ui;
 }
 
+test('review keeps the active task above summaries and page-change notices compact',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const ui=await setup(page);
+  await expect(ui.locator('#scanMode')).toBeHidden();
+  await expect(ui.locator('#scanFreshness')).toBeHidden();
+  await expect(ui.locator('#automaticCheckSummary')).not.toHaveAttribute('open','');
+  const card=await ui.locator('.review-card').boundingBox();
+  expect(card.y).toBeLessThan(330);
+  await page.evaluate(()=>document.querySelector('main').insertAdjacentHTML('beforeend','<p>Changed</p>'));
+  await expect(ui.locator('#followupCheckQueue')).toBeVisible();
+  const banner=await ui.locator('#followupCheckQueue').boundingBox();
+  expect(banner.height).toBeLessThan(45);
+  expect((await ui.locator('.review-card').boundingBox()).y).toBeLessThan(375);
+  await ui.locator('aside').screenshot({path:'test-results/compact-review.png'});
+});
+
 test('user feedback is observed without reading text or values and revealed content is queued',async({page})=>{
   const ui=await setup(page);
   await page.locator('#field').fill('PRIVATE_TYPED_VALUE');await page.locator('#trigger').click();
@@ -21,7 +37,7 @@ test('user feedback is observed without reading text or values and revealed cont
   expect(await page.locator('#field').inputValue()).toBe('PRIVATE_TYPED_VALUE');
   await ui.locator('[data-queue=manual]').click();await ui.locator('#reviewTask').selectOption('measurement:form-feedback');
   await expect(ui.locator('.review-status')).toContainText('Interaction observation');
-  await ui.locator('#scanMode').selectOption('background');await ui.locator('#scanChangedState').click();
+  await ui.locator('#scanDetails > summary').click();await ui.locator('#scanMode').selectOption('background');await ui.locator('#scanChangedState').click();
   await expect(ui.locator('#export')).toBeEnabled();await expect(ui.locator('#followupCheckQueue')).toBeHidden();
   expect(await page.evaluate(()=>rulePasses)).toBe(2);
 });
@@ -29,6 +45,7 @@ test('user feedback is observed without reading text or values and revealed cont
 test('retrying one limited check preserves all other stage results and does not rerun page rules',async({page})=>{
   const ui=await setup(page);const before=await page.evaluate(()=>({report:saved.at(-1),passes:rulePasses}));
   await page.evaluate(()=>{calls=[];});
+  await ui.locator('#automaticCheckSummary > summary').click();
   await ui.locator('[data-automatic-status=limited] > summary').click();
   await ui.locator('[data-retry-automatic=reflow]').click();
   await expect(ui.locator('#scan')).toBeEnabled();
@@ -39,14 +56,33 @@ test('retrying one limited check preserves all other stage results and does not 
   expect(after.report.supplementalChecks.automaticRun.tests).toHaveLength(16);
   expect(after.calls.filter(call=>call.type==='access-lens-reflow'&&call.action==='begin')).toHaveLength(1);
   expect(after.calls.some(call=>['access-lens-keyboard','access-lens-state-contrast','access-lens-browser-zoom'].includes(call.type))).toBe(false);
+  await expect(ui.locator('#scanNotice')).toContainText('Reflow at 320px: limited.');
+});
+
+test('a retry on a changed page refreshes the scan instead of blocking the recheck',async({page})=>{
+  const ui=await setup(page);
+  const before=await page.evaluate(()=>({scanId:saved.at(-1).scanId,passes:rulePasses}));
+  await page.evaluate(()=>document.querySelector('main').insertAdjacentHTML('beforeend','<p>New page state</p>'));
+  await expect(ui.locator('#scanFreshness')).toContainText('Page changed');
+  await ui.locator('#automaticCheckSummary > summary').click();
+  await ui.locator('[data-automatic-status=limited] > summary').click();
+  const retry=ui.locator('[data-retry-automatic=reflow]');
+  await expect(retry).toHaveText('Scan changed state and recheck');
+  await retry.click();
+  await expect(ui.locator('#export')).toBeEnabled();
+  await expect(ui.locator('#scanFreshness')).toHaveAttribute('data-freshness','current');
+  const after=await page.evaluate(()=>({report:saved.at(-1),passes:rulePasses}));
+  expect(after.passes).toBe(before.passes+1);
+  expect(after.report.scanId).not.toBe(before.scanId);
+  expect(after.report.supplementalChecks.automaticRun.tests).toHaveLength(16);
 });
 
 test('follow-up observation can be paused and background mode queues dialogs without sending input',async({page})=>{
-  const ui=await setup(page);await ui.locator('#scanMode').selectOption('background');
+  const ui=await setup(page);await ui.locator('#scanDetails > summary').click();await ui.locator('#scanMode').selectOption('background');
   await page.evaluate(()=>{const dialog=document.createElement('div');dialog.id='modal';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.innerHTML='<button>Close dialog</button>';document.querySelector('main').append(dialog);});
   await expect(ui.locator('#testQueuedDialog')).toBeVisible();
   expect(await page.evaluate(()=>calls.some(call=>call.type==='access-lens-dialog'))).toBe(false);
-  await ui.locator('#scanDetails > summary').click();await ui.locator('#followupEnabled').uncheck();
+  await ui.locator('#followupEnabled').uncheck();
   await expect(ui.locator('#followupCheckQueue')).toBeHidden();
   const count=await page.evaluate(()=>saved.length);await page.locator('#trigger').click();
   await expect(ui.locator('#followupCheckQueue')).toBeHidden();expect(await page.evaluate(()=>saved.length)).toBe(count);

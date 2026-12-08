@@ -19,7 +19,7 @@ test('scan progress reports processed stages and background mode works while ano
   const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
   const initial=await page.evaluate(()=>secondPasses);
   await page.evaluate(()=>{messages=[];progressEvents=[];});
-  await ui.locator('#scanMode').selectOption('background');
+  await ui.locator('#scanDetails > summary').click();await ui.locator('#scanMode').selectOption('background');
   await ui.locator('#scan').click();
   await expect(ui.locator('#scanProgressPanel')).toBeVisible();
   await expect(ui.locator('#scanProgress')).toHaveAccessibleName(/Analyzing page rules/);

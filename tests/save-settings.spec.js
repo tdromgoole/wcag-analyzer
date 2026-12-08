@@ -38,6 +38,8 @@ test('preferences persist without reports; saves honor opt-in and folder permiss
     settings = { autoSave: true, directory: {
       queryPermission: async () => 'granted',
       getFileHandle: async (name, options) => {
+        // This fixture counts report writes; guide creation has real-folder coverage.
+        if (name.toLowerCase() === 'readme.md') return { getFile: async () => new File([accessLensSettings.folderReadmeText()], name) };
         if (!written && !options?.create) throw new DOMException('Missing', 'NotFoundError');
         filename = name; writes++;
         return { getFile: async () => new File(written ? [written] : [], name), createWritable: async () => ({ write: async data => { written = data; }, close: async () => { closed = true; } }) };
@@ -70,7 +72,7 @@ test('settings UI chooses a folder, persists auto save, and resets', async ({ pa
   await page.setContent(fs.readFileSync(path.resolve('options.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''));
   await page.evaluate(() => {
     window.preferences = { autoSave: false };
-    window.accessLensSettings = { read: async () => preferences, write: async value => { preferences = value; } };
+    window.accessLensSettings = { read: async () => preferences, write: async value => { preferences = value; }, ensureFolderReadme: async () => {} };
     window.showDirectoryPicker = async () => ({ name: 'My reports', queryPermission: async () => 'prompt', requestPermission: async () => { window.restored = true; return 'granted'; } });
   });
   await page.addScriptTag({ path: path.resolve('options.js') });
