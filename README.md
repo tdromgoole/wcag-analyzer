@@ -2,19 +2,19 @@
 
 Find website accessibility issues, work through reviews, and keep your results locally. Access Lens runs in Chrome and Microsoft Edge.
 
-**Current version: 2.2.0** · [What's new](CHANGELOG.md)
+**Current version: 2.3.0** · [What's new](CHANGELOG.md)
 
 ## Know what needs attention
 
-Open Access Lens to scan a page and start reviewing. The same review queues stay available throughout the workspace, helping you distinguish detected issues, unfinished checks, and recorded decisions.
+Open Access Lens to scan a page and see what needs attention. Review detected issues, find checks that need human judgment, and keep track of what you have already reviewed.
 
-Locate findings on the page, follow practical verification steps, and record what you checked. When a measurement cannot finish, the extension explains how to recover. Grouped navigation helps you review repeated content with less backtracking.
+Find the affected content on the page, follow suggested review steps, and record your decision. Measurements that cannot finish remain visible for another look.
 
 ## Check fixes and keep moving
 
-Rescan after changing a page to see what is new, still detected, or no longer detected. Return to your previous review location where available, verify apparent fixes, and see which decisions need another look.
+Rescan after changing a page to see what is new, still detected, or no longer detected. Check apparent fixes and revisit decisions when the page changes.
 
-Use **Test tools** for focused checks, **Reports** for saved results, and the optional guided audit for a step-by-step review. Review progress explains the work that remains.
+Use **Test tools** to explore keyboard behavior, focus, page layout, and other interactions. **Reports** brings saved work together, and the optional guided audit walks you through a review.
 
 ## Keep your work locally
 
@@ -22,7 +22,11 @@ Choose a folder in **Settings** to save reports and review history. Continue unf
 
 Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text and entered form values, but include page addresses, review decisions, and optional reviewer names.
 
-Optional local usability sessions record task timing and outcomes to help evaluate the review experience. Nothing is uploaded automatically.
+Optional usability sessions help you record how a review went, including task timing and outcomes.
+
+## See what has been verified
+
+The regression lab compares known examples and records what Access Lens actually checks. Its [check-by-check report](laboratory/CHECK-REGRESSION-REPORT.md) distinguishes automatic results, reviewer decisions, and [remaining gaps](laboratory/CHECK-LAB-GAPS.md). The recorded run identifies its tested version; a newer release number does not replace earlier evidence.
 
 ## Get started
 

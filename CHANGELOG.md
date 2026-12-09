@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.3.0 — 2026-12-09
+
+### Clearer evidence of what the lab verifies
+
+- Add a check-level inventory covering 196 engine, assisted, manual, inventory, keyboard, helper, and applicability checks, with implementation mappings and known-good/bad fixture links. Keep individual checks separate from the 55-criterion coverage index.
+- Expand focused fixtures and run them through the normal scanner, report, and review workflows. Require evaluated, nonempty results on the intended target for automatic passes; skipped checks and empty findings do not qualify.
+- Add a Markdown report and recorded results distinguishing verified automatic pairs, reviewer routing, evidence collection, decision recording, unexpected outcomes, and checks that could not run. Link the report and inventory from the lab dashboard.
+- Verify Reflow at a measured 320 CSS-pixel viewport across wrapping content, horizontal overflow, and a required control clipped without a document scrollbar. Retain reviewer responsibility for the final criterion decision, and verify interruption and restoration behavior.
+- Exercise native browser tools through the real unpacked extension and verify all 66 checklist IDs record synthetic reviewer decisions correctly. These checks verify the workflow, not performed human accessibility reviews.
+- Preserve two engine coverage gaps and a reproduced native hover/focus contrast measurement defect. Retain the original native-dialog browser-boundary observation and the limits of inert flash-analysis specimens. No scanner fix is included for these findings.
+
+### NVDA speech comparison groundwork
+
+- Add explicit scenario comparisons using the full ordered speech capture before snippet reduction, together with fixture DOM and accessibility-tree evidence.
+- Capture live-region state before and after activation, retain action boundaries for reading-order checks, and reuse the existing NVDA runner and lab fixtures.
+- Flag missing or out-of-order announcements and retain ambiguous, incomplete, or unhealthy observations for manual review. Keep positive controls, capture deadlines, readiness checks, and reviewer-owned worksheets intact.
+- Add browser/model checks for comparison behavior. Real NVDA verification of the new comparison remains pending; these checks are not real screen-reader evidence.
+
+### Release information and verification
+
+- Update package, extension, inspector, scan-report, and usability-session versions to 2.3.0. Existing evidence schemas and recorded 2.2.0 lab results retain their original versions.
+- Simplify both README editions and add accessibility-regression-testing and nvda-testing keywords. Retain the five existing review categories.
+- Record the pre-release check sweep: 216 tests passed and three failed, representing two unevaluated engine pairs and the native state-contrast defect. The report verifies 60 automatic pairs, two observed-state applicability checks, and separate assisted/reviewer outcomes; it does not claim every check passed.
+- Record 254 original laboratory tests and 72 supporting workflow tests passing. Additional inventory/oracle checks passed, and the contrast integration failure reproduced in isolation. These are bounded local results, not WCAG certification or hosted release verification.
+- Pass 36 focused 2.3.0 release checks covering archive contents, report saving, foreground/background review workflows, and browser/model NVDA comparisons. Real NVDA was not launched by these checks; the documented lab gaps and contrast defect remain open.
+
 ## 2.2.0 — 2026-12-07
 
 ### Clearer review and recovery
