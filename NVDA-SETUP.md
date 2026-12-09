@@ -1,5 +1,40 @@
 # Local NVDA Laboratory Setup
 
+## Speech comparison integration (awaiting real-NVDA verification)
+
+The existing bounded status sequence now snapshots the scoped fixture DOM and
+Chromium accessibility tree inside active capture, immediately before the trigger
+and after the observation window. `support/status-window.js` passes the complete
+ordered action speech to `support/speech-comparison.js` before its legacy regex
+reduction. Results remain inconclusive unless both positive controls and all
+post-capture native/NVDA readiness probes succeed.
+
+Three additional tests in the same runner reuse `sequence/source-order.html`,
+`sequence/visual-only.html`, and `sequence/independent-cards.html`. They capture
+each external ArrowDown action separately with a deadline, retain action order
+in memory, and compare the full action captures against explicit scenario
+expectations and scoped DOM/AX evidence. The dependent sequence requires
+Open → enter → send even if speech faithfully follows the bad fixture's DOM.
+Independent card ordering remains a manual applicability question.
+
+Attachments contain fixture snapshots, expected phrases, matching positions and
+action IDs, never the raw desktop speech. Outcomes are `matched`,
+`missing-announcement`, `out-of-order`, and `needs-review`. Repeated phrases,
+missing snapshots, changed instructions, or unhealthy/incomplete capture require
+review; existing setup/capture failures still fail the test. A matched synthetic
+scenario does not certify a WCAG criterion. Reviewer worksheets, their validator,
+and the dashboard import contract are unchanged.
+
+Browser/model-only checks (do not start NVDA):
+
+```powershell
+npx playwright test tests/nvda-status-window.spec.js tests/nvda-speech-comparison.spec.js
+```
+
+These checks use actual lab DOM/AX snapshots and synthetic speech. Real Chrome
+and Edge speech verification must be run separately using the existing NVDA
+commands after reviewing the implementation.
+
 **Updated:** November 23, 2026
 
 **Status:** On November 23, all four real-NVDA Chrome tests passed across two runs using the selected rate 30: heading, live status, managed dialog, and a bounded negative status sequence with positive controls. Workplace human review and Edge verification remain open.

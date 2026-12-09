@@ -1,0 +1,408 @@
+{
+  "stats": {
+    "startTime": "2026-12-09T18:15:10.346Z",
+    "duration": 9345.566,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "record": {
+    "key": "assisted:state-contrast",
+    "actual": {
+      "good": {
+        "checks": [
+          {
+            "id": "state-contrast",
+            "name": "Hover and focus contrast",
+            "runId": "d28171eb-ff2d-4b4e-b0b8-b411c9e87b85",
+            "scanId": "113fff19-0e83-4d0c-aae9-f452ff517824",
+            "recordedAt": "2026-12-09T18:15:13.257Z",
+            "finishedAt": "2026-12-09T18:15:14.706Z",
+            "status": "completed-for-scope",
+            "reason": "states-measured",
+            "criteria": [
+              "1.4.3",
+              "1.4.11",
+              "2.4.7"
+            ],
+            "target": [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+            ],
+            "observations": [
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "normal",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "not-tested"
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "hover",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "not-tested"
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "focus",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "unsupported"
+                }
+              }
+            ],
+            "stateMeasurements": [
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "normal",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "not-tested"
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "hover",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "not-tested"
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "focus",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "unsupported"
+                }
+              }
+            ],
+            "truncated": false,
+            "reviewRequired": true,
+            "completeEnumeration": false
+          }
+        ],
+        "stage": {
+          "startedAt": "2026-12-09T18:15:11.430Z",
+          "status": "limited",
+          "tests": [
+            {
+              "id": "extended-inventory",
+              "status": "limited",
+              "reason": "orientation-alternatives-media-and-timing-recorded"
+            },
+            {
+              "id": "components",
+              "status": "completed",
+              "reason": "measurements-recorded"
+            },
+            {
+              "id": "orientation-portrait",
+              "status": "completed",
+              "reason": "measured-portrait"
+            },
+            {
+              "id": "orientation-landscape",
+              "status": "completed",
+              "reason": "measured-landscape"
+            },
+            {
+              "id": "reflow",
+              "status": "completed",
+              "reason": "measured-at-320-css-pixels"
+            },
+            {
+              "id": "text-resize",
+              "status": "completed",
+              "reason": "geometric-measurements-only"
+            },
+            {
+              "id": "text-spacing",
+              "status": "completed",
+              "reason": "geometric-measurements-only"
+            },
+            {
+              "id": "browser-zoom-2",
+              "status": "completed",
+              "reason": "browser-zoom-measured"
+            },
+            {
+              "id": "browser-zoom-4",
+              "status": "completed",
+              "reason": "browser-zoom-measured"
+            },
+            {
+              "id": "listener-interaction",
+              "status": "completed",
+              "reason": "scope-inspected"
+            },
+            {
+              "id": "state-contrast",
+              "status": "completed",
+              "reason": "states-measured"
+            },
+            {
+              "id": "link-cues",
+              "status": "completed",
+              "reason": "visual-cues-and-context-need-review"
+            },
+            {
+              "id": "declared-tooltips",
+              "status": "completed",
+              "reason": "no-declared-tooltip-associations"
+            },
+            {
+              "id": "bypass-behavior",
+              "status": "completed",
+              "reason": "no-landmark-bypass-links-observed"
+            },
+            {
+              "id": "page-set-comparison",
+              "status": "limited",
+              "reason": "session-only-selected-pages-differences-need-contextual-review"
+            },
+            {
+              "id": "keyboard",
+              "status": "interrupted",
+              "reason": "focus-left-document"
+            }
+          ],
+          "finishedAt": "2026-12-09T18:15:15.047Z",
+          "guidedChecks": [
+            "pointer-cancellation",
+            "form-feedback",
+            "dialog-behavior",
+            "custom-tooltip-pairs",
+            "complete-process-scope",
+            "manual-review"
+          ]
+        },
+        "summary": "completed-for-scope; 3 candidates",
+        "scanId": "113fff19-0e83-4d0c-aae9-f452ff517824",
+        "normalized": true
+      },
+      "bad": {
+        "checks": [
+          {
+            "id": "state-contrast",
+            "name": "Hover and focus contrast",
+            "runId": "ab254d20-72fd-435c-a23f-9a39ce8530cf",
+            "scanId": "2da95050-ac78-4545-8114-69f30f46e5e9",
+            "recordedAt": "2026-12-09T18:15:17.443Z",
+            "finishedAt": "2026-12-09T18:15:18.869Z",
+            "status": "completed-for-scope",
+            "reason": "states-measured",
+            "criteria": [
+              "1.4.3",
+              "1.4.11",
+              "2.4.7"
+            ],
+            "target": [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+            ],
+            "observations": [
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "normal",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "not-tested"
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "hover",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "not-tested"
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "focus",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "unsupported"
+                }
+              }
+            ],
+            "stateMeasurements": [
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "normal",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "not-tested"
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "hover",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "not-tested"
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "focus",
+                  "stateActivated": true,
+                  "textStatus": "unresolved",
+                  "indicatorStatus": "unsupported"
+                }
+              }
+            ],
+            "truncated": false,
+            "reviewRequired": true,
+            "completeEnumeration": false
+          }
+        ],
+        "stage": {
+          "startedAt": "2026-12-09T18:15:15.590Z",
+          "status": "limited",
+          "tests": [
+            {
+              "id": "extended-inventory",
+              "status": "limited",
+              "reason": "orientation-alternatives-media-and-timing-recorded"
+            },
+            {
+              "id": "components",
+              "status": "completed",
+              "reason": "measurements-recorded"
+            },
+            {
+              "id": "orientation-portrait",
+              "status": "completed",
+              "reason": "measured-portrait"
+            },
+            {
+              "id": "orientation-landscape",
+              "status": "completed",
+              "reason": "measured-landscape"
+            },
+            {
+              "id": "reflow",
+              "status": "completed",
+              "reason": "measured-at-320-css-pixels"
+            },
+            {
+              "id": "text-resize",
+              "status": "completed",
+              "reason": "geometric-measurements-only"
+            },
+            {
+              "id": "text-spacing",
+              "status": "completed",
+              "reason": "geometric-measurements-only"
+            },
+            {
+              "id": "browser-zoom-2",
+              "status": "completed",
+              "reason": "browser-zoom-measured"
+            },
+            {
+              "id": "browser-zoom-4",
+              "status": "completed",
+              "reason": "browser-zoom-measured"
+            },
+            {
+              "id": "listener-interaction",
+              "status": "completed",
+              "reason": "scope-inspected"
+            },
+            {
+              "id": "state-contrast",
+              "status": "completed",
+              "reason": "states-measured"
+            },
+            {
+              "id": "link-cues",
+              "status": "completed",
+              "reason": "visual-cues-and-context-need-review"
+            },
+            {
+              "id": "declared-tooltips",
+              "status": "completed",
+              "reason": "no-declared-tooltip-associations"
+            },
+            {
+              "id": "bypass-behavior",
+              "status": "completed",
+              "reason": "no-landmark-bypass-links-observed"
+            },
+            {
+              "id": "page-set-comparison",
+              "status": "completed",
+              "reason": "session-only-selected-pages-differences-need-contextual-review"
+            },
+            {
+              "id": "keyboard",
+              "status": "interrupted",
+              "reason": "focus-left-document"
+            }
+          ],
+          "finishedAt": "2026-12-09T18:15:19.224Z",
+          "guidedChecks": [
+            "pointer-cancellation",
+            "form-feedback",
+            "dialog-behavior",
+            "custom-tooltip-pairs",
+            "complete-process-scope",
+            "manual-review"
+          ]
+        },
+        "summary": "completed-for-scope; 3 candidates",
+        "scanId": "2da95050-ac78-4545-8114-69f30f46e5e9",
+        "normalized": true
+      }
+    },
+    "status": "unexpected-failure",
+    "execution": "real-extension",
+    "environment": {
+      "browserVersion": "158.0.8127.109",
+      "headless": true
+    },
+    "gap": "Real extension recorded native driver evidence on both fixtures. The reviewer retains the conformance decision; partial/interrupted evidence remains disclosed."
+  }
+}

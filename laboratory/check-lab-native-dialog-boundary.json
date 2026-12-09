@@ -1,0 +1,383 @@
+{
+  "finishedAt": "2026-12-09T17:59:44.793Z",
+  "fixture": "fixtures/modals/pass.html",
+  "interpretation": "Native modal allowed Tab to browser chrome; driver correctly retained interrupted evidence rather than a pass. This is an incomplete observation, not proof of a page defect.",
+  "record": {
+    "key": "assisted:dialog-behavior",
+    "id": "dialog-behavior",
+    "criteria": [
+      "2.1.2",
+      "2.4.3",
+      "4.1.2"
+    ],
+    "kind": "assisted",
+    "executor": "native",
+    "decision": "reviewer",
+    "implementation": "dialog-background.js; dialog.js; export.js",
+    "good": {
+      "fixture": "fixtures/modals/pass.html",
+      "target": "#case-target",
+      "steps": []
+    },
+    "bad": {
+      "fixture": "fixtures/modals/fail.html",
+      "target": "#case-target",
+      "steps": []
+    },
+    "actual": {
+      "good": {
+        "checks": [
+          {
+            "id": "dialog-behavior",
+            "name": "Modal dialog behavior",
+            "runId": "57820d62-936e-4cdb-bd08-307888a135c2",
+            "scanId": "6272edd7-e828-4b29-bc51-f3774c11b0dc",
+            "recordedAt": "2026-12-09T17:57:36.957Z",
+            "finishedAt": "2026-12-09T17:57:37.181Z",
+            "status": "interrupted",
+            "reason": "browser-boundary",
+            "criteria": [
+              "2.1.1",
+              "2.1.2",
+              "2.4.3"
+            ],
+            "target": [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > dialog:nth-child(3)"
+            ],
+            "triggerTarget": [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > button:nth-child(2)"
+            ],
+            "dialogMeasurements": [
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > dialog:nth-child(3) > input:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "entry",
+                  "step": 0,
+                  "browserBoundary": false,
+                  "declaredModal": false,
+                  "dialogVisible": true,
+                  "documentFocused": true,
+                  "focusInside": true,
+                  "frameBoundary": false,
+                  "nativeModal": true,
+                  "triggerConnected": true,
+                  "triggerReturned": false
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > dialog:nth-child(3) > button:nth-child(4)"
+                ],
+                "measurements": {
+                  "phase": "tab",
+                  "step": 1,
+                  "browserBoundary": false,
+                  "declaredModal": false,
+                  "dialogVisible": true,
+                  "documentFocused": true,
+                  "focusInside": true,
+                  "frameBoundary": false,
+                  "nativeModal": true,
+                  "triggerConnected": true,
+                  "triggerReturned": false
+                }
+              },
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2)"
+                ],
+                "measurements": {
+                  "phase": "tab",
+                  "step": 2,
+                  "browserBoundary": true,
+                  "declaredModal": false,
+                  "dialogVisible": true,
+                  "documentFocused": false,
+                  "focusInside": false,
+                  "frameBoundary": false,
+                  "nativeModal": true,
+                  "triggerConnected": true,
+                  "triggerReturned": false
+                }
+              }
+            ],
+            "observations": [],
+            "truncated": false,
+            "reviewRequired": true,
+            "completeEnumeration": false
+          }
+        ],
+        "stage": {
+          "startedAt": "2026-12-09T17:57:28.128Z",
+          "status": "limited",
+          "tests": [
+            {
+              "id": "extended-inventory",
+              "status": "limited",
+              "reason": "orientation-alternatives-media-and-timing-recorded"
+            },
+            {
+              "id": "components",
+              "status": "completed",
+              "reason": "measurements-recorded"
+            },
+            {
+              "id": "orientation-portrait",
+              "status": "completed",
+              "reason": "measured-portrait"
+            },
+            {
+              "id": "orientation-landscape",
+              "status": "completed",
+              "reason": "measured-landscape"
+            },
+            {
+              "id": "reflow",
+              "status": "completed",
+              "reason": "measured-at-320-css-pixels"
+            },
+            {
+              "id": "text-resize",
+              "status": "completed",
+              "reason": "geometric-measurements-only"
+            },
+            {
+              "id": "text-spacing",
+              "status": "completed",
+              "reason": "geometric-measurements-only"
+            },
+            {
+              "id": "browser-zoom-2",
+              "status": "completed",
+              "reason": "browser-zoom-measured"
+            },
+            {
+              "id": "browser-zoom-4",
+              "status": "completed",
+              "reason": "browser-zoom-measured"
+            },
+            {
+              "id": "listener-interaction",
+              "status": "completed",
+              "reason": "scope-inspected"
+            },
+            {
+              "id": "state-contrast",
+              "status": "completed",
+              "reason": "states-measured"
+            },
+            {
+              "id": "link-cues",
+              "status": "completed",
+              "reason": "visual-cues-and-context-need-review"
+            },
+            {
+              "id": "declared-tooltips",
+              "status": "completed",
+              "reason": "no-declared-tooltip-associations"
+            },
+            {
+              "id": "bypass-behavior",
+              "status": "completed",
+              "reason": "no-landmark-bypass-links-observed"
+            },
+            {
+              "id": "page-set-comparison",
+              "status": "completed",
+              "reason": "session-only-selected-pages-differences-need-contextual-review"
+            },
+            {
+              "id": "keyboard",
+              "status": "interrupted",
+              "reason": "focus-left-document"
+            }
+          ],
+          "finishedAt": "2026-12-09T17:57:35.125Z",
+          "guidedChecks": [
+            "pointer-cancellation",
+            "form-feedback",
+            "dialog-behavior",
+            "custom-tooltip-pairs",
+            "complete-process-scope",
+            "manual-review"
+          ]
+        },
+        "summary": "interrupted; 0 candidates",
+        "scanId": "6272edd7-e828-4b29-bc51-f3774c11b0dc",
+        "normalized": true
+      },
+      "bad": {
+        "checks": [
+          {
+            "id": "dialog-behavior",
+            "name": "Modal dialog behavior",
+            "runId": "8cf09453-8ad7-4514-9878-9f20804d0a84",
+            "scanId": "c93a68bd-9efd-4889-9e69-6b649310a8d5",
+            "recordedAt": "2026-12-09T17:57:48.120Z",
+            "finishedAt": "2026-12-09T17:57:48.123Z",
+            "status": "interrupted",
+            "reason": "initial-focus-outside",
+            "criteria": [
+              "2.1.1",
+              "2.1.2",
+              "2.4.3"
+            ],
+            "target": [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > div:nth-child(4)"
+            ],
+            "triggerTarget": [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > button:nth-child(3)"
+            ],
+            "dialogMeasurements": [
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "entry",
+                  "step": 0,
+                  "browserBoundary": false,
+                  "declaredModal": true,
+                  "dialogVisible": true,
+                  "documentFocused": true,
+                  "focusInside": false,
+                  "frameBoundary": false,
+                  "nativeModal": false,
+                  "triggerConnected": true,
+                  "triggerReturned": true
+                }
+              }
+            ],
+            "observations": [
+              {
+                "target": [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > button:nth-child(3)"
+                ],
+                "measurements": {
+                  "phase": "entry",
+                  "step": 0,
+                  "browserBoundary": false,
+                  "declaredModal": true,
+                  "dialogVisible": true,
+                  "documentFocused": true,
+                  "focusInside": false,
+                  "frameBoundary": false,
+                  "nativeModal": false,
+                  "triggerConnected": true,
+                  "triggerReturned": true
+                }
+              }
+            ],
+            "truncated": false,
+            "reviewRequired": true,
+            "completeEnumeration": false
+          }
+        ],
+        "stage": {
+          "startedAt": "2026-12-09T17:57:39.407Z",
+          "status": "limited",
+          "tests": [
+            {
+              "id": "extended-inventory",
+              "status": "limited",
+              "reason": "orientation-alternatives-media-and-timing-recorded"
+            },
+            {
+              "id": "components",
+              "status": "completed",
+              "reason": "measurements-recorded"
+            },
+            {
+              "id": "orientation-portrait",
+              "status": "completed",
+              "reason": "measured-portrait"
+            },
+            {
+              "id": "orientation-landscape",
+              "status": "completed",
+              "reason": "measured-landscape"
+            },
+            {
+              "id": "reflow",
+              "status": "completed",
+              "reason": "measured-at-320-css-pixels"
+            },
+            {
+              "id": "text-resize",
+              "status": "completed",
+              "reason": "geometric-measurements-only"
+            },
+            {
+              "id": "text-spacing",
+              "status": "completed",
+              "reason": "geometric-measurements-only"
+            },
+            {
+              "id": "browser-zoom-2",
+              "status": "completed",
+              "reason": "browser-zoom-measured"
+            },
+            {
+              "id": "browser-zoom-4",
+              "status": "completed",
+              "reason": "browser-zoom-measured"
+            },
+            {
+              "id": "listener-interaction",
+              "status": "limited",
+              "reason": "scope-inspected"
+            },
+            {
+              "id": "state-contrast",
+              "status": "completed",
+              "reason": "states-measured"
+            },
+            {
+              "id": "link-cues",
+              "status": "completed",
+              "reason": "visual-cues-and-context-need-review"
+            },
+            {
+              "id": "declared-tooltips",
+              "status": "completed",
+              "reason": "no-declared-tooltip-associations"
+            },
+            {
+              "id": "bypass-behavior",
+              "status": "completed",
+              "reason": "no-landmark-bypass-links-observed"
+            },
+            {
+              "id": "page-set-comparison",
+              "status": "completed",
+              "reason": "session-only-selected-pages-differences-need-contextual-review"
+            },
+            {
+              "id": "keyboard",
+              "status": "interrupted",
+              "reason": "focus-left-document"
+            }
+          ],
+          "finishedAt": "2026-12-09T17:57:46.425Z",
+          "guidedChecks": [
+            "pointer-cancellation",
+            "form-feedback",
+            "dialog-behavior",
+            "custom-tooltip-pairs",
+            "complete-process-scope",
+            "manual-review"
+          ]
+        },
+        "summary": "interrupted; 1 candidates",
+        "scanId": "c93a68bd-9efd-4889-9e69-6b649310a8d5",
+        "normalized": true
+      }
+    },
+    "status": "unexpected-failure",
+    "execution": "real-extension",
+    "gap": "Real extension recorded native driver evidence on both fixtures. The reviewer retains the conformance decision; partial/interrupted evidence remains disclosed.",
+    "testStatus": "failed"
+  }
+}

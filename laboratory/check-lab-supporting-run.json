@@ -1,0 +1,16 @@
+{
+  "finishedAt": "2026-12-09T17:48:23.999Z",
+  "command": "npx.cmd playwright test 'laboratory.*[.]spec[.]js$' --grep-invert 'check lab|real extension fixture pair|Reflow inventory|Reflow missing driver|Reflow measures' --output output/original-lab-results",
+  "passed": 254,
+  "failed": 0,
+  "recordedScenarios": 177,
+  "fixtureVersion": "27",
+  "scannerVersion": "2.2.0",
+  "suiteStatus": "passed",
+  "workflowRegressionRun": {
+    "command": "npx.cmd playwright test tests/automatic-requirements.spec.js tests/reflow.spec.js tests/review-assistants.spec.js --output output/check-lab-supporting-final",
+    "passed": 72,
+    "failed": 0,
+    "scope": "Normal automatic scan failures/retry, missing evidence, reflow restoration, and reviewer helpers; rerun against a stable server after an earlier shared-server interruption."
+  }
+}

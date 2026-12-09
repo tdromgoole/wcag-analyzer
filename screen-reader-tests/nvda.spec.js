@@ -7,6 +7,20 @@ const os = require('node:os');
 const path = require('node:path');
 const { fixtureForeground } = require('./support/foreground-window');
 const { observeStatusWindow } = require('./support/status-window');
+const { compareSpeech, snapshotFixture, scenarios } = require('./support/speech-comparison');
+
+// Bound every external keyboard capture without nesting queued NVDA commands.
+async function captureReadingAction(page, nvda) {
+  let timer;
+  try {
+    const result = await Promise.race([
+      nvda.capture(async () => { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(700); }, { capture: true }),
+      new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('CAPTURE_TIMEOUT')), 20000); })
+    ]);
+    if (typeof result?.spokenPhrase !== 'string') throw new Error('CAPTURE_INACTIVE');
+    return result.spokenPhrase;
+  } finally { clearTimeout(timer); }
+}
 
 // Session-only settings: the vendor image selects a OneCore voice that is not
 // installed on every Windows machine. eSpeak ships with this portable NVDA.
@@ -167,6 +181,7 @@ test('real NVDA reports managed dialog entry and returned trigger focus', async 
 test('real NVDA negative status observation requires working positive controls before and after', async ({ page, nvda }, testInfo) => {
   const observations = [];
   let runtime;
+  let controlsHealthy = false;
   try {
     for (const [fixture, caseId, expectedStatus] of [
       ['pass.html', 'dynamic-announced-status', true],
@@ -180,6 +195,8 @@ test('real NVDA negative status observation requires working positive controls b
       expect(/Complete task/i.test(await nvda.lastSpokenPhrase()), 'Speech capture must identify the synthetic trigger before each observation').toBe(true);
       await nvda.clearSpokenPhraseLog();
       const observed = await observeStatusWindow({
+        snapshot: () => snapshotFixture(page),
+        compare: input => compareSpeech({ ...input, caseId, actionId: `status-${observations.length + 1}` }),
         // Never nest nvda.act/perform inside capture: the pinned client queues
         // them behind the active capture. Use supported external keyboard input.
         capture: action => nvda.capture(action, { capture: true }),
@@ -188,16 +205,27 @@ test('real NVDA negative status observation requires working positive controls b
           focused: document.hasFocus() && document.visibilityState === 'visible' && document.activeElement === document.querySelector('#trigger'),
           updated: document.querySelector('#case-target')?.textContent === 'Task completed.' }), url)
       });
+      const record = { caseId, expectedStatus, ...observed, postCaptureFocusProbe: false, manualFocusUsed: runtime.manualFocusUsed };
+      record.comparison = { ...observed.comparison, status: 'needs-review', manualReviewRequired: true, reasons: ['Post-capture readiness checks are outstanding.'] };
+      observations.push(record);
       expect(fixtureForeground(await page.title(), { browserProcessId: runtime.browserProcessId }).matchesExpectedTitle, 'The launched fixture must retain native foreground focus').toBe(true);
       await nvda.perform(nvda.keyboardCommands.reportTitle);
       expect((await nvda.lastSpokenPhrase()).includes(await page.title()), 'The fixture window must still have native foreground focus').toBe(true);
       await nvda.perform(nvda.keyboardCommands.reportCurrentFocus);
       expect(/Complete task/i.test(await nvda.lastSpokenPhrase()), 'Speech capture must remain functional after observation').toBe(true);
-      observations.push({ caseId, expectedStatus, ...observed, postCaptureFocusProbe: true, manualFocusUsed: runtime.manualFocusUsed });
+      record.postCaptureFocusProbe = true;
+      record.comparison = observed.comparison;
     }
     expect(observations[0].statusObserved && observations[2].statusObserved, 'Both live-region controls must speak; silence alone is not a passing negative result').toBe(true);
+    controlsHealthy = true;
+    expect(observations[0].comparison.status).toBe('matched');
+    expect(observations[2].comparison.status).toBe('matched');
+    expect(observations[1].comparison.status).toBe('missing-announcement');
     expect(observations[1].statusObserved, 'The negative condition is absence only within the recorded capture window; unexpected speech remains a failure').toBe(false);
   } finally {
+    if (!controlsHealthy) for (const record of observations) record.comparison = { ...record.comparison, status: 'needs-review', manualReviewRequired: true, reasons: ['Complete healthy positive controls and post-capture probes were not established.'] };
+    // Preserve partial attempts without presenting an unhealthy capture as silence.
+    if (observations.length !== 3) observations.push({ comparison: { status: 'needs-review', manualReviewRequired: true, reasons: ['Status sequence did not complete all capture and readiness checks.'] } });
     await testInfo.attach('bounded-status-observations', { contentType: 'application/json', body: Buffer.from(JSON.stringify({
       evidenceType: 'real-nvda-automation-attempt', fixtureVersion: manifest.fixtureVersion,
       nvdaVersion: runtime?.productVersion || null, nvdaAssetVersion: nvda.version,
@@ -208,3 +236,46 @@ test('real NVDA negative status observation requires working positive controls b
     })) });
   }
 });
+
+for (const [fixture, caseId, expected] of [
+  ['source-order', 'sequence-source-order', 'matched'],
+  ['visual-only', 'sequence-visual-only', 'out-of-order'],
+  ['independent-cards', 'sequence-independent-cards', 'needs-review']
+]) {
+  test(`real NVDA compares scoped reading sequence: ${caseId}`, async ({ page, nvda }, testInfo) => {
+    let comparison = { caseId, status: 'needs-review', manualReviewRequired: true, reasons: ['Reading capture or readiness checks did not complete.'] };
+    let runtime;
+    try {
+      const url = `http://127.0.0.1:4178/laboratory/fixtures/sequence/${fixture}.html`;
+      await page.goto(url);
+      runtime = await focusFixture(page, nvda, testInfo);
+      // Establish browse position at the instructions heading, outside the capture.
+      await nvda.nextHeading();
+      await nvda.nextHeading();
+      expect(await nvda.lastSpokenPhrase()).toContain(fixture === 'independent-cards' ? 'Independent route facts' : 'Route request instructions');
+      await nvda.clearSpokenPhraseLog();
+      const before = await snapshotFixture(page);
+      const actions = [];
+      const required = scenarios[caseId].phrases;
+      for (let index = 0; index < 12; index++) {
+        const speech = await captureReadingAction(page, nvda);
+        actions.push({ actionId: `read-${index + 1}`, speech });
+        expect(await page.evaluate(expectedUrl => location.href === expectedUrl && document.hasFocus() && document.visibilityState === 'visible', url)).toBe(true);
+        if (required.every(phrase => actions.some(action => action.speech.toLowerCase().includes(phrase.toLowerCase())))) break;
+      }
+      const after = await snapshotFixture(page);
+      expect(fixtureForeground(await page.title(), { browserProcessId: runtime.browserProcessId }).matchesExpectedTitle).toBe(true);
+      await nvda.perform(nvda.keyboardCommands.reportTitle);
+      expect(await nvda.lastSpokenPhrase()).toContain(await page.title());
+      comparison = compareSpeech({ caseId, actionId: 'browse-sequence', actions, before, after, healthy: true });
+      expect(comparison.status).toBe(expected);
+    } finally {
+      await testInfo.attach('nvda-speech-comparison', { contentType: 'application/json', body: Buffer.from(JSON.stringify({
+        evidenceType: 'real-nvda-automation-attempt', fixtureVersion: manifest.fixtureVersion,
+        browser: testInfo.project.name, browserVersion: page.context().browser().version(), nvdaVersion: runtime?.productVersion || null,
+        observedAt: new Date().toISOString(), comparison,
+        limitations: ['Scoped synthetic fixture comparison; not human review or whole-criterion certification.']
+      })) });
+    }
+  });
+}

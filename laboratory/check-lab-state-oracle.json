@@ -1,0 +1,215 @@
+{
+  "stats": {
+    "startTime": "2026-12-09T18:17:29.520Z",
+    "duration": 5603.941,
+    "expected": 11,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "command": "npx.cmd playwright test --config playwright.check-lab.config.js --grep \"state contrast specimens\" --reporter list,json",
+  "observations": [
+    {
+      "side": "good",
+      "phase": "hover",
+      "buckets": {
+        "passes": {
+          "rulePresent": true,
+          "total": 2,
+          "targetCount": 1,
+          "targets": [
+            [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > h1:nth-child(1)"
+            ],
+            [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+            ]
+          ]
+        },
+        "violations": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        },
+        "incomplete": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        },
+        "inapplicable": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        }
+      },
+      "hasTarget": true,
+      "normalized": true,
+      "coverage": [
+        {
+          "id": "1.4.3",
+          "status": "not-tested"
+        }
+      ],
+      "summary": "passes 1 target / 2 total",
+      "diagnostics": {
+        "assetPreloadFailed": false,
+        "mediaMetadataUnavailable": false
+      }
+    },
+    {
+      "side": "good",
+      "phase": "focus",
+      "buckets": {
+        "passes": {
+          "rulePresent": true,
+          "total": 2,
+          "targetCount": 1,
+          "targets": [
+            [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > h1:nth-child(1)"
+            ],
+            [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+            ]
+          ]
+        },
+        "violations": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        },
+        "incomplete": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        },
+        "inapplicable": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        }
+      },
+      "hasTarget": true,
+      "normalized": true,
+      "coverage": [
+        {
+          "id": "1.4.3",
+          "status": "not-tested"
+        }
+      ],
+      "summary": "passes 1 target / 2 total",
+      "diagnostics": {
+        "assetPreloadFailed": false,
+        "mediaMetadataUnavailable": false
+      }
+    },
+    {
+      "side": "bad",
+      "phase": "hover",
+      "buckets": {
+        "passes": {
+          "rulePresent": true,
+          "total": 1,
+          "targetCount": 0,
+          "targets": [
+            [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > h1:nth-child(1)"
+            ]
+          ]
+        },
+        "violations": {
+          "rulePresent": true,
+          "total": 1,
+          "targetCount": 1,
+          "targets": [
+            [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+            ]
+          ]
+        },
+        "incomplete": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        },
+        "inapplicable": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        }
+      },
+      "hasTarget": true,
+      "normalized": true,
+      "coverage": [
+        {
+          "id": "1.4.3",
+          "status": "fail"
+        }
+      ],
+      "summary": "passes 0 target / 1 total, violations 1 target / 1 total",
+      "diagnostics": {
+        "assetPreloadFailed": false,
+        "mediaMetadataUnavailable": false
+      }
+    },
+    {
+      "side": "bad",
+      "phase": "focus",
+      "buckets": {
+        "passes": {
+          "rulePresent": true,
+          "total": 1,
+          "targetCount": 0,
+          "targets": [
+            [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > h1:nth-child(1)"
+            ]
+          ]
+        },
+        "violations": {
+          "rulePresent": true,
+          "total": 1,
+          "targetCount": 1,
+          "targets": [
+            [
+              "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(3)"
+            ]
+          ]
+        },
+        "incomplete": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        },
+        "inapplicable": {
+          "rulePresent": false,
+          "total": 0,
+          "targetCount": 0,
+          "targets": []
+        }
+      },
+      "hasTarget": true,
+      "normalized": true,
+      "coverage": [
+        {
+          "id": "1.4.3",
+          "status": "fail"
+        }
+      ],
+      "summary": "passes 0 target / 1 total, violations 1 target / 1 total",
+      "diagnostics": {
+        "assetPreloadFailed": false,
+        "mediaMetadataUnavailable": false
+      }
+    }
+  ]
+}

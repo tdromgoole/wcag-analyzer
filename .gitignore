@@ -8,3 +8,11 @@ scans/
 .env.*
 !.env.example
 *.log
+output/check-lab-final/
+output/check-lab-supporting/
+output/check-lab-supporting-final/
+output/original-lab-results/
+output/check-lab-isolated/
+output/check-lab-oracle/
+output/check-lab-state-isolated.json
+output/check-lab-oracle-and-guards.json

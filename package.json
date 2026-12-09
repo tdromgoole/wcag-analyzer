@@ -9,6 +9,7 @@
     "test:ci": "playwright test --config playwright.ci.config.js",
     "lab": "node tests/server.js",
     "test:lab": "playwright test laboratory",
+    "test:lab:checks": "playwright test --config playwright.check-lab.config.js",
     "test:lab:stress": "playwright test --config playwright.stress.config.js",
     "test:nvda": "playwright test --config playwright.nvda.config.js --project=nvda-chrome",
     "pretest:nvda": "node scripts/prepare-nvda.js",

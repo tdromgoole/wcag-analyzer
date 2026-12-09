@@ -1,0 +1,1700 @@
+{
+  "finishedAt": "2026-12-09T17:35:25.096Z",
+  "totals": {
+    "verified-automatic-pair": 53,
+    "unexpected-pass": 2,
+    "could-not-run": 135,
+    "verified-review-routing": 4,
+    "unexpected-failure": 2
+  },
+  "records": [
+    {
+      "key": "axe:aria-braille-equivalent",
+      "id": "aria-braille-equivalent",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-braille-equivalent); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-braille-equivalent-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-braille-equivalent-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(2)"
+                ]
+              ]
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "not-tested"
+            }
+          ],
+          "summary": "passes 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > button:nth-child(2)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "fail"
+            }
+          ],
+          "summary": "incomplete 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "unexpected-pass",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:aria-prohibited-attr",
+      "id": "aria-prohibited-attr",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-prohibited-attr); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-prohibited-attr-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-prohibited-attr-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "fail"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > div:nth-child(2)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "fail"
+            }
+          ],
+          "summary": "incomplete 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:aria-roledescription",
+      "id": "aria-roledescription",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-roledescription); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-roledescription-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-roledescription-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > div:nth-child(2)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "incomplete 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > div:nth-child(2)"
+                ]
+              ]
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "fail"
+            }
+          ],
+          "summary": "violations 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:aria-tab-name",
+      "id": "aria-tab-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-tab-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-tab-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-tab-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "not-tested"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "fail"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:audio-caption",
+      "id": "audio-caption",
+      "criteria": [
+        "1.2.1"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (audio-caption); export.js",
+      "good": {
+        "fixture": "fixtures/checks/audio-caption-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/audio-caption-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Engine cannot determine transcript equivalence; good case must remain reviewed, not silently counted as an automatic pass.",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > audio:nth-child(2)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.2.1",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "incomplete 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > audio:nth-child(2)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.2.1",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "incomplete 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce incomplete on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:frame-focusable-content",
+      "id": "frame-focusable-content",
+      "criteria": [
+        "2.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (frame-focusable-content); export.js",
+      "good": {
+        "fixture": "fixtures/checks/frame-focusable-content-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/frame-focusable-content-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Production scanOptions disables iframe traversal; this child-document rule may be unreachable. Inapplicable is a coverage gap.",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "2.1.1",
+              "status": "not-tested"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "2.1.1",
+              "status": "not-tested"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:frame-title-unique",
+      "id": "frame-title-unique",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (frame-title-unique); export.js",
+      "good": {
+        "fixture": "fixtures/checks/frame-title-unique-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/frame-title-unique-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": true,
+              "total": 2,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > iframe:nth-child(2)"
+                ],
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > iframe:nth-child(3)"
+                ]
+              ]
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "not-tested"
+            }
+          ],
+          "summary": "passes 1 target / 2 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 2,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > iframe:nth-child(2)"
+                ],
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > iframe:nth-child(3)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "4.1.2",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "incomplete 1 target / 2 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "unexpected-pass",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:marquee",
+      "id": "marquee",
+      "criteria": [
+        "2.2.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (marquee); export.js",
+      "good": {
+        "fixture": "fixtures/checks/marquee-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/marquee-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > *:nth-child(2)"
+                ]
+              ]
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "2.2.2",
+              "status": "fail"
+            }
+          ],
+          "summary": "violations 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > *:nth-child(2)"
+                ]
+              ]
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "2.2.2",
+              "status": "fail"
+            }
+          ],
+          "summary": "violations 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "unexpected-failure",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:meta-viewport",
+      "id": "meta-viewport",
+      "criteria": [
+        "1.4.4"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (meta-viewport); export.js",
+      "good": {
+        "fixture": "fixtures/checks/meta-viewport-good.html",
+        "target": "meta[name=\"viewport\"]",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/meta-viewport-bad.html",
+        "target": "meta[name=\"viewport\"]",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": false,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.4.4",
+              "status": "not-tested"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > head:nth-child(1) > *:nth-child(4)"
+                ]
+              ]
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.4.4",
+              "status": "fail"
+            }
+          ],
+          "summary": "violations 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on meta[name=\"viewport\"]. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:no-autoplay-audio",
+      "id": "no-autoplay-audio",
+      "criteria": [
+        "1.4.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (no-autoplay-audio); export.js",
+      "good": {
+        "fixture": "fixtures/checks/no-autoplay-audio-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/no-autoplay-audio-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Browser autoplay policy and actual audibility must be recorded; blocked playback is not an authored accessibility control.",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.4.2",
+              "status": "not-tested"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > audio:nth-child(2)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.4.2",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "incomplete 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:object-alt",
+      "id": "object-alt",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (object-alt); export.js",
+      "good": {
+        "fixture": "fixtures/checks/object-alt-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/object-alt-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > *:nth-child(2)"
+                ]
+              ]
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.1.1",
+              "status": "fail"
+            }
+          ],
+          "summary": "violations 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > *:nth-child(2)"
+                ]
+              ]
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.1.1",
+              "status": "fail"
+            }
+          ],
+          "summary": "violations 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "unexpected-failure",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:scrollable-region-focusable",
+      "id": "scrollable-region-focusable",
+      "criteria": [
+        "2.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (scrollable-region-focusable); export.js",
+      "good": {
+        "fixture": "fixtures/checks/scrollable-region-focusable-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/scrollable-region-focusable-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "2.1.1",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "2.1.1",
+              "status": "not-tested"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:server-side-image-map",
+      "id": "server-side-image-map",
+      "criteria": [
+        "2.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (server-side-image-map); export.js",
+      "good": {
+        "fixture": "fixtures/checks/server-side-image-map-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/server-side-image-map-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Rule only selects img[ismap]; an equivalent client-side map is necessarily inapplicable to this rule, not an evaluated pass.",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": true,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "2.1.1",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "inapplicable 0 target / 0 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 1,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > a:nth-child(2) > img:nth-child(1)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "2.1.1",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "incomplete 1 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    },
+    {
+      "key": "axe:th-has-data-cells",
+      "id": "th-has-data-cells",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (th-has-data-cells); export.js",
+      "good": {
+        "fixture": "fixtures/checks/th-has-data-cells-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/th-has-data-cells-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe",
+      "actual": {
+        "good": {
+          "buckets": {
+            "passes": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 0,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > table:nth-child(2)"
+                ]
+              ]
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.3.1",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "passes 0 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        },
+        "bad": {
+          "buckets": {
+            "passes": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "violations": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            },
+            "incomplete": {
+              "rulePresent": true,
+              "total": 1,
+              "targetCount": 0,
+              "targets": [
+                [
+                  "html:nth-child(1) > body:nth-child(2) > main:nth-child(1) > table:nth-child(2)"
+                ]
+              ]
+            },
+            "inapplicable": {
+              "rulePresent": false,
+              "total": 0,
+              "targetCount": 0,
+              "targets": []
+            }
+          },
+          "hasTarget": true,
+          "normalized": true,
+          "coverage": [
+            {
+              "id": "1.3.1",
+              "status": "needs-review"
+            }
+          ],
+          "summary": "incomplete 0 target / 1 total",
+          "diagnostics": {
+            "assetPreloadFailed": false,
+            "mediaMetadataUnavailable": false
+          }
+        }
+      },
+      "status": "could-not-run",
+      "gap": "Good must be evaluated and pass; bad must produce violations on #case-target. Inspect actual buckets; inapplicable is not pass.",
+      "testStatus": "failed"
+    }
+  ]
+}

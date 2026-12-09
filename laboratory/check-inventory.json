@@ -1,0 +1,5835 @@
+{
+  "schemaVersion": "1.0",
+  "checks": 196,
+  "kinds": {
+    "axe": 71,
+    "passive": 15,
+    "inventory": 3,
+    "assisted": 23,
+    "keyboard": 7,
+    "manual": 66,
+    "helper": 9,
+    "applicability": 2
+  },
+  "missing": [],
+  "rows": [
+    {
+      "key": "axe:area-alt",
+      "id": "area-alt",
+      "criteria": [
+        "2.4.4",
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (area-alt); export.js",
+      "good": {
+        "fixture": "fixtures/checks/area-alt-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/area-alt-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-allowed-attr",
+      "id": "aria-allowed-attr",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-allowed-attr); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-allowed-attr-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-allowed-attr-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-braille-equivalent",
+      "id": "aria-braille-equivalent",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-braille-equivalent); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-braille-equivalent-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-braille-equivalent-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Engine rule declares reviewOnFail; braille equivalence failure is routed to review.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-command-name",
+      "id": "aria-command-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-command-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-command-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-command-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-conditional-attr",
+      "id": "aria-conditional-attr",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-conditional-attr); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-conditional-attr-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-conditional-attr-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-deprecated-role",
+      "id": "aria-deprecated-role",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-deprecated-role); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-deprecated-role-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-deprecated-role-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-hidden-body",
+      "id": "aria-hidden-body",
+      "criteria": [
+        "1.3.1",
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-hidden-body); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-hidden-body-good.html",
+        "target": "body",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-hidden-body-bad.html",
+        "target": "body",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-hidden-focus",
+      "id": "aria-hidden-focus",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-hidden-focus); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-hidden-focus-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-hidden-focus-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-input-field-name",
+      "id": "aria-input-field-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-input-field-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-input-field-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-input-field-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-meter-name",
+      "id": "aria-meter-name",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-meter-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-meter-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-meter-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-progressbar-name",
+      "id": "aria-progressbar-name",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-progressbar-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-progressbar-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-progressbar-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-prohibited-attr",
+      "id": "aria-prohibited-attr",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-prohibited-attr); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-prohibited-attr-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-prohibited-attr-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-required-attr",
+      "id": "aria-required-attr",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-required-attr); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-required-attr-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-required-attr-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-required-children",
+      "id": "aria-required-children",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-required-children); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-required-children-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-required-children-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-required-parent",
+      "id": "aria-required-parent",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-required-parent); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-required-parent-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-required-parent-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-roledescription",
+      "id": "aria-roledescription",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-roledescription); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-roledescription-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-roledescription-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-roles",
+      "id": "aria-roles",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-roles); export.js",
+      "good": {
+        "fixture": "fixtures/aria/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "aria-valid-role"
+      },
+      "bad": {
+        "fixture": "fixtures/aria/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "aria-invalid-role"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-tab-name",
+      "id": "aria-tab-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-tab-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-tab-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-tab-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-toggle-field-name",
+      "id": "aria-toggle-field-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-toggle-field-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-toggle-field-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-toggle-field-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-tooltip-name",
+      "id": "aria-tooltip-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-tooltip-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-tooltip-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-tooltip-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-valid-attr-value",
+      "id": "aria-valid-attr-value",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-valid-attr-value); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-valid-attr-value-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-valid-attr-value-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-valid-attr",
+      "id": "aria-valid-attr",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-valid-attr); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-valid-attr-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-valid-attr-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:audio-caption",
+      "id": "audio-caption",
+      "criteria": [
+        "1.2.1"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (audio-caption); export.js",
+      "good": {
+        "fixture": "fixtures/checks/audio-caption-good.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/audio-caption-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "captionEvaluate only detects track markup. Both audio specimens require transcript review; no automatic good pass is claimed.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:autocomplete-valid",
+      "id": "autocomplete-valid",
+      "criteria": [
+        "1.3.5"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (autocomplete-valid); export.js",
+      "good": {
+        "fixture": "fixtures/purpose/declared.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "purpose-own-declared"
+      },
+      "bad": {
+        "fixture": "fixtures/checks/autocomplete-valid-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:avoid-inline-spacing",
+      "id": "avoid-inline-spacing",
+      "criteria": [
+        "1.4.12"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (avoid-inline-spacing); export.js",
+      "good": {
+        "fixture": "fixtures/checks/avoid-inline-spacing-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/avoid-inline-spacing-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:blink",
+      "id": "blink",
+      "criteria": [
+        "2.2.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (blink); export.js",
+      "good": {
+        "fixture": "fixtures/checks/blink-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/blink-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Legacy element is stationary in Chromium; this verifies the engine element-presence heuristic, not actual flashing.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:button-name",
+      "id": "button-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (button-name); export.js",
+      "good": {
+        "fixture": "fixtures/sampling/standard.html",
+        "target": "#first-review",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "requires-manual-judgment",
+        "caseId": "sampling-standard"
+      },
+      "bad": {
+        "fixture": "fixtures/sampling/missing-label.html",
+        "target": "#case-defect",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "sampling-missing-label"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:bypass",
+      "id": "bypass",
+      "criteria": [
+        "2.4.1"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (bypass); export.js",
+      "good": {
+        "fixture": "fixtures/bypass/working.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "bypass-working"
+      },
+      "bad": {
+        "fixture": "fixtures/bypass/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "bypass-missing"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:color-contrast",
+      "id": "color-contrast",
+      "criteria": [
+        "1.4.3"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (color-contrast); export.js",
+      "good": {
+        "fixture": "fixtures/contrast/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "contrast-readable"
+      },
+      "bad": {
+        "fixture": "fixtures/contrast/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "contrast-low"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:css-orientation-lock",
+      "id": "css-orientation-lock",
+      "criteria": [
+        "1.3.4"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (css-orientation-lock); export.js",
+      "good": {
+        "fixture": "fixtures/checks/css-orientation-lock-good.html",
+        "target": "html",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/css-orientation-lock-bad.html",
+        "target": "html",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:definition-list",
+      "id": "definition-list",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (definition-list); export.js",
+      "good": {
+        "fixture": "fixtures/checks/definition-list-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/definition-list-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:dlitem",
+      "id": "dlitem",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (dlitem); export.js",
+      "good": {
+        "fixture": "fixtures/checks/dlitem-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/dlitem-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:document-title",
+      "id": "document-title",
+      "criteria": [
+        "2.4.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (document-title); export.js",
+      "good": {
+        "fixture": "fixtures/titles/descriptive.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "titles-descriptive"
+      },
+      "bad": {
+        "fixture": "fixtures/titles/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "titles-missing"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:duplicate-id-aria",
+      "id": "duplicate-id-aria",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (duplicate-id-aria); export.js",
+      "good": {
+        "fixture": "fixtures/checks/duplicate-id-aria-good.html",
+        "target": "#route-label",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/duplicate-id-aria-bad.html",
+        "target": "#route-label",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:form-field-multiple-labels",
+      "id": "form-field-multiple-labels",
+      "criteria": [
+        "3.3.2"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (form-field-multiple-labels); export.js",
+      "good": {
+        "fixture": "fixtures/checks/form-field-multiple-labels-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/form-field-multiple-labels-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:frame-focusable-content",
+      "id": "frame-focusable-content",
+      "criteria": [
+        "2.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (frame-focusable-content); export.js",
+      "good": {
+        "fixture": "fixtures/checks/frame-focusable-content-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/frame-focusable-content-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Production scanOptions disables iframe traversal; this child-document rule may be unreachable. Inapplicable is a coverage gap.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:frame-title-unique",
+      "id": "frame-title-unique",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (frame-title-unique); export.js",
+      "good": {
+        "fixture": "fixtures/checks/frame-title-unique-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/frame-title-unique-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Engine rule declares reviewOnFail; duplicate titles require review of frame purpose.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:frame-title",
+      "id": "frame-title",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (frame-title); export.js",
+      "good": {
+        "fixture": "fixtures/checks/frame-title-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/frame-title-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:html-has-lang",
+      "id": "html-has-lang",
+      "criteria": [
+        "3.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (html-has-lang); export.js",
+      "good": {
+        "fixture": "fixtures/language/declared.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "language-declared"
+      },
+      "bad": {
+        "fixture": "fixtures/language/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "language-missing"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:html-lang-valid",
+      "id": "html-lang-valid",
+      "criteria": [
+        "3.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (html-lang-valid); export.js",
+      "good": {
+        "fixture": "fixtures/checks/html-lang-valid-good.html",
+        "target": "html",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/html-lang-valid-bad.html",
+        "target": "html",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:html-xml-lang-mismatch",
+      "id": "html-xml-lang-mismatch",
+      "criteria": [
+        "3.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (html-xml-lang-mismatch); export.js",
+      "good": {
+        "fixture": "fixtures/checks/html-xml-lang-mismatch-good.html",
+        "target": "html",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/html-xml-lang-mismatch-bad.html",
+        "target": "html",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:image-alt",
+      "id": "image-alt",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (image-alt); export.js",
+      "good": {
+        "fixture": "fixtures/images/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "images-described"
+      },
+      "bad": {
+        "fixture": "fixtures/images/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "images-missing-alt"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:input-button-name",
+      "id": "input-button-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (input-button-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/input-button-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/input-button-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:input-image-alt",
+      "id": "input-image-alt",
+      "criteria": [
+        "1.1.1",
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (input-image-alt); export.js",
+      "good": {
+        "fixture": "fixtures/controls/image-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "controls-image-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/controls/image-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "controls-image-fail"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:label-content-name-mismatch",
+      "id": "label-content-name-mismatch",
+      "criteria": [
+        "2.5.3"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (label-content-name-mismatch); export.js",
+      "good": {
+        "fixture": "fixtures/extended/label-contains.html",
+        "target": "#trigger",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "label-contains"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/label-mismatch.html",
+        "target": "#trigger",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "label-mismatch"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:label",
+      "id": "label",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (label); export.js",
+      "good": {
+        "fixture": "fixtures/forms/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "forms-labelled"
+      },
+      "bad": {
+        "fixture": "fixtures/forms/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "forms-unlabelled"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:link-in-text-block",
+      "id": "link-in-text-block",
+      "criteria": [
+        "1.4.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (link-in-text-block); export.js",
+      "good": {
+        "fixture": "fixtures/checks/link-in-text-block-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/link-in-text-block-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:link-name",
+      "id": "link-name",
+      "criteria": [
+        "2.4.4",
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (link-name); export.js",
+      "good": {
+        "fixture": "fixtures/navigation/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "navigation-named-link"
+      },
+      "bad": {
+        "fixture": "fixtures/navigation/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "navigation-unnamed-link"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:list",
+      "id": "list",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (list); export.js",
+      "good": {
+        "fixture": "fixtures/checks/list-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/list-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:listitem",
+      "id": "listitem",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (listitem); export.js",
+      "good": {
+        "fixture": "fixtures/checks/listitem-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/listitem-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:marquee",
+      "id": "marquee",
+      "criteria": [
+        "2.2.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (marquee); export.js",
+      "good": {
+        "fixture": "fixtures/checks/marquee-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/marquee-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:meta-refresh",
+      "id": "meta-refresh",
+      "criteria": [
+        "2.2.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (meta-refresh); export.js",
+      "good": {
+        "fixture": "fixtures/checks/meta-refresh-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/meta-refresh-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:meta-viewport",
+      "id": "meta-viewport",
+      "criteria": [
+        "1.4.4"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (meta-viewport); export.js",
+      "good": {
+        "fixture": "fixtures/checks/meta-viewport-good.html",
+        "target": "meta[name=\"viewport\"]",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/meta-viewport-bad.html",
+        "target": "meta[name=\"viewport\"]",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:nested-interactive",
+      "id": "nested-interactive",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (nested-interactive); export.js",
+      "good": {
+        "fixture": "fixtures/checks/nested-interactive-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/nested-interactive-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:no-autoplay-audio",
+      "id": "no-autoplay-audio",
+      "criteria": [
+        "1.4.2"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (no-autoplay-audio); export.js",
+      "good": {
+        "fixture": "fixtures/checks/no-autoplay-audio-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/no-autoplay-audio-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Rule declares reviewOnFail. Looping media requires controls; actual audibility and browser policy remain separate review.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:object-alt",
+      "id": "object-alt",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (object-alt); export.js",
+      "good": {
+        "fixture": "fixtures/checks/object-alt-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/object-alt-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:p-as-heading",
+      "id": "p-as-heading",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (p-as-heading); export.js",
+      "good": {
+        "fixture": "fixtures/checks/p-as-heading-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/p-as-heading-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:role-img-alt",
+      "id": "role-img-alt",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (role-img-alt); export.js",
+      "good": {
+        "fixture": "fixtures/checks/role-img-alt-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/role-img-alt-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:scrollable-region-focusable",
+      "id": "scrollable-region-focusable",
+      "criteria": [
+        "2.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (scrollable-region-focusable); export.js",
+      "good": {
+        "fixture": "fixtures/checks/scrollable-region-focusable-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/scrollable-region-focusable-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:select-name",
+      "id": "select-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (select-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/select-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/select-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:server-side-image-map",
+      "id": "server-side-image-map",
+      "criteria": [
+        "2.1.1"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (server-side-image-map); export.js",
+      "good": {
+        "fixture": "fixtures/checks/server-side-image-map-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/server-side-image-map-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Rule only selects img[ismap] and existsEvaluate returns undefined (review). An equivalent client-side map is necessarily inapplicable, not an evaluated pass. This rule has no automatic good-pass branch.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:summary-name",
+      "id": "summary-name",
+      "criteria": [
+        "4.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (summary-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/summary-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/summary-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:svg-img-alt",
+      "id": "svg-img-alt",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (svg-img-alt); export.js",
+      "good": {
+        "fixture": "fixtures/checks/svg-img-alt-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/svg-img-alt-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:table-fake-caption",
+      "id": "table-fake-caption",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (table-fake-caption); export.js",
+      "good": {
+        "fixture": "fixtures/checks/table-fake-caption-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/table-fake-caption-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:target-size",
+      "id": "target-size",
+      "criteria": [
+        "2.5.8"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (target-size); export.js",
+      "good": {
+        "fixture": "fixtures/responsive/targets-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "targets-sized"
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/targets-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "targets-small-crowded"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:td-has-header",
+      "id": "td-has-header",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (td-has-header); export.js",
+      "good": {
+        "fixture": "fixtures/checks/td-has-header-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/td-has-header-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:td-headers-attr",
+      "id": "td-headers-attr",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (td-headers-attr); export.js",
+      "good": {
+        "fixture": "fixtures/tables/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "tables-associated-headers"
+      },
+      "bad": {
+        "fixture": "fixtures/tables/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "tables-broken-headers"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:th-has-data-cells",
+      "id": "th-has-data-cells",
+      "criteria": [
+        "1.3.1"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (th-has-data-cells); export.js",
+      "good": {
+        "fixture": "fixtures/checks/th-has-data-cells-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/th-has-data-cells-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Table-level check returns review when a header has no associated cells; intended target is the table.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:valid-lang",
+      "id": "valid-lang",
+      "criteria": [
+        "3.1.2"
+      ],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (valid-lang); export.js",
+      "good": {
+        "fixture": "fixtures/checks/valid-lang-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/language/parts-invalid.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "parts-spanish-invalid"
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:video-caption",
+      "id": "video-caption",
+      "criteria": [
+        "1.2.2"
+      ],
+      "kind": "axe",
+      "decision": "reviewer",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (video-caption); export.js",
+      "good": {
+        "fixture": "fixtures/checks/video-caption-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/video-caption-bad.html",
+        "target": "#case-target",
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "Track presence cannot establish caption accuracy or necessity.",
+      "executor": "axe"
+    },
+    {
+      "key": "axe:aria-dialog-name",
+      "id": "aria-dialog-name",
+      "criteria": [],
+      "kind": "axe",
+      "decision": "code (scoped rule)",
+      "implementation": "features.js:runAxe → secondPass; vendor/axe.min.js (aria-dialog-name); export.js",
+      "good": {
+        "fixture": "fixtures/checks/aria-dialog-name-good.html",
+        "target": "#case-target",
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/aria-dialog-name-bad.html",
+        "target": "#case-target",
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "steps": []
+      },
+      "note": "",
+      "executor": "axe"
+    },
+    {
+      "key": "passive:horizontal-overflow",
+      "id": "horizontal-overflow",
+      "criteria": [
+        "1.4.10"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/responsive/reflow-pass.html",
+        "target": "#case-target > p",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        }
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/reflow-fail.html",
+        "target": "#case-target > p",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        }
+      }
+    },
+    {
+      "key": "passive:text-clipping",
+      "id": "text-clipping",
+      "criteria": [
+        "1.4.4",
+        "1.4.10"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/responsive/reflow-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        }
+      },
+      "bad": {
+        "fixture": "fixtures/checks/reflow-clipped-control.html",
+        "target": "#clip-region",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        }
+      }
+    },
+    {
+      "key": "passive:positive-tabindex",
+      "id": "positive-tabindex",
+      "criteria": [
+        "2.4.3"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/checks/tabindex-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/tabindex-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:reading-order",
+      "id": "reading-order",
+      "criteria": [
+        "1.3.2",
+        "2.4.3"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/sequence/source-order.html",
+        "target": "#step-open",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/sequence/visual-only.html",
+        "target": "#step-open",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:video-captions",
+      "id": "video-captions",
+      "criteria": [
+        "1.2.2"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/media/captions.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/media/missing.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:autoplay-media",
+      "id": "autoplay-media",
+      "criteria": [
+        "1.4.2",
+        "2.2.2"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/checks/autoplay-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/autoplay-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:input-purpose",
+      "id": "input-purpose",
+      "criteria": [
+        "1.3.5"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/purpose/declared.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/purpose/missing.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:long-animation",
+      "id": "long-animation",
+      "criteria": [
+        "2.2.2"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/checks/animation-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/animation-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:keyboard-interaction",
+      "id": "keyboard-interaction",
+      "criteria": [
+        "2.1.1",
+        "2.1.2",
+        "2.4.3",
+        "2.4.7",
+        "2.4.11"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/keyboard/pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/keyboard/fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:media-alternatives",
+      "id": "media-alternatives",
+      "criteria": [
+        "1.2.1",
+        "1.2.2",
+        "1.2.3",
+        "1.2.4",
+        "1.2.5"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/media/captions.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/media/missing.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:visual-content",
+      "id": "visual-content",
+      "criteria": [
+        "1.1.1",
+        "1.4.5",
+        "1.4.11"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/images/pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/images/fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:form-review",
+      "id": "form-review",
+      "criteria": [
+        "3.2.2",
+        "3.3.1",
+        "3.3.2",
+        "3.3.3",
+        "3.3.4",
+        "3.3.7",
+        "3.3.8"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/forms/errors-pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/forms/errors-fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:table-relationships",
+      "id": "table-relationships",
+      "criteria": [
+        "1.3.1",
+        "1.3.2"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/tables/pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/tables/fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:fragment-navigation",
+      "id": "fragment-navigation",
+      "criteria": [
+        "2.4.1"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/bypass/working.html",
+        "target": "#skip",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/bypass/broken.html",
+        "target": "#skip",
+        "steps": []
+      }
+    },
+    {
+      "key": "passive:tooltip-content",
+      "id": "tooltip-content",
+      "criteria": [
+        "1.4.13"
+      ],
+      "kind": "passive",
+      "executor": "passive",
+      "decision": "reviewer",
+      "implementation": "checks.js:snapshot → accessLensExport → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/hover/complete.html",
+        "target": "#trigger",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/hover/non-dismissible.html",
+        "target": "#trigger",
+        "steps": []
+      }
+    },
+    {
+      "key": "inventory:alt-empty",
+      "id": "alt-empty",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "inventory",
+      "executor": "inventory",
+      "decision": "reviewer",
+      "implementation": "inspection.js:accessLensInventory → export.js",
+      "good": {
+        "fixture": "fixtures/checks/alt-empty-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/alt-empty-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "inventory:alt-suspicious",
+      "id": "alt-suspicious",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "inventory",
+      "executor": "inventory",
+      "decision": "reviewer",
+      "implementation": "inspection.js:accessLensInventory → export.js",
+      "good": {
+        "fixture": "fixtures/checks/alt-suspicious-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/alt-suspicious-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "inventory:alt-redundant",
+      "id": "alt-redundant",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "inventory",
+      "executor": "inventory",
+      "decision": "reviewer",
+      "implementation": "inspection.js:accessLensInventory → export.js",
+      "good": {
+        "fixture": "fixtures/checks/alt-redundant-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/alt-redundant-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:orientation-rules",
+      "id": "orientation-rules",
+      "criteria": [
+        "1.3.4"
+      ],
+      "kind": "assisted",
+      "executor": "extended",
+      "decision": "reviewer",
+      "implementation": "automation.js:orientationRules",
+      "good": {
+        "fixture": "fixtures/orientation/both-orientations.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/orientation/landscape-only.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:scope-evidence",
+      "id": "scope-evidence",
+      "criteria": [],
+      "kind": "assisted",
+      "executor": "extended",
+      "decision": "reviewer",
+      "implementation": "automation.js:snapshot",
+      "good": {
+        "fixture": "fixtures/sampling/process-start.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/sampling/process-review.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:alternative-patterns",
+      "id": "alternative-patterns",
+      "criteria": [
+        "1.1.1"
+      ],
+      "kind": "assisted",
+      "executor": "extended",
+      "decision": "reviewer",
+      "implementation": "automation.js:snapshot",
+      "good": {
+        "fixture": "fixtures/checks/alt-redundant-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/alt-redundant-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:media-readiness",
+      "id": "media-readiness",
+      "criteria": [
+        "1.2.1",
+        "1.2.2",
+        "1.2.3",
+        "1.2.4",
+        "1.2.5",
+        "1.4.2"
+      ],
+      "kind": "assisted",
+      "executor": "extended",
+      "decision": "reviewer",
+      "implementation": "automation.js:snapshot",
+      "good": {
+        "fixture": "fixtures/media/captions.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 0,
+        "condition": "pass-example",
+        "caseId": "media-captions-present"
+      },
+      "bad": {
+        "fixture": "fixtures/media/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "media-captions-missing"
+      }
+    },
+    {
+      "key": "assisted:timing-motion",
+      "id": "timing-motion",
+      "criteria": [
+        "2.2.1",
+        "2.2.2",
+        "2.3.1"
+      ],
+      "kind": "assisted",
+      "executor": "extended",
+      "decision": "reviewer",
+      "implementation": "automation.js:snapshot",
+      "good": {
+        "fixture": "fixtures/checks/animation-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/animation-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:reflow",
+      "id": "reflow",
+      "criteria": [
+        "1.4.10"
+      ],
+      "kind": "assisted",
+      "executor": "layout",
+      "decision": "reviewer",
+      "implementation": "checks.js:reflow; reflow-background.js; features.js:runAutomaticChecks",
+      "good": {
+        "fixture": "fixtures/responsive/reflow-pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/reflow-fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:orientation-portrait",
+      "id": "orientation-portrait",
+      "criteria": [
+        "1.3.4"
+      ],
+      "kind": "assisted",
+      "executor": "layout",
+      "decision": "reviewer",
+      "implementation": "checks.js:reflow(profile=portrait); reflow-background.js",
+      "good": {
+        "fixture": "fixtures/orientation/both-orientations.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "orientation-both-orientations"
+      },
+      "bad": {
+        "fixture": "fixtures/orientation/landscape-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "orientation-landscape-only"
+      }
+    },
+    {
+      "key": "assisted:orientation-landscape",
+      "id": "orientation-landscape",
+      "criteria": [
+        "1.3.4"
+      ],
+      "kind": "assisted",
+      "executor": "layout",
+      "decision": "reviewer",
+      "implementation": "checks.js:reflow(profile=landscape); reflow-background.js",
+      "good": {
+        "fixture": "fixtures/orientation/both-orientations.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/orientation-landscape-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:text-resize",
+      "id": "text-resize",
+      "criteria": [
+        "1.4.4"
+      ],
+      "kind": "assisted",
+      "executor": "layout",
+      "decision": "reviewer",
+      "implementation": "checks.js:textSpacing(resizeText=true); features.js:runAutomaticChecks",
+      "good": {
+        "fixture": "fixtures/extended/resize-flexible.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "resize-flexible"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/resize-clipped.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "resize-clipped"
+      }
+    },
+    {
+      "key": "assisted:text-spacing",
+      "id": "text-spacing",
+      "criteria": [
+        "1.4.12"
+      ],
+      "kind": "assisted",
+      "executor": "layout",
+      "decision": "reviewer",
+      "implementation": "checks.js:textSpacing; features.js:runAutomaticChecks",
+      "good": {
+        "fixture": "fixtures/spacing/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 0,
+        "condition": "pass-example",
+        "caseId": "spacing-flexible"
+      },
+      "bad": {
+        "fixture": "fixtures/spacing/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "spacing-clipped"
+      }
+    },
+    {
+      "key": "assisted:browser-zoom",
+      "id": "browser-zoom",
+      "criteria": [
+        "1.4.4",
+        "1.4.10"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "zoom-background.js; content.js:automaticDrivers.zoom (2× and 4×)",
+      "good": {
+        "fixture": "fixtures/responsive/reflow-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "reflow-wrapping"
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/reflow-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "reflow-fixed-width"
+      }
+    },
+    {
+      "key": "assisted:listener-interaction",
+      "id": "listener-interaction",
+      "criteria": [
+        "2.1.1",
+        "2.1.2",
+        "2.4.3",
+        "2.4.7",
+        "2.4.11",
+        "2.5.1",
+        "2.5.2",
+        "2.5.7"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "control-discovery-background.js; features.js:runAutomaticChecks",
+      "good": {
+        "fixture": "fixtures/keyboard/pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/keyboard/fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:state-contrast",
+      "id": "state-contrast",
+      "criteria": [
+        "1.4.3",
+        "1.4.11",
+        "2.4.7"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "state-contrast-background.js; state-contrast.js; content.js",
+      "good": {
+        "fixture": "fixtures/checks/state-control-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/state-control-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:link-cues",
+      "id": "link-cues",
+      "criteria": [
+        "1.4.1"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "automation.js:linkCue; automation-background.js; content.js",
+      "good": {
+        "fixture": "fixtures/checks/link-in-text-block-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/link-in-text-block-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:tooltip-interaction",
+      "id": "tooltip-interaction",
+      "criteria": [
+        "1.4.13"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "tooltip-background.js; export.js:accessLensTooltipInteraction",
+      "good": {
+        "fixture": "fixtures/hover/complete.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/hover/non-dismissible.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:bypass-behavior",
+      "id": "bypass-behavior",
+      "criteria": [
+        "2.4.1",
+        "2.4.3"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "checks.js:watchBypass; automation-background.js",
+      "good": {
+        "fixture": "fixtures/bypass/working.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/bypass/broken.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:pointer-cancellation",
+      "id": "pointer-cancellation",
+      "criteria": [
+        "2.5.2"
+      ],
+      "kind": "assisted",
+      "executor": "guided",
+      "decision": "reviewer",
+      "implementation": "checks.js:watchPointerCancellation; content.js",
+      "good": {
+        "fixture": "fixtures/cancellation/release.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/cancellation/down.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:form-feedback",
+      "id": "form-feedback",
+      "criteria": [
+        "3.3.1",
+        "3.3.2",
+        "3.3.3",
+        "4.1.3"
+      ],
+      "kind": "assisted",
+      "executor": "guided",
+      "decision": "reviewer",
+      "implementation": "checks.js:watchFeedback; content.js",
+      "good": {
+        "fixture": "fixtures/forms/errors-pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/forms/errors-fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:dialog-behavior",
+      "id": "dialog-behavior",
+      "criteria": [
+        "2.1.1",
+        "2.1.2",
+        "2.4.3"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "dialog-background.js; dialog.js; export.js",
+      "good": {
+        "fixture": "fixtures/checks/dialog-managed-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/modals/fail.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "note": "Additional native-only good fixture allowed Tab to browser chrome and remained interrupted, not a pass. See check-lab-native-dialog-boundary.json. The focused good specimen explicitly loops focus and allows Escape. Emitted evidence maps 2.1.1/2.1.2/2.4.3; the UI tool also links 4.1.2, whose names are checked separately."
+    },
+    {
+      "key": "assisted:layout-components",
+      "id": "layout-components",
+      "criteria": [],
+      "kind": "assisted",
+      "executor": "components",
+      "decision": "reviewer",
+      "implementation": "checks.js:repeatedComponents; content.js sampling and approval",
+      "good": {
+        "fixture": "fixtures/sampling/standard.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/sampling/late-defect.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:keyboard-changes",
+      "id": "keyboard-changes",
+      "criteria": [
+        "3.2.1",
+        "4.1.3"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "automation.js:keyboardObserver; content.js:automaticDrivers.keyboard",
+      "good": {
+        "fixture": "fixtures/dynamic/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "dynamic-announced-status"
+      },
+      "bad": {
+        "fixture": "fixtures/dynamic/manual.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "dynamic-unannounced-status"
+      }
+    },
+    {
+      "key": "assisted:page-set-comparison",
+      "id": "page-set-comparison",
+      "criteria": [
+        "2.4.2",
+        "2.4.5",
+        "3.2.3",
+        "3.2.4",
+        "3.2.6"
+      ],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "automation.js:pagePattern; automation-background.js:comparePages",
+      "good": {
+        "fixture": "fixtures/extended/sets-navigation-pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/extended/sets-navigation-fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "assisted:process-journey",
+      "id": "process-journey",
+      "criteria": [],
+      "kind": "assisted",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "automation-background.js:journey; content.js:processJourney",
+      "good": {
+        "fixture": "fixtures/process/start-pass.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/process/start-fail.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "keyboard:keyboard-covered",
+      "id": "keyboard-covered",
+      "criteria": [
+        "2.4.11"
+      ],
+      "kind": "keyboard",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "keyboard.js; keyboard-background.js → features.js:keyboardReview",
+      "good": {
+        "fixture": "fixtures/checks/keyboard-covered-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/keyboard-covered-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "keyboard:keyboard-partial",
+      "id": "keyboard-partial",
+      "criteria": [
+        "2.4.11"
+      ],
+      "kind": "keyboard",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "keyboard.js; keyboard-background.js → features.js:keyboardReview",
+      "good": {
+        "fixture": "fixtures/checks/keyboard-partial-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/keyboard-partial-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "keyboard:keyboard-outside",
+      "id": "keyboard-outside",
+      "criteria": [
+        "2.4.7",
+        "2.4.11"
+      ],
+      "kind": "keyboard",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "keyboard.js; keyboard-background.js → features.js:keyboardReview",
+      "good": {
+        "fixture": "fixtures/checks/keyboard-outside-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/keyboard-outside-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "keyboard:keyboard-hidden",
+      "id": "keyboard-hidden",
+      "criteria": [
+        "2.4.7"
+      ],
+      "kind": "keyboard",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "keyboard.js; keyboard-background.js → features.js:keyboardReview",
+      "good": {
+        "fixture": "fixtures/checks/keyboard-hidden-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/keyboard-hidden-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "keyboard:keyboard-indicator",
+      "id": "keyboard-indicator",
+      "criteria": [
+        "2.4.7"
+      ],
+      "kind": "keyboard",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "keyboard.js; keyboard-background.js → features.js:keyboardReview",
+      "good": {
+        "fixture": "fixtures/checks/keyboard-indicator-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/keyboard-indicator-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "keyboard:keyboard-repeat",
+      "id": "keyboard-repeat",
+      "criteria": [
+        "2.1.2",
+        "2.4.3"
+      ],
+      "kind": "keyboard",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "keyboard.js; keyboard-background.js → features.js:keyboardReview",
+      "good": {
+        "fixture": "fixtures/checks/keyboard-repeat-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/keyboard-repeat-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "keyboard:keyboard-uncertain",
+      "id": "keyboard-uncertain",
+      "criteria": [
+        "2.4.11"
+      ],
+      "kind": "keyboard",
+      "executor": "native",
+      "decision": "reviewer",
+      "implementation": "keyboard.js; keyboard-background.js → features.js:keyboardReview",
+      "good": {
+        "fixture": "fixtures/checks/keyboard-uncertain-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/keyboard-uncertain-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "manual:1.1.1",
+      "id": "1.1.1",
+      "criteria": [
+        "1.1.1"
+      ],
+      "title": "1.1.1 Non-text Content (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/images/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "images-described"
+      },
+      "bad": {
+        "fixture": "fixtures/images/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "images-missing-alt"
+      }
+    },
+    {
+      "key": "manual:1.2.1",
+      "id": "1.2.1",
+      "criteria": [
+        "1.2.1"
+      ],
+      "title": "1.2.1 Audio-only and Video-only (Prerecorded) (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/prerecorded-audio-alternative.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "prerecorded-audio-alternative"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/prerecorded-audio-missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "prerecorded-audio-missing"
+      }
+    },
+    {
+      "key": "manual:1.2.2",
+      "id": "1.2.2",
+      "criteria": [
+        "1.2.2"
+      ],
+      "title": "1.2.2 Captions (Prerecorded) (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/media/captions.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 0,
+        "condition": "pass-example",
+        "caseId": "media-captions-present"
+      },
+      "bad": {
+        "fixture": "fixtures/media/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "media-captions-missing"
+      }
+    },
+    {
+      "key": "manual:1.2.3",
+      "id": "1.2.3",
+      "criteria": [
+        "1.2.3"
+      ],
+      "title": "1.2.3 Audio Description or Media Alternative (Prerecorded) (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/description-text-alternative.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "description-text-alternative"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/description-missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "description-missing"
+      }
+    },
+    {
+      "key": "manual:1.2.4",
+      "id": "1.2.4",
+      "criteria": [
+        "1.2.4"
+      ],
+      "title": "1.2.4 Captions (Live) (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/live-captions-provided.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/extended/live-captions-missing.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "manual:1.2.5",
+      "id": "1.2.5",
+      "criteria": [
+        "1.2.5"
+      ],
+      "title": "1.2.5 Audio Description (Prerecorded) (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/description-described.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "description-described"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/description-missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "description-missing"
+      }
+    },
+    {
+      "key": "manual:1.3.1",
+      "id": "1.3.1",
+      "criteria": [
+        "1.3.1"
+      ],
+      "title": "1.3.1 Info and Relationships (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/forms/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "forms-labelled"
+      },
+      "bad": {
+        "fixture": "fixtures/forms/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "forms-unlabelled"
+      }
+    },
+    {
+      "key": "manual:1.3.2",
+      "id": "1.3.2",
+      "criteria": [
+        "1.3.2"
+      ],
+      "title": "1.3.2 Meaningful Sequence (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/sequence/source-order.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sequence-source-order"
+      },
+      "bad": {
+        "fixture": "fixtures/sequence/visual-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sequence-visual-only"
+      }
+    },
+    {
+      "key": "manual:1.3.3",
+      "id": "1.3.3",
+      "criteria": [
+        "1.3.3"
+      ],
+      "title": "1.3.3 Sensory Characteristics (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/sensory/named-controls.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sensory-named-controls"
+      },
+      "bad": {
+        "fixture": "fixtures/sensory/shape-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sensory-shape-only"
+      }
+    },
+    {
+      "key": "manual:1.3.4",
+      "id": "1.3.4",
+      "criteria": [
+        "1.3.4"
+      ],
+      "title": "1.3.4 Orientation (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/orientation/both-orientations.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "orientation-both-orientations"
+      },
+      "bad": {
+        "fixture": "fixtures/orientation/landscape-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "orientation-landscape-only"
+      }
+    },
+    {
+      "key": "manual:1.3.5",
+      "id": "1.3.5",
+      "criteria": [
+        "1.3.5"
+      ],
+      "title": "1.3.5 Identify Input Purpose (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/purpose/declared.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "purpose-own-declared"
+      },
+      "bad": {
+        "fixture": "fixtures/purpose/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "purpose-own-missing"
+      }
+    },
+    {
+      "key": "manual:1.4.1",
+      "id": "1.4.1",
+      "criteria": [
+        "1.4.1"
+      ],
+      "title": "1.4.1 Use of Color (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/color/visible-status.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "color-visible-status"
+      },
+      "bad": {
+        "fixture": "fixtures/color/color-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "color-color-only"
+      }
+    },
+    {
+      "key": "manual:1.4.2",
+      "id": "1.4.2",
+      "criteria": [
+        "1.4.2"
+      ],
+      "title": "1.4.2 Audio Control (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/checks/autoplay-good.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/autoplay-bad.html",
+        "target": "#case-target",
+        "steps": []
+      }
+    },
+    {
+      "key": "manual:1.4.3",
+      "id": "1.4.3",
+      "criteria": [
+        "1.4.3"
+      ],
+      "title": "1.4.3 Contrast (Minimum) (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/contrast/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "contrast-readable"
+      },
+      "bad": {
+        "fixture": "fixtures/contrast/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "contrast-low"
+      }
+    },
+    {
+      "key": "manual:1.4.4",
+      "id": "1.4.4",
+      "criteria": [
+        "1.4.4"
+      ],
+      "title": "1.4.4 Resize Text (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/resize-flexible.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "resize-flexible"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/resize-clipped.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "resize-clipped"
+      }
+    },
+    {
+      "key": "manual:1.4.5",
+      "id": "1.4.5",
+      "criteria": [
+        "1.4.5"
+      ],
+      "title": "1.4.5 Images of Text (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/text-live.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "text-live"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/text-image.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "text-image"
+      }
+    },
+    {
+      "key": "manual:1.4.10",
+      "id": "1.4.10",
+      "criteria": [
+        "1.4.10"
+      ],
+      "title": "1.4.10 Reflow (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/responsive/reflow-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "reflow-wrapping"
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/reflow-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "reflow-fixed-width"
+      }
+    },
+    {
+      "key": "manual:1.4.11",
+      "id": "1.4.11",
+      "criteria": [
+        "1.4.11"
+      ],
+      "title": "1.4.11 Non-text Contrast (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/controls/graphic-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "controls-graphic-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/controls/graphic-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "controls-graphic-fail"
+      }
+    },
+    {
+      "key": "manual:1.4.12",
+      "id": "1.4.12",
+      "criteria": [
+        "1.4.12"
+      ],
+      "title": "1.4.12 Text Spacing (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/spacing/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 0,
+        "condition": "pass-example",
+        "caseId": "spacing-flexible"
+      },
+      "bad": {
+        "fixture": "fixtures/spacing/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "observations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "spacing-clipped"
+      }
+    },
+    {
+      "key": "manual:1.4.13",
+      "id": "1.4.13",
+      "criteria": [
+        "1.4.13"
+      ],
+      "title": "1.4.13 Content on Hover or Focus (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/hover/complete.html",
+        "target": "#trigger",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": "observations",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "hover-complete"
+      },
+      "bad": {
+        "fixture": "fixtures/hover/non-dismissible.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "hover-non-dismissible"
+      }
+    },
+    {
+      "key": "manual:2.1.1",
+      "id": "2.1.1",
+      "criteria": [
+        "2.1.1"
+      ],
+      "title": "2.1.1 Keyboard (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/modals/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "modal-managed-focus"
+      },
+      "bad": {
+        "fixture": "fixtures/keyboard/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "keyboard-pointer-only"
+      }
+    },
+    {
+      "key": "manual:2.1.2",
+      "id": "2.1.2",
+      "criteria": [
+        "2.1.2"
+      ],
+      "title": "2.1.2 No Keyboard Trap (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/modals/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "modal-managed-focus"
+      },
+      "bad": {
+        "fixture": "fixtures/keyboard/trap.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "keyboard-trap"
+      }
+    },
+    {
+      "key": "manual:2.1.4",
+      "id": "2.1.4",
+      "criteria": [
+        "2.1.4"
+      ],
+      "title": "2.1.4 Character Key Shortcuts (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/shortcut-toggle.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "shortcut-toggle"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/shortcut-global.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "shortcut-global"
+      }
+    },
+    {
+      "key": "manual:2.2.1",
+      "id": "2.2.1",
+      "criteria": [
+        "2.2.1"
+      ],
+      "title": "2.2.1 Timing Adjustable (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/timing/extend.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "timing-extend"
+      },
+      "bad": {
+        "fixture": "fixtures/timing/fixed.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "timing-fixed"
+      }
+    },
+    {
+      "key": "manual:2.2.2",
+      "id": "2.2.2",
+      "criteria": [
+        "2.2.2"
+      ],
+      "title": "2.2.2 Pause, Stop, Hide (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/updates-pausable.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "updates-pausable"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/updates-unstoppable.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "updates-unstoppable"
+      }
+    },
+    {
+      "key": "manual:2.3.1",
+      "id": "2.3.1",
+      "criteria": [
+        "2.3.1"
+      ],
+      "title": "2.3.1 Three Flashes or Below Threshold (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/flash-analysis-static.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "bad": {
+        "fixture": "fixtures/checks/flash-analysis-bad.html",
+        "target": "#case-target",
+        "steps": []
+      },
+      "note": "Bad fixture is inert threshold-analysis data; no actual flashing-content verdict is verified."
+    },
+    {
+      "key": "manual:2.4.1",
+      "id": "2.4.1",
+      "criteria": [
+        "2.4.1"
+      ],
+      "title": "2.4.1 Bypass Blocks (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/bypass/working.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "bypass-working"
+      },
+      "bad": {
+        "fixture": "fixtures/bypass/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "incomplete",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "bypass-missing"
+      }
+    },
+    {
+      "key": "manual:2.4.2",
+      "id": "2.4.2",
+      "criteria": [
+        "2.4.2"
+      ],
+      "title": "2.4.2 Page Titled (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/titles/descriptive.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "titles-descriptive"
+      },
+      "bad": {
+        "fixture": "fixtures/titles/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "titles-missing"
+      }
+    },
+    {
+      "key": "manual:2.4.3",
+      "id": "2.4.3",
+      "criteria": [
+        "2.4.3"
+      ],
+      "title": "2.4.3 Focus Order (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/modals/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "modal-managed-focus"
+      },
+      "bad": {
+        "fixture": "fixtures/modals/fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "modal-missing-focus"
+      }
+    },
+    {
+      "key": "manual:2.4.4",
+      "id": "2.4.4",
+      "criteria": [
+        "2.4.4"
+      ],
+      "title": "2.4.4 Link Purpose (In Context) (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/navigation/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "navigation-named-link"
+      },
+      "bad": {
+        "fixture": "fixtures/navigation/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "navigation-unnamed-link"
+      }
+    },
+    {
+      "key": "manual:2.4.5",
+      "id": "2.4.5",
+      "criteria": [
+        "2.4.5"
+      ],
+      "title": "2.4.5 Multiple Ways (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/sets-ways-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-ways-pass-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sets-ways-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/sets-ways-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-ways-fail-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sets-ways-fail"
+      }
+    },
+    {
+      "key": "manual:2.4.6",
+      "id": "2.4.6",
+      "criteria": [
+        "2.4.6"
+      ],
+      "title": "2.4.6 Headings and Labels (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/headings-descriptive.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "headings-descriptive"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/headings-misleading.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "headings-misleading"
+      }
+    },
+    {
+      "key": "manual:2.4.7",
+      "id": "2.4.7",
+      "criteria": [
+        "2.4.7"
+      ],
+      "title": "2.4.7 Focus Visible (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/focus/indicator-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#before",
+            "key": "Tab"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "focus-indicator-visible"
+      },
+      "bad": {
+        "fixture": "fixtures/focus/indicator-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#before",
+            "key": "Tab"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "focus-indicator-hidden"
+      }
+    },
+    {
+      "key": "manual:2.4.11",
+      "id": "2.4.11",
+      "criteria": [
+        "2.4.11"
+      ],
+      "title": "2.4.11 Focus Not Obscured (Minimum) (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/focus/obscured-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#before",
+            "key": "Tab"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "focus-control-unobscured"
+      },
+      "bad": {
+        "fixture": "fixtures/focus/obscured-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#before",
+            "key": "Tab"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "focus-control-obscured"
+      }
+    },
+    {
+      "key": "manual:2.5.1",
+      "id": "2.5.1",
+      "criteria": [
+        "2.5.1"
+      ],
+      "title": "2.5.1 Pointer Gestures (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/gestures/path-buttons.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "gestures-path-buttons"
+      },
+      "bad": {
+        "fixture": "fixtures/gestures/path-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "gestures-path-only"
+      }
+    },
+    {
+      "key": "manual:2.5.2",
+      "id": "2.5.2",
+      "criteria": [
+        "2.5.2"
+      ],
+      "title": "2.5.2 Pointer Cancellation (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/cancellation/release.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "pointer-release-action"
+      },
+      "bad": {
+        "fixture": "fixtures/cancellation/down.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "pointer-down-action"
+      }
+    },
+    {
+      "key": "manual:2.5.3",
+      "id": "2.5.3",
+      "criteria": [
+        "2.5.3"
+      ],
+      "title": "2.5.3 Label in Name (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/label-contains.html",
+        "target": "#trigger",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "label-contains"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/label-mismatch.html",
+        "target": "#trigger",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "label-mismatch"
+      }
+    },
+    {
+      "key": "manual:2.5.4",
+      "id": "2.5.4",
+      "criteria": [
+        "2.5.4"
+      ],
+      "title": "2.5.4 Motion Actuation (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/motion/complete.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "motion-controls"
+      },
+      "bad": {
+        "fixture": "fixtures/motion/motion-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "motion-no-alternative"
+      }
+    },
+    {
+      "key": "manual:2.5.7",
+      "id": "2.5.7",
+      "criteria": [
+        "2.5.7"
+      ],
+      "title": "2.5.7 Dragging Movements (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/dragging/pointer-alternative.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "dragging-pointer-alternative"
+      },
+      "bad": {
+        "fixture": "fixtures/dragging/drag-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "dragging-no-alternative"
+      }
+    },
+    {
+      "key": "manual:2.5.8",
+      "id": "2.5.8",
+      "criteria": [
+        "2.5.8"
+      ],
+      "title": "2.5.8 Target Size (Minimum) (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/responsive/targets-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "targets-sized"
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/targets-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "targets-small-crowded"
+      }
+    },
+    {
+      "key": "manual:3.1.1",
+      "id": "3.1.1",
+      "criteria": [
+        "3.1.1"
+      ],
+      "title": "3.1.1 Language of Page (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/language/declared.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "language-declared"
+      },
+      "bad": {
+        "fixture": "fixtures/language/missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "language-missing"
+      }
+    },
+    {
+      "key": "manual:3.1.2",
+      "id": "3.1.2",
+      "criteria": [
+        "3.1.2"
+      ],
+      "title": "3.1.2 Language of Parts (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/language/parts-declared.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "parts-spanish-declared"
+      },
+      "bad": {
+        "fixture": "fixtures/language/parts-missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "parts-spanish-missing"
+      }
+    },
+    {
+      "key": "manual:3.2.1",
+      "id": "3.2.1",
+      "criteria": [
+        "3.2.1"
+      ],
+      "title": "3.2.1 On Focus (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/context/focus-request.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#before-target",
+            "key": "Tab"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "context-focus-request"
+      },
+      "bad": {
+        "fixture": "fixtures/context/focus-auto.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#before-target",
+            "key": "Tab"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "context-focus-auto"
+      }
+    },
+    {
+      "key": "manual:3.2.2",
+      "id": "3.2.2",
+      "criteria": [
+        "3.2.2"
+      ],
+      "title": "3.2.2 On Input (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/context/input-apply.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#trigger",
+            "key": "Space"
+          },
+          {
+            "action": "click",
+            "target": "#apply"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "context-input-apply"
+      },
+      "bad": {
+        "fixture": "fixtures/context/input-auto.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#trigger",
+            "key": "Space"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "context-input-auto"
+      }
+    },
+    {
+      "key": "manual:3.2.3",
+      "id": "3.2.3",
+      "criteria": [
+        "3.2.3"
+      ],
+      "title": "3.2.3 Consistent Navigation (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/sets-navigation-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-navigation-pass-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sets-navigation-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/sets-navigation-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-navigation-fail-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sets-navigation-fail"
+      }
+    },
+    {
+      "key": "manual:3.2.4",
+      "id": "3.2.4",
+      "criteria": [
+        "3.2.4"
+      ],
+      "title": "3.2.4 Consistent Identification (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/sets-identification-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-identification-pass-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sets-identification-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/sets-identification-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-identification-fail-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sets-identification-fail"
+      }
+    },
+    {
+      "key": "manual:3.2.6",
+      "id": "3.2.6",
+      "criteria": [
+        "3.2.6"
+      ],
+      "title": "3.2.6 Consistent Help (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/sets-help-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-help-pass-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sets-help-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/sets-help-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-help-fail-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sets-help-fail"
+      }
+    },
+    {
+      "key": "manual:3.3.1",
+      "id": "3.3.1",
+      "criteria": [
+        "3.3.1"
+      ],
+      "title": "3.3.1 Error Identification (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/forms/errors-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "forms-error-associated"
+      },
+      "bad": {
+        "fixture": "fixtures/forms/errors-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "forms-error-unassociated"
+      }
+    },
+    {
+      "key": "manual:3.3.2",
+      "id": "3.3.2",
+      "criteria": [
+        "3.3.2"
+      ],
+      "title": "3.3.2 Labels or Instructions (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/instructions-provided.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "instructions-provided"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/instructions-missing.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "instructions-missing"
+      }
+    },
+    {
+      "key": "manual:3.3.3",
+      "id": "3.3.3",
+      "criteria": [
+        "3.3.3"
+      ],
+      "title": "3.3.3 Error Suggestion (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/forms/errors-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "forms-error-associated"
+      },
+      "bad": {
+        "fixture": "fixtures/forms/errors-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "forms-error-unassociated"
+      }
+    },
+    {
+      "key": "manual:3.3.4",
+      "id": "3.3.4",
+      "criteria": [
+        "3.3.4"
+      ],
+      "title": "3.3.4 Error Prevention (Legal, Financial, Data) (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/deletion-review.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#selected"
+          },
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "deletion-review"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/deletion-immediate.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#selected"
+          },
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "deletion-immediate"
+      }
+    },
+    {
+      "key": "manual:3.3.7",
+      "id": "3.3.7",
+      "criteria": [
+        "3.3.7"
+      ],
+      "title": "3.3.7 Redundant Entry (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/process/start-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#sample"
+          },
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "evaluatedFixture": "fixtures/process/repeat-pass.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "process-redundant-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/process/start-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#sample"
+          },
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "evaluatedFixture": "fixtures/process/repeat-fail.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "process-redundant-fail"
+      }
+    },
+    {
+      "key": "manual:3.3.8",
+      "id": "3.3.8",
+      "criteria": [
+        "3.3.8"
+      ],
+      "title": "3.3.8 Accessible Authentication (Minimum) (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/auth-alternative.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "auth-alternative"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/auth-puzzle.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "auth-puzzle"
+      }
+    },
+    {
+      "key": "manual:4.1.2",
+      "id": "4.1.2",
+      "criteria": [
+        "4.1.2"
+      ],
+      "title": "4.1.2 Name, Role, Value (A)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/forms/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "forms-labelled"
+      },
+      "bad": {
+        "fixture": "fixtures/forms/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "forms-unlabelled"
+      }
+    },
+    {
+      "key": "manual:4.1.3",
+      "id": "4.1.3",
+      "criteria": [
+        "4.1.3"
+      ],
+      "title": "4.1.3 Status Messages (AA)",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/dynamic/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "dynamic-announced-status"
+      },
+      "bad": {
+        "fixture": "fixtures/dynamic/manual.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "dynamic-unannounced-status"
+      }
+    },
+    {
+      "key": "manual:keyboard",
+      "id": "keyboard",
+      "criteria": [
+        "2.1.1",
+        "2.1.2"
+      ],
+      "title": "Keyboard navigation",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/modals/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "modal-managed-focus"
+      },
+      "bad": {
+        "fixture": "fixtures/keyboard/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "keyboard-pointer-only"
+      }
+    },
+    {
+      "key": "manual:focus",
+      "id": "focus",
+      "criteria": [
+        "2.4.7",
+        "2.4.11"
+      ],
+      "title": "Visible focus",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/focus/indicator-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#before",
+            "key": "Tab"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "focus-indicator-visible"
+      },
+      "bad": {
+        "fixture": "fixtures/focus/indicator-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "press",
+            "target": "#before",
+            "key": "Tab"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "focus-indicator-hidden"
+      }
+    },
+    {
+      "key": "manual:dialogs",
+      "id": "dialogs",
+      "criteria": [
+        "2.1.2",
+        "2.4.3",
+        "4.1.2"
+      ],
+      "title": "Dialogs and menus",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/forms/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "forms-labelled"
+      },
+      "bad": {
+        "fixture": "fixtures/forms/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "forms-unlabelled"
+      }
+    },
+    {
+      "key": "manual:zoom",
+      "id": "zoom",
+      "criteria": [
+        "1.4.4",
+        "1.4.10"
+      ],
+      "title": "Zoom and reflow",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/responsive/reflow-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "reflow-wrapping"
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/reflow-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "reflow-fixed-width"
+      }
+    },
+    {
+      "key": "manual:reader",
+      "id": "reader",
+      "criteria": [
+        "1.3.2",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "title": "Screen reader",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/forms/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "forms-labelled"
+      },
+      "bad": {
+        "fixture": "fixtures/forms/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "forms-unlabelled"
+      }
+    },
+    {
+      "key": "manual:content",
+      "id": "content",
+      "criteria": [
+        "1.1.1",
+        "2.4.4",
+        "2.4.6"
+      ],
+      "title": "Content review",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/images/pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "passes",
+        "count": 1,
+        "condition": "pass-example",
+        "caseId": "images-described"
+      },
+      "bad": {
+        "fixture": "fixtures/images/fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": "violations",
+        "count": 1,
+        "condition": "fail",
+        "caseId": "images-missing-alt"
+      }
+    },
+    {
+      "key": "manual:scope-pages",
+      "id": "scope-pages",
+      "criteria": [],
+      "title": "Full pages and states",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/responsive/reflow-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "reflow-wrapping"
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/reflow-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "reflow-fixed-width"
+      }
+    },
+    {
+      "key": "manual:scope-processes",
+      "id": "scope-processes",
+      "criteria": [],
+      "title": "Complete processes",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/process/start-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#sample"
+          },
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "evaluatedFixture": "fixtures/process/repeat-pass.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "process-redundant-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/process/start-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#sample"
+          },
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "evaluatedFixture": "fixtures/process/repeat-fail.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "process-redundant-fail"
+      }
+    },
+    {
+      "key": "manual:scope-support",
+      "id": "scope-support",
+      "criteria": [],
+      "title": "Accessibility-supported technology",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/dynamic/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "dynamic-announced-status"
+      },
+      "bad": {
+        "fixture": "fixtures/dynamic/manual.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "dynamic-unannounced-status"
+      }
+    },
+    {
+      "key": "manual:scope-interference",
+      "id": "scope-interference",
+      "criteria": [],
+      "title": "Non-interference",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/modals/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "modal-managed-focus"
+      },
+      "bad": {
+        "fixture": "fixtures/keyboard/trap.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "keyboard-trap"
+      }
+    },
+    {
+      "key": "manual:scope-set",
+      "id": "scope-set",
+      "criteria": [],
+      "title": "Page-set review",
+      "kind": "manual",
+      "executor": "manual",
+      "decision": "reviewer",
+      "implementation": "workflow.js:checklist → content.js:recordCheck → save-settings.js:normalizeEvidence → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/extended/sets-navigation-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-navigation-pass-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sets-navigation-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/sets-navigation-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-navigation-fail-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sets-navigation-fail"
+      }
+    },
+    {
+      "key": "helper:review-helper-scope-pages",
+      "id": "review-helper-scope-pages",
+      "reviewId": "scope-pages",
+      "criteria": [],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/responsive/reflow-pass.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "reflow-wrapping"
+      },
+      "bad": {
+        "fixture": "fixtures/responsive/reflow-fail.html",
+        "target": "#case-target",
+        "steps": [],
+        "viewport": {
+          "width": 320,
+          "height": 800
+        },
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "reflow-fixed-width"
+      }
+    },
+    {
+      "key": "helper:review-helper-scope-processes",
+      "id": "review-helper-scope-processes",
+      "reviewId": "scope-processes",
+      "criteria": [],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/process/start-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#sample"
+          },
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "evaluatedFixture": "fixtures/process/repeat-pass.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "process-redundant-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/process/start-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#sample"
+          },
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "evaluatedFixture": "fixtures/process/repeat-fail.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "process-redundant-fail"
+      }
+    },
+    {
+      "key": "helper:review-helper-scope-support",
+      "id": "review-helper-scope-support",
+      "reviewId": "scope-support",
+      "criteria": [],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/dynamic/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "dynamic-announced-status"
+      },
+      "bad": {
+        "fixture": "fixtures/dynamic/manual.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "dynamic-unannounced-status"
+      }
+    },
+    {
+      "key": "helper:review-helper-scope-interference",
+      "id": "review-helper-scope-interference",
+      "reviewId": "scope-interference",
+      "criteria": [],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/modals/pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "modal-managed-focus"
+      },
+      "bad": {
+        "fixture": "fixtures/keyboard/trap.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#trigger"
+          }
+        ],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "keyboard-trap"
+      }
+    },
+    {
+      "key": "helper:review-helper-scope-set",
+      "id": "review-helper-scope-set",
+      "reviewId": "scope-set",
+      "criteria": [],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/extended/sets-navigation-pass.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-navigation-pass-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sets-navigation-pass"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/sets-navigation-fail.html",
+        "target": "#case-target",
+        "steps": [
+          {
+            "action": "click",
+            "target": "#open-next"
+          }
+        ],
+        "evaluatedFixture": "fixtures/extended/sets-navigation-fail-next.html",
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sets-navigation-fail"
+      }
+    },
+    {
+      "key": "helper:review-helper-1.3.3",
+      "id": "review-helper-1.3.3",
+      "reviewId": "1.3.3",
+      "criteria": [
+        "1.3.3"
+      ],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/sensory/named-controls.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "sensory-named-controls"
+      },
+      "bad": {
+        "fixture": "fixtures/sensory/shape-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "sensory-shape-only"
+      }
+    },
+    {
+      "key": "helper:review-helper-2.1.4",
+      "id": "review-helper-2.1.4",
+      "reviewId": "2.1.4",
+      "criteria": [
+        "2.1.4"
+      ],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/extended/shortcut-toggle.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "shortcut-toggle"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/shortcut-global.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "shortcut-global"
+      }
+    },
+    {
+      "key": "helper:review-helper-2.4.6",
+      "id": "review-helper-2.4.6",
+      "reviewId": "2.4.6",
+      "criteria": [
+        "2.4.6"
+      ],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/extended/headings-descriptive.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "headings-descriptive"
+      },
+      "bad": {
+        "fixture": "fixtures/extended/headings-misleading.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "headings-misleading"
+      }
+    },
+    {
+      "key": "helper:review-helper-2.5.4",
+      "id": "review-helper-2.5.4",
+      "reviewId": "2.5.4",
+      "criteria": [
+        "2.5.4"
+      ],
+      "kind": "helper",
+      "executor": "helper",
+      "decision": "reviewer",
+      "implementation": "workflow.js:reviewGuides → checks.js:reviewAssistant → content.js",
+      "good": {
+        "fixture": "fixtures/motion/complete.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "pass-example",
+        "caseId": "motion-controls"
+      },
+      "bad": {
+        "fixture": "fixtures/motion/motion-only.html",
+        "target": "#case-target",
+        "steps": [],
+        "bucket": null,
+        "count": null,
+        "condition": "fail",
+        "caseId": "motion-no-alternative"
+      }
+    },
+    {
+      "key": "applicability:no-media-in-scanned-dom",
+      "id": "no-media-in-scanned-dom",
+      "criteria": [
+        "1.2.1",
+        "1.2.2",
+        "1.2.3",
+        "1.2.4",
+        "1.2.5",
+        "1.4.2"
+      ],
+      "kind": "applicability",
+      "executor": "applicability",
+      "decision": "code (observed-state applicability only)",
+      "implementation": "checks.js:snapshot → export.js:accessLensAutomaticApplicability → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/checks/applicability-empty.html",
+        "steps": [],
+        "target": "main"
+      },
+      "bad": {
+        "fixture": "fixtures/checks/applicability-media.html",
+        "steps": [],
+        "target": "#case-target"
+      }
+    },
+    {
+      "key": "applicability:no-input-fields-in-scanned-dom",
+      "id": "no-input-fields-in-scanned-dom",
+      "criteria": [
+        "1.3.5"
+      ],
+      "kind": "applicability",
+      "executor": "applicability",
+      "decision": "code (observed-state applicability only)",
+      "implementation": "checks.js:snapshot → export.js:accessLensAutomaticApplicability → workflow.coverage",
+      "good": {
+        "fixture": "fixtures/checks/applicability-empty.html",
+        "steps": [],
+        "target": "main"
+      },
+      "bad": {
+        "fixture": "fixtures/checks/applicability-input.html",
+        "steps": [],
+        "target": "#case-target"
+      }
+    }
+  ]
+}
