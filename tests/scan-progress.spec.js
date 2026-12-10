@@ -7,7 +7,8 @@ test('scan progress reports processed stages and background mode works while ano
   for(const file of [require.resolve('axe-core/axe.min.js'),...['checks.js','inspection.js','export.js','workflow.js','features.js','save-settings.js','recovery.js','automation.js'].map(file=>path.resolve(file))])await page.addScriptTag({path:file});
   await page.evaluate(()=>{
     window.messages=[];window.progressEvents=[];window.secondPasses=0;window.holdBackground=null;
-    window.chrome={runtime:{id:'test',sendMessage:async message=>{messages.push(message);if(message.type==='access-lens-save')return {download:true};return {};}}};
+    window.chrome={runtime:{id:'test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};messages.push(message);if(message.type==='access-lens-save')return {download:true};return {};}}};
     const secondPass=accessLensFeatures.secondPass;accessLensFeatures.secondPass=async function(...args){secondPasses++;return secondPass.apply(this,args);};
     const run=accessLensFeatures.runAutomaticChecks;
     accessLensFeatures.runAutomaticChecks=async function(report,options){

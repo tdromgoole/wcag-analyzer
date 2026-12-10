@@ -16,6 +16,7 @@ async function inject(page, enabled = true) {
     window.autoListeners = [];
     window.chrome = { runtime: {
       sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
         if (message.type === 'access-lens-auto-check') return { enabled: on, attribution: window.syntheticAuditor || null };
         if (message.type === 'access-lens-auto-result') { savedScans.push(message); return { saved: true }; }
         return { ok: true };

@@ -58,6 +58,7 @@ test('inspector saves pointer observations and revalidates an older manual cance
   await load(page,'reversal');
   for(const file of [require.resolve('axe-core/axe.min.js'),path.resolve('inspection.js')])await page.addScriptTag({path:file});
   await page.evaluate(()=>{window.savedPointer=[];window.chrome={runtime:{id:'test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
     if(message.type==='access-lens-save'){savedPointer.push(accessLensSettings.normalizeEvidence(message.report));return {skipped:true};}return {};
   }}};});
   await page.addScriptTag({path:path.resolve('content.js')});const ui=page.locator('#access-lens-extension');

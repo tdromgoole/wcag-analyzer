@@ -13,6 +13,37 @@ User-opened modal checks use `id: "dialog-behavior"`, a dialog structural `targe
 
 Explicit per-control state tests use `id: "state-contrast"` in `supplementalChecks.checks[]`, with a structural `target`, run/scan UUIDs and timestamps. `stateMeasurements` contains up to three ordered observations (normal, hover, focus); `observations` contains only states requiring review. The bounded measurements record activation, text outcome/ratio/colors/method and optional solid-outline outcome/ratio/colors/method. Complete operational runs record all three states; interruption preserves the completed prefix. State activation is verified again after measurement. Complex/absent outlines remain unverified rather than inferred as a failure. The outline check samples a supported solid outline against its adjacent background, not indicator size or complete keyboard access. Save intake validates state ordering, numerical thresholds and candidate consistency, rejects arbitrary fields, and keeps separate latest checks for up to 100 structural control targets per scan. Historical snapshots preserve prior submissions.
 
+Unresolved state text measurements may additionally carry `textReason`, restricted
+to the fixed unresolved second-pass codes in `accessLensStateContrastTextReasons`
+(`export.js`). Unsupported focus-outline measurements may carry `indicatorReason`:
+`capture-unavailable` or `unsupported-outline`. These optional technical codes do
+not contain exception messages, screenshots, or page text. Older evidence without
+these fields remains valid and retains its original status. A per-control
+`completed-for-scope / states-measured` record describes the attempted three-state
+sequence, not successful measurement or accessibility approval. The automatic
+state-contrast stage is `limited / state-measurements-unavailable` if any recorded
+control is interrupted or lacks a resolved text phase or measured focus outline.
+Measured failures count as available evidence; unavailable measurements never
+become passes. Both guided and automatic observations remain reviewer-required.
+
+State text and outline captures use the existing native state driver's debugger
+attachment, with a transient token and verified phase bound to the current tab,
+document and selected control. The capture rechecks ownership, activation, active
+tab and top-level URL before and after the real screenshot. State requests cannot
+create an attachment or fall back to `captureVisibleTab` when their session is
+stale. Screenshots still pass through the shared viewport/crop guards and stay
+transient; neither session tokens nor screenshot data are part of saved evidence.
+Ordinary contrast sampling outside a state session retains its existing capture
+authorization requirements.
+
+Full inspector scans verify debugger readiness before starting page rules or
+creating replacement evidence. An unavailable or unverifiable setup shows a
+dialog and retains the previous report; it does not create an empty completed
+scan. The readiness probe returns only a fixed status/reason, reads no page text,
+sends no input, and detaches before measurements begin. Background scans and
+passive retries do not require the native debugger probe. Extension-reload errors
+retain their separate refresh guidance rather than implying missing permission.
+
 An explicit 320 CSS pixel reflow run is stored as `supplementalChecks.checks[]` with `id: "reflow"`, criterion `1.4.10`, its own timestamps, status/reason, inspected count and structural-target observations. Measurements contain numerical overflow/clipping geometry and a `twoDimensionalCandidate` boolean. Locally scrollable table/graphic candidates are distinguished from ordinary text; exception applicability and functional loss are not automatically decided. Interrupted, unavailable and truncated runs retain their scope limits. New evidence revalidates an older manual assessment through the existing evidence timestamp rules. Same-scan merging retains the later reflow run.
 
 Keyboard entries optionally include `visibility` with `method: "grid-hit-testing"` and counts for `sampledPoints`, `visiblePoints`, `coveredPoints`, `unknownPoints` and `outsideViewportPoints` (up to 49 points). Counts and constrained flags survive save/recovery. These are observations, not a pixel-accurate occlusion percentage, a focus-indicator contrast measurement, or a criterion pass/fail. Pointer-transparent overlays and transparent/complex paint require separate evaluation; partial coverage alone does not fail 2.4.11. Legacy entries without this optional field remain readable.

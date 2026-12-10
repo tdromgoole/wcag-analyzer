@@ -103,7 +103,7 @@ globalThis.accessLensContrast = {
       if (results.accessLensContrastAnalysis) { results.accessLensContrastAnalysis.candidates = initialNodes.filter(node => node.secondPass?.attempted).length; results.accessLensContrastAnalysis.resolved = initialNodes.filter(node => ['passes','violations'].some(bucket => results[bucket].some(rule => rule.id === 'color-contrast' && rule.nodes.includes(node)))).length; }
     }
   },
-  async scanRegions(results, { signal, allowScroll = true } = {}) {
+  async scanRegions(results, { signal, allowScroll = true, stateCapture } = {}) {
     signal?.throwIfAborted();
     const originalRule = results.incomplete?.find(rule => rule.id === 'color-contrast');
     if (!originalRule) return;
@@ -115,7 +115,7 @@ globalThis.accessLensContrast = {
     const interrupt = event => { if (event.isTrusted) interrupted = true; };
     for (const event of ['wheel','touchstart','keydown','pointerdown']) addEventListener(event, interrupt, true);
     try {
-      await this.measureViewport(results, { signal }); viewports++;
+      await this.measureViewport(results, { signal, stateCapture }); viewports++;
       signal?.throwIfAborted();
       // Browsing mode never scrolls pages unexpectedly. An explicit inspector scan
       // visits unresolved off-screen text while all extension overlays are absent.
@@ -139,7 +139,7 @@ globalThis.accessLensContrast = {
         await new Promise(resolve => setTimeout(resolve, 600));
         signal?.throwIfAborted();
         if (interrupted || location.href !== address || document.visibilityState !== 'visible') break;
-        await this.measureViewport(results, { signal }); viewports++;
+        await this.measureViewport(results, { signal, stateCapture }); viewports++;
         signal?.throwIfAborted();
       }
     } finally {
@@ -154,7 +154,7 @@ globalThis.accessLensContrast = {
         pageSweep: !allowScroll ? 'not-run-on-panel-open' : browsing ? 'not-run-in-browsing-mode' : interrupted ? 'interrupted' : viewports >= 12 || performance.now() - started >= 15000 ? 'limited' : 'completed' };
     }
   },
-  async measureViewport(results, { retry = false, signal } = {}) {
+  async measureViewport(results, { retry = false, signal, stateCapture } = {}) {
     signal?.throwIfAborted();
     const rule = results.incomplete?.find(rule => rule.id === 'color-contrast');
     if (!rule) return;
@@ -230,7 +230,7 @@ globalThis.accessLensContrast = {
       signal?.throwIfAborted();
       let timeout;
       let response;
-      try { response = await Promise.race([accessLensFeatures.sendRuntime({ type: 'access-lens-contrast-capture', automatic: true, viewport, rect: { x: 0, y: 0, width: innerWidth, height: innerHeight } }), new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Capture timed out')), 3000); })]); } finally { clearTimeout(timeout); }
+      try { response = await Promise.race([accessLensFeatures.sendRuntime({ type: 'access-lens-contrast-capture', automatic: true, viewport, rect: { x: 0, y: 0, width: innerWidth, height: innerHeight }, ...(stateCapture?{stateCapture}:{}) }), new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Capture timed out')), 3000); })]); } finally { clearTimeout(timeout); }
       signal?.throwIfAborted();
       if (response?.error || !response?.image) return;
       image = response.image;
@@ -355,7 +355,7 @@ globalThis.accessLensContrast = {
     if (!retry && results.incomplete.some(rule => rule.id === 'color-contrast' && rule.nodes.some(node => ['changed-during-scan','inline-style-changed','computed-style-changed','text-layout-changed'].includes(node.secondPass?.reason)))) {
       await new Promise(resolve => setTimeout(resolve, 600));
       signal?.throwIfAborted();
-      await this.measureViewport(results, { retry: true, signal });
+      await this.measureViewport(results, { retry: true, signal, stateCapture });
       if (results.accessLensContrastAnalysis !== analysis) {
         results.accessLensContrastAnalysis.resolved += analysis.resolved;
         results.accessLensContrastAnalysis.candidates = Math.max(analysis.candidates, results.accessLensContrastAnalysis.candidates);

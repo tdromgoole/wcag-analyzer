@@ -101,6 +101,7 @@ async function inspector(page, response) {
   await page.evaluate(()=>{
     window.activeTooltipRequests=[];
     window.chrome={runtime:{id:'synthetic-extension',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if(message.type==='access-lens-tooltip'){
         if(message.action==='suggestions')return await suggestionResponse(message) || accessLensSettings.tooltipPairSuggestions(message.filename,message.report,message.includeArchive);
         activeTooltipRequests.push(message);return {};

@@ -7,6 +7,7 @@ async function load(page){
  await page.setContent('<!doctype html><html lang="en"><head><title>Review helper fixture</title></head><body><main style="margin-left:420px"><h1>PRIVATE_HEADING</h1><h3>PRIVATE_SUBHEADING</h3><p>PRIVATE_INSTRUCTION</p><label for="field">PRIVATE_LABEL</label><input id="field" value="PRIVATE_VALUE"><button id="action" aria-keyshortcuts="q" accesskey="r">PRIVATE_ACTION</button><details><summary>Expand</summary><p>Hidden instruction</p></details><div id="status" role="status"></div></main></body></html>');
  for(const file of [require.resolve('axe-core/axe.min.js'),...files.map(file=>path.resolve(file))])await page.addScriptTag({path:file});
  await page.evaluate(()=>{window.saved=[];window.messages=[];window.chrome={runtime:{id:'test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
   messages.push({type:message.type,action:message.action});
   if(message.type==='access-lens-save'){saved.push(accessLensSettings.normalizeEvidence(message.report));return {skipped:true};}
   if(message.type==='access-lens-control-discovery'&&message.action==='inventory')return {inventory:{status:'completed-for-scope',keyboardListenerCount:2,motionListenerCount:1,orientationListenerCount:1}};

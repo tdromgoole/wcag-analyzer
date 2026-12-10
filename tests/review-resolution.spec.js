@@ -171,6 +171,7 @@ async function inspector(page) {
     accessLensSettings.read = key => key ? read(key) : Promise.resolve({ directory, autoSave: false, staleDays: 7 });
     await accessLensSettings.write({ attribution: originalActor }, 'auditor-profile');
     window.chrome = { runtime: { id: 'resolution-test', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       try {
         if (message.type === 'access-lens-attribution') return { attribution: await accessLensSettings.auditor() };
         if (message.type === 'access-lens-history') return accessLensSettings.history(message.filename, message.next);

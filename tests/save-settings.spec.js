@@ -114,6 +114,7 @@ test('inspector sends content-free reports for auto and manual saves and reports
   await page.evaluate(() => {
     window.saveMessages = [];
     window.chrome = { runtime: { id: 'test-extension', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       saveMessages.push(message);
       if (message.type !== 'access-lens-save') return {};
       return message.automatic ? { saved: true } : { error: 'Folder access expired' };

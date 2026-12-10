@@ -104,6 +104,7 @@ test('inspector applies merged per-trigger save responses without starting an ac
   await page.evaluate(()=>{
     window.tooltipInputs=0; window.savedTooltipRuns=null;
     window.chrome={runtime:{id:'synthetic-extension',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if(message.type==='access-lens-history')return {enabled:false};
       if(message.type==='access-lens-sitemap')return {nodes:{}};
       if(message.type==='access-lens-tooltip'){tooltipInputs++;return {};}

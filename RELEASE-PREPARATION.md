@@ -4,7 +4,7 @@
 npm run package
 ```
 
-This builds the unpacked extension, creates `dist/access-lens-2.3.0.zip` and writes its SHA-256 sidecar. The archive contains exactly the 35 paths in `scripts/extension-files.js`, with `manifest.json` at its root and the axe license included. It uses a fresh staging directory; stale unpacked files, scan folders, tests, benchmark results, laboratory/media assets, Node dependencies and native-reader profiles are excluded.
+This builds the unpacked extension, creates `dist/access-lens-2.4.1.zip` and writes its SHA-256 sidecar. The archive contains exactly the 36 paths in `scripts/extension-files.js`, including the debugger readiness check, with `manifest.json` at its root and the axe license included. It uses a fresh staging directory; stale unpacked files, scan folders, tests, benchmark results, laboratory/media assets, Node dependencies and native-reader profiles are excluded.
 
 The existing unpacked build remains available at `dist/access-lens`. Build directories and output files must be ordinary workspace paths rather than links. Packaging cleans only its newly created staging directory and temporary archive. It creates the new archive before replacing an earlier local ZIP. It does not delete scan evidence, apply a retention policy or publish anything.
 
@@ -25,7 +25,7 @@ npm run test:lab:checks
 
 This dedicated diagnostic lane inventories individual checks and writes the [check-level report](laboratory/CHECK-REGRESSION-REPORT.md) and [recorded results](laboratory/check-lab-results.json). It requires evaluated results on the intended fixtures and preserves failures and unavailable observations. It is separate from the ordinary test suite so documented diagnostic failures remain visible without being counted as passing coverage.
 
-The committed report records the 2.2.0 run: two engine coverage gaps and a reproduced native state-contrast measurement defect remain open. Updating release metadata to 2.3.0 does not relabel that evidence or verify a fix. A new run records its actual tested version. See [gap and reproduction notes](laboratory/CHECK-LAB-GAPS.md).
+The committed report records the 2.2.0 run: two engine coverage gaps and a reproduced native state-contrast measurement defect remain visible in that record. Release 2.4.1 includes a state-capture fix verified in a [focused follow-up](laboratory/STATE-CONTRAST-REPAIR.md); the full-inventory entry remains open pending a new full-lab run and review. Updating release metadata does not relabel earlier evidence. A new run records its actual tested version. See [gap and reproduction notes](laboratory/CHECK-LAB-GAPS.md).
 
 NVDA comparison development uses the existing optional Windows reader lane. Browser/model comparator checks are separate from real NVDA observations; real-reader verification of the new comparison remains pending. Follow [NVDA setup](NVDA-SETUP.md) for that lane.
 

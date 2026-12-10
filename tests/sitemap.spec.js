@@ -11,6 +11,7 @@ async function inspector(page, address) {
   await page.addScriptTag({ path: path.resolve('save-settings.js') });
   await page.evaluate(() => {
     window.chrome = { runtime: { id: 'test-extension', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-sitemap') return accessLensSettings.sitemap(message.site, message.update, message.clear);
       if (message.type === 'access-lens-history') return { enabled: false };
       return message.automatic ? { skipped: true } : { download: true };

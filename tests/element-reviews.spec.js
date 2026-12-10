@@ -7,6 +7,7 @@ test('optional element reviews preserve attribution/history, block failures and 
  await page.goto('http://127.0.0.1:4178');
  for(const file of [require.resolve('axe-core/axe.min.js'),...files(['inspection.js','export.js','workflow.js','features.js','checks.js','save-settings.js','recovery.js'])])await page.addScriptTag({path:file});
  await page.evaluate(()=>{window.elementAuditor=null;window.chrome={runtime:{id:'test-extension',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
   if(message.type==='access-lens-history')return accessLensSettings.history(message.filename,message.next);
   if(message.type==='access-lens-save')return accessLensSettings.saveRecoverable(message.report,message.automatic,message.filename,undefined,false,message.decisionsChanged);
   if(message.type==='access-lens-attribution')return {attribution:window.elementAuditor};
@@ -84,6 +85,7 @@ test('element Not Applicable requires confirmation and never changes criterion a
  await page.goto('http://127.0.0.1:4178');
  for(const file of [require.resolve('axe-core/axe.min.js'),...files(['inspection.js','export.js','workflow.js','features.js','checks.js','save-settings.js','recovery.js'])])await page.addScriptTag({path:file});
  await page.evaluate(()=>{window.chrome={runtime:{id:'element-applicability-test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
   if(message.type==='access-lens-history')return accessLensSettings.history(message.filename,message.next);
   if(message.type==='access-lens-save')return accessLensSettings.saveRecoverable(message.report,message.automatic,message.filename,undefined,false,message.decisionsChanged);
   if(message.type==='access-lens-attribution')return {attribution:null};if(message.type==='access-lens-sitemap')return {nodes:{}};return {};
@@ -123,6 +125,7 @@ test('stale element reviews are labeled and explicitly revalidated without chang
   const original=accessLensExport;window.accessLensExport=(...args)=>{const report=original(...args);window.testScanId=report.scanId;return report;};
   window.oldElementDate=new Date(Date.now()-8*86400000).toISOString();
   window.chrome={runtime:{id:'stale-element-test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
    if(message.type==='access-lens-history')return{checklist:Object.fromEntries([['1.4.5','not-applicable'],['1.4.11','pass']].map(([id,status])=>[id,{status:'not-tested',checkedAt:oldElementDate,elementReviews:[{reviewId:crypto.randomUUID(),scanId:testScanId,target:accessLensChecks.target(document.querySelector('img')),status,checkedAt:oldElementDate,attribution:null,...(status==='not-applicable'?{notApplicableReason:'auditor-confirmed-element-not-applicable'}:{})}]}]))};
    if(message.type==='access-lens-save')return message.automatic?{skipped:true}:{download:true};if(message.type==='access-lens-attribution')return{attribution:null};if(message.type==='access-lens-sitemap')return{nodes:{}};return{};
   }}};

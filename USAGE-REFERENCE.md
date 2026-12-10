@@ -15,6 +15,29 @@ For real NVDA tests on an unlocked Windows desktop, run `npm run test:nvda`. Thi
 3. Choose **Load unpacked** and select `dist/access-lens` inside this project.
 4. Open a website and click the extension's toolbar button. Pin the extension for easier access.
 
+### Debugger setup for full scans
+
+Before a full scan, Access Lens checks its debugger permission and tests whether
+it can attach to the current page, then releases that temporary attachment. If
+setup fails, a dialog appears before any scan checks run. Existing review evidence
+is retained. Choose **Cancel** or press Escape to return without scanning.
+
+Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Find Access
+Lens, enable it if disabled, and accept any requested permissions. If debugger
+permission is missing, reload or reinstall the current build. Close DevTools and
+other tools debugging the page, refresh the page after an extension update, return
+to the inspected tab, and choose **Retry full scan**. Leave the browser debugging
+banner open while interactive checks run. An organization-managed restriction may
+require administrator assistance.
+
+There is no browser-wide Debug toggle. Developer mode enables local unpacked
+installation; **Enable keyboard testing** in Access Lens Settings is a separate
+preference for recorded keyboard runs. See the browser's
+[debugger permission documentation](https://developer.chrome.com/docs/extensions/reference/api/debugger/).
+**Background scan** does not require this interactive setup and continues to defer
+focus-dependent checks. Debugger-dependent individual retries show the same setup
+instructions if needed, with **Retry check** to retry only that measurement.
+
 Start with the Issues, Needs review, Not evaluated, Automated passed, and Reviewed queues. Use Tools to browse detailed categories, expand a rule, and select an element to scroll to and highlight it. Red markers identify issues; amber markers identify checks needing review. Toggle markers off to inspect the page without annotations. Click **Scan page** after changing the page or opening a menu. Click **Export JSON** to download the latest completed scan. When idle, clicking the toolbar button again closes the inspector.
 
 To cancel an active scan, click **Cancel scan** while the panel is visible, or click the browser's extension toolbar button again while measurement has hidden the panel. Pin the extension for easier access. Cancellation waits for the current measurement step, restores temporary page changes, and retains the last completed scan, original timestamp and review decisions. The panel labels that retained scan explicitly; it is not a fresh verification of changed content. An initial cancelled scan has no report to export. Partial findings are not saved; only an interrupted attempt is recorded. If that attempt cannot be recorded, the panel says so. Cancellation is no longer offered after a completed scan begins saving.
@@ -29,7 +52,7 @@ The panel overlays the left 320 pixels of the page. Use Focus page to collapse i
 
 During both scan passes the inspector is hidden, numbered markers and highlights are physically detached from its shadow DOM, and annotation redraws are blocked. The annotations are restored after success or failure. This prevents Access Lens overlays from causing false “background color could not be determined” contrast reviews. You can leave **Page markers** enabled when rescanning.
 
-The compact panel keeps findings in their own main scroll area. Use the **Tools** dropdown to switch between Details, Reference, Order, Structure, Contrast, Changes, Manual, Sitemap, and Site report. **Scan & save details** expands to show the page/engine metadata, full save filename and time, page state selector, scan scope, and browsing pause control. Save/queue status remains on its collapsed summary, and retry actions stay visible when needed. Report explanations and sitemap legends are expandable within their views.
+The panel shows the task list beside its explanation on wide screens and retains a task selector on narrow screens. Use **Work area** to switch between review, test tools, evidence and reports. **Scan & save details** expands to show the page/engine metadata, full save filename and time, page state selector, scan scope, and browsing pause control. Save/queue status remains on its collapsed summary, and retry actions stay visible when needed. Report explanations and sitemap legends are expandable within their views.
 
 ## Save settings
 

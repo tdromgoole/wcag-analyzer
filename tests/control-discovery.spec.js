@@ -174,6 +174,7 @@ test('inspector runs initial discovery, supports explicit retries and cancels wi
   await page.evaluate(() => {
     window.saved = [];
     window.chrome = { runtime: { id: 'synthetic-extension', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-control-discovery') return discoveryBridge(message);
       if (message.type === 'access-lens-save') { saved.push(structuredClone(message)); return { skipped: true }; }
       if (message.type === 'access-lens-history') return { enabled: false };

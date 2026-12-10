@@ -302,6 +302,7 @@ test('inspector requires selection and Begin, then saves native observations wit
   await page.exposeFunction('tooltipBridge',message=>worker.driver.handle(message,worker.sender));
   await page.evaluate(()=>{
     window.chrome={runtime:{id:'synthetic-extension',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if(message.type==='access-lens-tooltip')return tooltipBridge(message);
       if(message.type==='access-lens-history')return accessLensSettings.history(message.filename,message.next);
       if(message.type==='access-lens-save')return accessLensSettings.saveRecoverable(message.report,message.automatic,message.filename,undefined,false,message.decisionsChanged);
@@ -413,6 +414,7 @@ test('custom pair chooser includes hidden popups, requires confirmation and send
   test.setTimeout(45000);await load(page);const pair=await unmarkedPair(page),worker=await app(page);
   await page.exposeFunction('tooltipBridge',message=>worker.driver.handle(message,worker.sender));
   await page.evaluate(()=>{window.chrome={runtime:{id:'synthetic-extension',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
     if(message.type==='access-lens-tooltip')return tooltipBridge(message);
     if(message.type==='access-lens-history')return {enabled:false};
     if(message.type==='access-lens-save')return accessLensSettings.saveRecoverable(message.report,message.automatic,message.filename,undefined,false,message.decisionsChanged);
@@ -475,6 +477,7 @@ test('pair chooser filters bounded paths, resets confirmation after edits, and r
   await load(page);const pair=await unmarkedPair(page);
   const last=await page.evaluate(()=>{let last;for(let index=0;index<220;index++){last=document.createElement('div');last.hidden=true;document.body.append(last);}return accessLensChecks.target(last);});
   await page.evaluate(()=>{window.tooltipInputs=0;window.chrome={runtime:{id:'synthetic-extension',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
     if(message.type==='access-lens-tooltip' && message.action!=='suggestions')tooltipInputs++;if(message.type==='access-lens-history')return {enabled:false};
     if(message.type==='access-lens-sitemap')return {nodes:{}};return {};
   }}};});

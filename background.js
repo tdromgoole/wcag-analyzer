@@ -1,4 +1,4 @@
-importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js', 'control-discovery-background.js', 'tooltip-background.js', 'reflow-background.js', 'state-contrast-background.js', 'dialog-background.js','zoom-background.js');
+importScripts('contrast-background.js', 'save-settings.js', 'export.js', 'auto-mode.js', 'workflow.js', 'features.js', 'recovery.js', 'compact-evidence.js', 'keyboard-background.js', 'control-discovery-background.js', 'tooltip-background.js', 'reflow-background.js', 'state-contrast-background.js', 'dialog-background.js','zoom-background.js','debugger-readiness.js');
 importScripts('automation-background.js');
 async function autoBadge(tabId, text, title, color) {
   if (!tabId) return;
@@ -58,6 +58,14 @@ async function handleAuto(message, sender) {
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id) return;
+  if(message.type==='access-lens-debugger-ready'){
+    accessLensDebuggerReadiness.check(sender).then(respond,()=>respond({ready:false,reason:'debugger-unavailable'}));return true;
+  }
+  if(globalThis.accessLensDebuggerReadiness?.busy&&(
+      ['access-lens-browser-zoom','access-lens-dialog','access-lens-state-contrast','access-lens-reflow','access-lens-tooltip','access-lens-control-discovery','access-lens-keyboard'].includes(message.type)&&!['end','cancel','latest','recover'].includes(message.action)||
+      message.type==='access-lens-journey'&&message.action==='activate')){
+    respond({error:'Debugger setup is being checked. Retry after it finishes.'});return;
+  }
   if (['access-lens-page-patterns','access-lens-journey'].includes(message.type)) {
     if (!sender.tab?.id || sender.frameId !== 0 || !/^https?:/.test(sender.url || '')) return;
     (async () => {
@@ -92,7 +100,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   } else if (message.type === 'access-lens-browser-zoom') {
     accessLensZoomDriver.handle(message,sender).then(respond,()=>respond({error:'Browser zoom was interrupted. Retry Restore browser zoom.'}));
   } else if (message.type === 'access-lens-contrast-capture') {
-    accessLensContrastCapture(message, sender).then(image => respond({ image }), () => respond({ error: 'Could not capture this element. Keep this page active, click the extension toolbar button to restore site access, and retry.' }));
+    accessLensContrastCapture(message, sender).then(image => respond({ image }), () => respond({ error: message.stateCapture !== undefined ? 'State screenshot was unavailable. Keep the tab active and retry the hover/focus test.' : 'Could not capture this element. Keep this page active, click the extension toolbar button to restore site access, and retry.' }));
   } else if (message.type === 'access-lens-dialog') {
     accessLensDialogDriver.handle(message,sender).then(respond,()=>respond({error:'Dialog testing was interrupted.'}));
   } else if (message.type === 'access-lens-state-contrast') {

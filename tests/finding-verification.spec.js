@@ -4,6 +4,7 @@ async function setup(page){
  await page.goto('http://127.0.0.1:4178');
  for(const file of [require.resolve('axe-core/axe.min.js'),...['inspection.js','export.js','workflow.js','features.js','save-settings.js','recovery.js'].map(file=>path.resolve(file))])await page.addScriptTag({path:file});
  await page.evaluate(async()=>{await accessLensSettings.write({rememberHistory:true});window.chrome={runtime:{id:'verification-test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
   if(message.type==='access-lens-history')return accessLensSettings.history(message.filename,message.next);
   if(message.type==='access-lens-save')return accessLensSettings.saveRecoverable(message.report,message.automatic,message.filename,undefined,false,message.decisionsChanged);
   if(message.type==='access-lens-attribution')return {attribution:null};

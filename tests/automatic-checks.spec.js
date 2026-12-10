@@ -105,6 +105,8 @@ test('Scan page runs active checks sequentially, restores the browser, and prese
     await ui.locator('#processJourney input[type="checkbox"]').check(); await expect(replay).toBeEnabled(); await replay.click();
     await expect(ui.locator('#processJourney')).toContainText('Step 2: manual-input', {timeout:60000});
     expect(await page.evaluate(()=>window.activationCount)).toBe(2);
+    // Activation advances the journey before the deferred checkpoint scan starts.
+    await expect(ui.locator('#scan')).toBeDisabled();
     await expect(ui.locator('#scan')).toBeEnabled({timeout:60000});
     await expect.poll(async () => (await worker.evaluate(()=>accessLensSettings.read('process-journey'))).replayEvidence?.length, { timeout: 15000 }).toBe(1);
     const journey = await worker.evaluate(()=>accessLensSettings.read('process-journey'));

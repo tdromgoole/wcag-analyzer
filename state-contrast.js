@@ -1,6 +1,6 @@
 globalThis.accessLensStateContrast = {
-  async outline(element) {
-    const unsupported={indicatorStatus:'unsupported'};
+  async outline(element,stateCapture) {
+    const unsupported={indicatorStatus:'unsupported',indicatorReason:'unsupported-outline'};
     const style=getComputedStyle(element),width=parseFloat(style.outlineWidth),offset=parseFloat(style.outlineOffset);
     if(style.outlineStyle==='none'||!width)return {indicatorStatus:'not-observed'};
     if(style.outlineStyle!=='solid'||width<1||offset<0||style.boxShadow!=='none')return unsupported;
@@ -20,8 +20,10 @@ globalThis.accessLensStateContrast = {
     }
     if(!background)return unsupported;
     try{
-      const response=await accessLensFeatures.sendRuntime({type:'access-lens-contrast-capture',viewport:{width:innerWidth,height:innerHeight},rect});
-      if(!response?.image)return unsupported;
+      let response;
+      try{response=await accessLensFeatures.sendRuntime({type:'access-lens-contrast-capture',viewport:{width:innerWidth,height:innerHeight},rect,...(stateCapture?{stateCapture}:{})});}
+      catch{return {indicatorStatus:'unsupported',indicatorReason:'capture-unavailable'};}
+      if(!response?.image)return {indicatorStatus:'unsupported',indicatorReason:'capture-unavailable'};
       const bitmap=await createImageBitmap(await(await fetch(response.image.dataUrl)).blob());
       try{
         const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
@@ -43,20 +45,22 @@ globalThis.accessLensStateContrast = {
     const indicatorRatio=accessLensContrast.ratio(foreground,background);
     return {indicatorStatus:indicatorRatio>=3?'meets-threshold':'below-threshold',indicatorRatio,indicatorExpectedRatio:3,indicatorForeground:foreground,indicatorBackground:background,indicatorMethod:'css-solid-outline-with-pixel-verification'};
   },
-  async measure(target,phase,activated,signal) {
+  async measure(target,phase,activated,signal,token) {
     const measurements={phase,stateActivated:activated===true,textStatus:'not-activated',indicatorStatus:'not-tested'};
     if(!activated)return {target,measurements};
     signal?.throwIfAborted();
     const results={violations:[],passes:[],inapplicable:[],incomplete:[{id:'color-contrast',tags:['wcag143'],nodes:[{target,any:[{id:'color-contrast',data:{messageKey:'bgOverlap'}}],all:[],none:[]}]}]};
-    await accessLensFeatures.secondPass(results,{signal});
+    const stateCapture=token?{token,phase}:undefined;
+    await accessLensFeatures.secondPass(results,{signal,allowScroll:false,stateCapture});
     const bucket=['violations','passes','incomplete'].find(bucket=>results[bucket].some(rule=>rule.id==='color-contrast'));
     const node=results[bucket]?.find(rule=>rule.id==='color-contrast')?.nodes[0];
     measurements.textStatus=bucket==='passes'?'pass':bucket==='violations'?'fail':'unresolved';
+    if(measurements.textStatus==='unresolved')measurements.textReason=accessLensStateContrastTextReasons.includes(node?.secondPass?.reason)?node.secondPass.reason:'unsupported-check';
     const check=node&&[...node.any,...node.all,...node.none].find(check=>check.id==='color-contrast');
     if(check){Object.assign(measurements,accessLensFeatures.contrastEvidence(check).measurements);if(['computed-css-solid-background','rendered-background-with-text-temporarily-hidden'].includes(check.data?.automaticBackground?.method))measurements.method=check.data.automaticBackground.method;}
     if(phase==='focus'){
       let scope=document,element;for(const selector of target){element=scope.querySelector(selector);if(!element)break;scope=element.shadowRoot || element;}
-      Object.assign(measurements,element?await this.outline(element):{indicatorStatus:'unsupported'});
+      Object.assign(measurements,element?await this.outline(element,stateCapture):{indicatorStatus:'unsupported',indicatorReason:'unsupported-outline'});
     }
     return {target,measurements};
   }

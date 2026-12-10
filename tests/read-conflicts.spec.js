@@ -106,6 +106,7 @@ test('inspector discloses disputed prior reviews and clears current attention on
     const first = structuredClone(base), second = structuredClone(base); first.manualChecks['1.4.1'] = check('pass'); second.manualChecks['1.4.1'] = check('fail');
     await accessLensSettings.enqueue(first, historyFilename); try { await accessLensSettings.enqueue(second, historyFilename); } catch {}
     window.chrome = { runtime: { id: 'read-conflict-test', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-history') return accessLensSettings.history(message.filename, message.next);
       if (message.type === 'access-lens-save') return accessLensSettings.saveRecoverable(message.report, message.decisionsChanged ? false : message.automatic, message.filename, undefined, false, message.decisionsChanged);
       if (message.type === 'access-lens-sitemap') return { nodes: {} };
@@ -129,6 +130,7 @@ test('latest keyboard recovery cannot reinstate a withheld conflicting assessmen
       assessment: { ...check('pass'), runId: id } };
     const withoutAssessment = { ...recoveryRun }; delete withoutAssessment.assessment;
     window.chrome = { runtime: { id: 'keyboard-read-conflict', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-history') return { checklist: {}, keyboardTest: withoutAssessment,
         reviewConflicts: [{ kind: 'keyboard-assessment', runId: id, startedAt: at, decisions: [check('pass'),check('fail')], decisionCount: 2 }] };
       if (message.type === 'access-lens-keyboard' && message.action === 'latest') return { run: recoveryRun };
@@ -167,6 +169,7 @@ test('storage-only callers refuse ambiguous multi-source restoration when the wo
 test('a truncated history notice remains visible even when none of the omitted conflicts can be displayed', async ({ page }) => {
   await page.evaluate(() => {
     window.chrome = { runtime: { id: 'bounded-history-notice', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-history') return { checklist: {}, reviewConflicts: [], reviewConflictCount: 105, reviewConflictsTruncated: true };
       if (message.type === 'access-lens-save') return { skipped: true };
       if (message.type === 'access-lens-sitemap') return { nodes: {} };
@@ -209,6 +212,7 @@ test('inspector requires a fresh completed traversal even when bounded conflict 
     window.recoveryRun = { id: crypto.randomUUID(), startedAt: new Date().toISOString(), freshTraversalAfter: at, scannedAt: at,
       status: 'interrupted', reason: 'stopped-by-user', entries: [], limitations: [], repeatedFocus: [] };
     window.chrome = { runtime: { id: 'fresh-traversal-ui', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-history') return { checklist: {}, keyboardTest: recoveryRun,
         keyboardRunConflict: { kind: 'keyboard-run', startedAt: at, requiredAction: 'fresh-traversal' } };
       if (message.type === 'access-lens-keyboard' && message.action === 'latest') return { run: recoveryRun, ...(recoveryRun.status !== 'completed' ? { freshTraversalRequiredAfter: at } : {}) };

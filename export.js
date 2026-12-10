@@ -82,6 +82,12 @@ globalThis.accessLensDialogCheck = value => {
   return structuredClone(value);
 };
 
+// Fixed technical codes only; never persist capture errors or page content.
+globalThis.accessLensStateContrastTextReasons = 'no-handler module-unavailable capture-unavailable page-unavailable engine-exception unsupported-check text-run-limit unsupported-element generated-text animated-content input-geometry unsupported-css insufficient-sample-area off-screen obscured limit-reached element-removed inline-style-changed computed-style-changed capture-color-mismatch text-hide-blocked text-layout-changed changed-during-scan mixed-background shadow-dependent handler-failed'.split(' ');
+globalThis.accessLensStateContrastMeasured = check => check.status === 'completed-for-scope' &&
+  check.stateMeasurements.length === 3 && check.stateMeasurements.every(item => ['pass','fail'].includes(item.measurements.textStatus)) &&
+  ['meets-threshold','below-threshold'].includes(check.stateMeasurements[2].measurements.indicatorStatus);
+
 globalThis.accessLensStateContrastCheck = value => {
   const allowed=['id','name','runId','scanId','recordedAt','finishedAt','status','reason','criteria','target','observations','stateMeasurements','truncated','reviewRequired','completeEnumeration'];
   if(!value||Object.keys(value).some(key=>!allowed.includes(key))||value.id!=='state-contrast'||value.name!=='Hover and focus contrast'||
@@ -89,7 +95,7 @@ globalThis.accessLensStateContrastCheck = value => {
       !['states-measured','interrupted','state-unavailable'].includes(value.reason)||!Number.isFinite(Date.parse(value.recordedAt))||!Number.isFinite(Date.parse(value.finishedAt))||Date.parse(value.finishedAt)<Date.parse(value.recordedAt)||
       value.truncated!==false||value.reviewRequired!==true||value.completeEnumeration!==false||!Array.isArray(value.stateMeasurements)||value.stateMeasurements.length>3)throw new Error('Invalid state contrast evidence.');
   const review=accessLensElementReviews([{reviewId:value.runId,scanId:value.scanId,target:value.target,status:'not-tested',checkedAt:value.recordedAt,attribution:null}])[0];
-  const fields=['phase','stateActivated','textStatus','indicatorStatus','contrastRatio','expectedContrastRatio','fgColor','bgColor','method','indicatorRatio','indicatorExpectedRatio','indicatorForeground','indicatorBackground','indicatorMethod'];
+  const fields=['phase','stateActivated','textStatus','indicatorStatus','textReason','indicatorReason','contrastRatio','expectedContrastRatio','fgColor','bgColor','method','indicatorRatio','indicatorExpectedRatio','indicatorForeground','indicatorBackground','indicatorMethod'];
   const color=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
   const ratio=value=>typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=21;
   for(const [index,item] of value.stateMeasurements.entries()){
@@ -101,7 +107,9 @@ globalThis.accessLensStateContrastCheck = value => {
         ['contrastRatio','indicatorRatio'].some(key=>m[key]!==undefined&&!ratio(m[key]))||
         m.expectedContrastRatio!==undefined&&![3,4.5].includes(m.expectedContrastRatio)||m.indicatorExpectedRatio!==undefined&&m.indicatorExpectedRatio!==3||
         m.method!==undefined&&!['computed-css-solid-background','rendered-background-with-text-temporarily-hidden'].includes(m.method)||
-        m.indicatorMethod!==undefined&&m.indicatorMethod!=='css-solid-outline-with-pixel-verification')throw new Error('Invalid state contrast measurement.');
+        m.indicatorMethod!==undefined&&m.indicatorMethod!=='css-solid-outline-with-pixel-verification'||
+        m.textReason!==undefined&&(m.textStatus!=='unresolved'||!accessLensStateContrastTextReasons.includes(m.textReason))||
+        m.indicatorReason!==undefined&&(m.phase!=='focus'||m.indicatorStatus!=='unsupported'||!['capture-unavailable','unsupported-outline'].includes(m.indicatorReason)))throw new Error('Invalid state contrast measurement.');
     if(['pass','fail'].includes(m.textStatus)&&(!m.stateActivated||!ratio(m.contrastRatio)||![3,4.5].includes(m.expectedContrastRatio)||!color(m.fgColor)||!color(m.bgColor)||(m.contrastRatio>=m.expectedContrastRatio)!==(m.textStatus==='pass')))throw new Error('Invalid text contrast outcome.');
     if(['meets-threshold','below-threshold'].includes(m.indicatorStatus)&&(m.phase!=='focus'||!m.stateActivated||!ratio(m.indicatorRatio)||m.indicatorExpectedRatio!==3||!color(m.indicatorForeground)||!color(m.indicatorBackground)||(m.indicatorRatio>=3)!==(m.indicatorStatus==='meets-threshold')))throw new Error('Invalid outline contrast outcome.');
   }

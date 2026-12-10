@@ -14,7 +14,8 @@ test('settings opt in to keyboard testing, stop on disable, and delete the recov
       read: async key => key === 'keyboard-last-run' ? storedTranscript : preferences,
       write: async (value, key) => { if (key === 'keyboard-last-run') storedTranscript = value; else preferences = value; }
     };
-    window.chrome = { permissions: { contains: async () => true }, runtime: { sendMessage: async message => { messages.push(message.type); return { ok: true }; } } };
+    window.chrome = { permissions: { contains: async () => true }, runtime: { sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true}; messages.push(message.type); return { ok: true }; } } };
   });
   await page.addScriptTag({ path: path.resolve('options.js') });
   await page.getByRole('tab', { name: 'Testing', exact: true }).click();
@@ -174,6 +175,7 @@ test('inspector runs real traversal and includes the transcript in exported JSON
   await page.evaluate(() => {
     window.keyboardSavedReports = [];
     window.chrome = { runtime: { id: 'test', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-keyboard') return keyboardBridge(message);
       if (message.type === 'access-lens-history') return { enabled: false };
       if (message.type === 'access-lens-policy') return {};

@@ -64,7 +64,7 @@
     keyboardAccessReviewRequired: value => typeof value === 'boolean',
     focusVisibilityReviewRequired: value => typeof value === 'boolean'
   });
-  Object.assign(observationMeasurements,object('stateActivated textStatus indicatorStatus fgColor bgColor method indicatorForeground indicatorBackground indicatorMethod',numeric('contrastRatio expectedContrastRatio indicatorRatio indicatorExpectedRatio')));
+  Object.assign(observationMeasurements,object('stateActivated textStatus indicatorStatus textReason indicatorReason fgColor bgColor method indicatorForeground indicatorBackground indicatorMethod',numeric('contrastRatio expectedContrastRatio indicatorRatio indicatorExpectedRatio')));
   Object.assign(observationMeasurements,object('dialogVisible nativeModal declaredModal focusInside documentFocused browserBoundary frameBoundary triggerConnected triggerReturned',numeric('step')));
   const testLimit = value => value == null || Number.isSafeInteger(value) && value >= 0;
   const automaticRun = object('startedAt finishedAt', {

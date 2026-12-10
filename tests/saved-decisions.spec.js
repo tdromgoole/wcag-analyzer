@@ -8,6 +8,7 @@ test('inspector restores decisions and immediately requests saving edits', async
   await page.evaluate(() => {
     window.savedChoices = [];
     window.chrome = { runtime: { id: 'test-extension', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-history') return { checklist: { keyboard: { status: 'fail', checkedAt: '2026-11-16T12:00:00Z' } } };
       if (message.type === 'access-lens-save') { savedChoices.push(message); return message.decisionsChanged ? { saved: true } : { skipped: true }; }
       return {};

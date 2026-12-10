@@ -171,6 +171,7 @@ test('site report panel reads the folder, refreshes external edits, and exports 
     accessLensSettings.read = async () => settings;
     accessLensSettings.sitemap = async () => ({ nodes: {} });
     window.chrome = { runtime: { id: 'test-extension', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if (message.type === 'access-lens-site-report') return accessLensSettings.loadSiteReport(message.address);
       if (message.type === 'access-lens-history') return { enabled: false };
       if (message.type === 'access-lens-sitemap') return { nodes: {} };

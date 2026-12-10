@@ -1,5 +1,40 @@
 # Changelog
 
+## 2.4.1 — 2026-12-09
+
+### Debugger setup before interactive scans
+
+- Check debugger permission and verify a temporary attachment before starting a full scan. Detach the probe before running checks. Do not run page rules, interactive measurements, or save an empty scan when setup is unavailable.
+- Show an accessible setup dialog with Chrome/Edge instructions when permission is missing, attachment is blocked, another active test is running, or readiness cannot be verified. Explain how to enable Access Lens, accept requested permissions, close conflicting debugging tools, and retry. Developer mode and keyboard-testing preferences are separate from debugger permission.
+- Support explicit Retry and Cancel, Escape dismissal, keyboard focus, and narrow viewports. Preserve existing findings and reviewer evidence when a rescan is blocked. Cancelling does not silently run a reduced scan.
+- Apply the same setup guard to retries of debugger-dependent measurements. Background scans and passive measurement retries remain available without debugger access.
+- Add worker, UI and real-extension regressions for setup failures, successful retry, probe cleanup and preserved review state. Existing synthetic UI harnesses explicitly acknowledge the new worker readiness API; successful native measurements still use real browser APIs.
+- Update package, extension, inspector, foreground/background reports and usability-session versions to 2.4.1. Refresh both product READMEs, usage instructions and release packaging guidance. Keep categories, keywords, evidence schemas and historical lab results unchanged.
+
+## 2.4.0 — 2026-12-09
+
+### Easier review navigation
+
+- Clarify the five review categories as Detected failures, Needs a reviewer, Not yet evaluated, Automatic passes, and Recorded outcomes. Show the count unit beside each number and explain the selected queue visibly. Pending review work is not a count of detected failures, and automatic rule passes do not approve a whole criterion.
+- Rename All views to Work area, explain what it switches, and place it near the primary workspace navigation. Keep the selector and workspace buttons synchronized.
+- Show a task list beside the selected explanation on wide screens, with independent scrolling and keyboard selection. Retain the task selector on narrow screens, preserve the selected task, and keep the inspected page's layout unchanged.
+- Keep the panel open while selecting tasks or navigating elements. Explicit page-location actions can reveal obscured content, and returning to review retains the selected task. Keep page highlights beneath the panel controls.
+- Explain empty queues and provide a route back to pending work. Preserve the existing reviewer decisions, rescan behavior, internal category keys, and evidence formats.
+
+### Native hover and focus contrast
+
+- Fix the original-permission state-contrast measurement path by capturing real pixels through the debugger session already used to activate the selected control's states. Require the current token, phase, tab, document and bound control; retain active-tab, viewport and crop guards without broader production permissions.
+- Reject stale or changed state captures and discard late pixels during cancellation before detaching the debugger. Keep screenshots and session tokens transient.
+- Preserve bounded reasons for unresolved text and unsupported outline measurements through display, export and recovery. Mark the automatic stage limited when required measurements are unavailable; completion of a three-state attempt is not a contrast pass.
+- Strengthen the native fixture pair to assert every phase on the intended control. The good case passes its text measurements; the bad case fails both hover and focus. Measure the shared outline independently, and retain unavailable screenshots, unsupported rendering and interrupted runs for review.
+- Retain the original defect and raw results in the historical lab records. The source repository's `laboratory/STATE-CONTRAST-REPAIR.md` records the focused follow-up verification; the full check inventory has not been rerun or relabeled, and the other documented gaps remain open.
+
+### Release information and verification
+
+- Update package, extension, inspector, foreground/background report and usability-session versions to 2.4.0. Keep existing schema versions and historical evidence unchanged.
+- Refresh both README editions as high-level introductions. Retain the existing categories and keywords; this release clarifies navigation and improves existing capabilities.
+- Verify the native fixture pair, independent oracle, unavailable-capture behavior, state-session guards and affected contrast/evidence workflows. Pass the 32-test UI/workflow/state-contrast check and inspect wide and narrow layouts. These are focused local checks, not a full laboratory sweep or WCAG certification.
+
 ## 2.3.0 — 2026-12-09
 
 ### Clearer evidence of what the lab verifies

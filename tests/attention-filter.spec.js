@@ -84,6 +84,7 @@ for (const scopeReviewed of [false, true]) {
     await page.evaluate(reviewed => {
       const frame = document.createElement('iframe'); frame.hidden = true; frame.src = 'about:blank'; document.body.append(frame);
       window.chrome = { runtime: { id: 'synthetic-extension', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
         if (message.type === 'access-lens-history') {
           const checkedAt = new Date(Date.now() + 60000).toISOString();
           return { checklist: { '1.2.2': { status: 'not-applicable', checkedAt },
@@ -120,6 +121,7 @@ test('element filtering hides only fresh confirmed Not Applicable rows and prese
  await page.evaluate(()=>{
   const original=accessLensExport;window.accessLensExport=(...args)=>{const report=original(...args);window.currentScanId=report.scanId;return report;};
   window.chrome={runtime:{id:'element-filter-test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
    if(message.type==='access-lens-history'){
     const target=accessLensChecks.target(document.querySelector('img')),fresh=new Date(Date.now()+1000).toISOString(),stale=new Date(Date.now()-8*86400000).toISOString();
     return {checklist:Object.fromEntries([['1.1.1',fresh],['1.4.5',fresh],['1.4.11',stale]].map(([id,checkedAt])=>[id,{status:'not-tested',checkedAt,elementReviews:[{reviewId:crypto.randomUUID(),scanId:currentScanId,target,status:'not-applicable',notApplicableReason:'auditor-confirmed-element-not-applicable',checkedAt,attribution:null}]}]))};

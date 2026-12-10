@@ -57,6 +57,7 @@ async function inspector(page){
   await page.evaluate(()=>{
     window.labSaved=[];
     window.chrome={runtime:{id:'check-lab',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if(message.type==='access-lens-save'){labSaved.push(accessLensSettings.normalizeEvidence(message.report));return {skipped:true};}
       return {};
     }}};

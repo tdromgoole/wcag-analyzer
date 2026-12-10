@@ -27,6 +27,7 @@ async function setup(page,mode='correct'){
   const driver=context.accessLensDialogDriver,sender={tab:{id:7,windowId:1},frameId:0,documentId:'doc',url:page.url()};
   await page.exposeFunction('dialogDriver',message=>driver.handle(message,sender));
   await page.evaluate(()=>{window.chrome={runtime:{id:'test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
     if(message.type==='access-lens-dialog')return dialogDriver(message);
     if(message.type==='access-lens-save'){accessLensSettings.normalizeEvidence(message.report);return message.automatic?{skipped:true}:{download:true};}
     return {};
@@ -161,6 +162,7 @@ test('an opened dialog is tested automatically without a tool detour',async({pag
     await page.addScriptTag({path:path.resolve('content.js')});
     const ui=page.locator('#access-lens-extension');await expect(ui.locator('#export')).toBeEnabled();
     await expect(ui.locator('#viewSelect')).toHaveValue('Review');
+    await ui.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
     await page.locator('#opener').click();
     await expect(page.locator('#modal')).toBeHidden({timeout:15000});
     await expect(ui.locator('#scan')).toBeEnabled();

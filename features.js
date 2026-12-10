@@ -213,9 +213,9 @@ globalThis.accessLensFeatures = {
       await task('state-contrast', drivers.stateContrast && (async () => {
         const sampled = checks.elements(checks.budget('passive').elementLimit);
         const candidates = sampled.elements.filter(el => el.matches('a[href],button,input,select,textarea,[tabindex],[role="button"],[role="link"]') && !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
-        let interrupted = false;
-        for (const element of candidates.slice(0, 100)) { guard(); const check = await drivers.stateContrast(checks.target(element)); keep(accessLensStateContrastCheck(check)); interrupted ||= check.status === 'interrupted'; }
-        return { status: interrupted || sampled.truncated || candidates.length > 100 ? 'limited' : 'completed-for-scope', reason: candidates.length > 100 ? 'control-limit' : candidates.length ? 'states-measured' : 'no-controls-observed' };
+        let incomplete = false;
+        for (const element of candidates.slice(0, 100)) { guard(); const check = accessLensStateContrastCheck(await drivers.stateContrast(checks.target(element))); keep(check); incomplete ||= !accessLensStateContrastMeasured(check); }
+        return { status: incomplete || sampled.truncated || candidates.length > 100 ? 'limited' : 'completed-for-scope', reason: candidates.length > 100 ? 'control-limit' : incomplete ? 'state-measurements-unavailable' : candidates.length ? 'states-measured' : 'no-controls-observed' };
       }));
       if (globalThis.accessLensAutomation) {
         await task('link-cues', drivers.linkCues && (async () => {
@@ -376,7 +376,7 @@ globalThis.accessLensFeatures = {
     'resolved': 'Access Lens resolved the original axe review using additional automatic measurement.'
   },
   reviewReason(code) { return this.secondPassReasons[code] || this.secondPassReasons['unsupported-check']; },
-  async secondPass(results, { signal, allowScroll = true } = {}) {
+  async secondPass(results, { signal, allowScroll = true, stateCapture } = {}) {
     signal?.throwIfAborted();
     const buckets = ['violations','incomplete','passes','inapplicable'];
     if (!buckets.every(bucket => Array.isArray(results[bucket]))) return;
@@ -401,7 +401,7 @@ globalThis.accessLensFeatures = {
       if (!group.length || !handler.run) continue;
       const working = Object.fromEntries(buckets.map(bucket => [bucket, structuredClone(results[bucket])]));
       try {
-        await handler.run(working, { signal, allowScroll });
+        await handler.run(working, { signal, allowScroll, stateCapture });
         signal?.throwIfAborted();
         const found = new Map();
         for (const bucket of buckets) for (const rule of working[bucket]) if (rule.id === handler.rule) for (const node of rule.nodes) {

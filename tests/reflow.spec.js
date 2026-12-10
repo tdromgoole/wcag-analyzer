@@ -41,6 +41,7 @@ test('inspector runs reflow, restores the viewport, exports evidence and revalid
   await page.evaluate(()=>{
     window.savedReports=[];
     window.chrome={runtime:{id:'test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if(message.type==='access-lens-reflow')return reflowBridge(message.action);
       if(message.type==='access-lens-save'){savedReports.push(accessLensSettings.normalizeEvidence(message.report));return message.automatic?{skipped:true}:{download:true};}
       return {};

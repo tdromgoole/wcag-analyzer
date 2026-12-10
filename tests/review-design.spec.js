@@ -12,7 +12,7 @@ async function setup(page) {
 test('compact review locates one actual element and keeps navigation available while collapsed', async ({page}) => {
   const ui = await setup(page);
   await expect(ui.locator('#viewSelect')).toHaveValue('Review');
-  expect((await ui.locator('aside').boundingBox()).width).toBe(320);
+  const panel=await ui.locator('aside').boundingBox();expect(panel.width).toBeGreaterThan(320);expect(panel.width).toBeLessThanOrEqual(page.viewportSize().width/2);
   await expect(ui.locator('.stats')).toBeHidden();
   await ui.locator('#reviewTask').selectOption('issue:image-alt');
   await expect(ui.locator('.element-navigation')).toContainText('Element 1 of 2');
@@ -32,6 +32,7 @@ test('compact review locates one actual element and keeps navigation available w
   await ui.getByRole('button',{name:'Show review panel'}).click();
   await expect(ui.locator('aside')).toBeVisible();
   await expect(ui.locator('#pageReviewBar')).toBeHidden();
+  await expect(ui.locator('#reviewTask')).toHaveValue('issue:image-alt');
 });
 
 test('manual queue opens the real saved checklist and reviewed decisions reflect coverage', async ({page}) => {
@@ -52,7 +53,7 @@ test('manual queue opens the real saved checklist and reviewed decisions reflect
   await expect(ui.locator('#export')).toBeEnabled();
   await expect(ui.locator('#reviewTask')).toContainText('alternative text');
   await ui.locator('[data-queue=reviewed]').click();
-  await expect(ui.locator('.results')).toContainText('No fresh completed criterion reviews yet');
+  await expect(ui.locator('.results')).toContainText('No current recorded outcomes yet');
   await ui.locator('[data-queue=manual]').click();
   await ui.locator('#reviewTask').selectOption('criterion:1.3.3');
   await ui.getByRole('button',{name:'Open guided review'}).click();
@@ -113,4 +114,56 @@ test('criteria with automated evidence stay out of Not evaluated without receivi
   await expect(ui.locator('.review-card')).toContainText('Automatic checks already run');
   await expect(ui.locator('.review-status')).toContainText('manual review remains');
   await expect(ui.locator('[data-manual-decision="4.1.2"]')).toHaveValue('not-tested');
+});
+
+test('work areas and review queues expose their purpose and count units',async({page})=>{
+  const ui=await setup(page);
+  await expect(ui.getByLabel('Work area',{exact:true})).toHaveValue('Review');
+  await expect(ui.locator('#workAreaHelp')).toBeVisible();
+  await expect(ui.locator('#workAreaHelp')).toHaveText('Switch between review, test tools, evidence, and reports.');
+  for(const [key,label,unit] of [['issues','Detected failures','groups'],['manual','Needs a reviewer','tasks'],['untested','Not yet evaluated','checks'],['automated','Automatic passes','rules'],['reviewed','Recorded outcomes','records']]){
+    await expect(ui.locator(`[data-queue="${key}"]`)).toContainText(label);
+    await expect(ui.locator(`[data-queue="${key}"] .queue-count`)).toHaveText(new RegExp('^\\d+ '+unit.slice(0,-1)+'s?$'));
+  }
+  await ui.locator('[data-queue=manual]').click();
+  await expect(ui.locator('.review-summary')).toBeVisible();
+  await expect(ui.locator('.review-summary')).toContainText('This count is not a count of detected failures.');
+  await ui.getByLabel('Work area',{exact:true}).selectOption('Details');
+  await expect(ui.locator('[data-workspace="Test tools"]')).toHaveAttribute('aria-pressed','true');
+  await ui.locator('[data-workspace=Review]').click();
+  await expect(ui.getByLabel('Work area',{exact:true})).toHaveValue('Review');
+  await expect(ui.locator('[data-workspace=Review]')).toHaveAttribute('aria-pressed','true');
+  await ui.locator('[data-queue=reviewed]').click();
+  await expect(ui.locator('.results')).toContainText('No current recorded outcomes yet. Pending checks still need evaluation.');
+  await ui.getByRole('button',{name:'Continue reviewing',exact:true}).click();
+  await expect(ui.locator('[data-queue=issues]')).toHaveAttribute('aria-pressed','true');
+});
+
+test('docked list and detail stay synchronized by keyboard and retain selection at narrow sizes',async({page})=>{
+  await page.setViewportSize({width:1440,height:1000});const ui=await setup(page);
+  const pageLayout=await page.locator('main').boundingBox();
+  await expect(ui.locator('.review-task-list')).toBeVisible();
+  await ui.locator('aside').screenshot({path:'test-results/review-navigation-wide.png'});
+  await ui.locator('[data-queue=untested]').click();
+  const current=ui.locator('[data-review-task-key][aria-current=true]');await expect(current).toHaveCount(1);
+  const first=await current.getAttribute('data-review-task-key');
+  await current.focus();await page.keyboard.press('End');
+  const key=await current.getAttribute('data-review-task-key');
+  expect(key).not.toBe(first);
+  await expect(ui.locator('#reviewTask')).toHaveValue(key);
+  await expect(current).toBeFocused();await expect(ui.locator('aside')).toBeVisible();
+  await expect(current).toBeInViewport();
+  const list=await ui.locator('.review-task-pane').boundingBox(),detail=await ui.locator('.review-detail').boundingBox();
+  expect(list.x+list.width).toBeLessThanOrEqual(detail.x);expect(list.y).toBe(detail.y);
+  expect(await page.locator('main').boundingBox()).toEqual(pageLayout);
+  const listScroll=await ui.locator('.review-task-pane').evaluate(element=>element.scrollTop);
+  await ui.locator('.review-detail').evaluate(element=>{element.scrollTop=300;});
+  expect(await ui.locator('.review-task-pane').evaluate(element=>element.scrollTop)).toBe(listScroll);
+  await page.setViewportSize({width:320,height:720});
+  await expect(ui.locator('.review-task-list')).toBeHidden();await expect(ui.locator('#reviewTask')).toBeVisible();
+  await expect(ui.locator('#reviewTask')).toHaveValue(key);
+  expect(await ui.locator('aside').evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+  await ui.locator('[data-queue=manual]').click();
+  await expect(ui.locator('.review-summary')).toContainText('This count is not a count of detected failures.');
+  await ui.locator('aside').screenshot({path:'test-results/review-navigation-narrow.png'});
 });

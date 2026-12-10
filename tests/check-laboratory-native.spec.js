@@ -3,7 +3,7 @@
 const {test:base,expect,chromium}=require('@playwright/test');
 const fs=require('node:fs'),path=require('node:path');
 const {rows}=require('../laboratory/check-inventory');
-const test=base.extend({nativeApp:[async({},use,workerInfo)=>{
+const test=base.extend({stateCaptureUnavailable:[false,{option:true,scope:'worker'}],nativeApp:[async({stateCaptureUnavailable},use,workerInfo)=>{
   const directory=path.resolve('test-results',`check-lab-extension-${workerInfo.workerIndex}-${Date.now()}`);
   fs.mkdirSync(directory,{recursive:true});
   for(const file of require('../scripts/extension-files')){
@@ -11,6 +11,8 @@ const test=base.extend({nativeApp:[async({},use,workerInfo)=>{
     fs.copyFileSync(path.resolve(file==='README.md'?'EXTENSION-README.md':file),destination);
   }
   const manifest=JSON.parse(fs.readFileSync(path.join(directory,'manifest.json'),'utf8'));
+  // Original lab permissions: injection is allowed, captureVisibleTab is not.
+  // State measurements must use their existing native debugger session.
   manifest.host_permissions=['http://127.0.0.1/*'];fs.writeFileSync(path.join(directory,'manifest.json'),JSON.stringify(manifest));
   const context=await chromium.launchPersistentContext('',{channel:'chrome',headless:true,viewport:null,ignoreDefaultArgs:['--disable-extensions'],args:['--enable-unsafe-extension-debugging','--mute-audio']});
   try{
@@ -19,6 +21,11 @@ const test=base.extend({nativeApp:[async({},use,workerInfo)=>{
     await worker.evaluate(async()=>{
       const directory=await(await navigator.storage.getDirectory()).getDirectoryHandle('check-lab-evidence',{create:true});
       await accessLensSettings.write({keyboardTestingEnabled:true,autoSave:false,directory});
+    });
+    if(stateCaptureUnavailable)await worker.evaluate(()=>{
+      // Failure injection only; no successful screenshot or finding is stubbed.
+      const original=chrome.debugger.sendCommand.bind(chrome.debugger);
+      chrome.debugger.sendCommand=(target,method,...args)=>method==='Page.captureScreenshot'?Promise.reject(new Error('Synthetic unavailable state screenshot')):original(target,method,...args);
     });
     await use({context,worker});
   }finally{await context.close();}
@@ -47,10 +54,17 @@ async function latest(nativeApp,page){
     return entries.sort((a,b)=>Date.parse(b.recordedAt)-Date.parse(a.recordedAt))[0]?.report;
   },page.url().split('#')[0]);
 }
+async function controlTarget(nativeApp,page){
+  return nativeApp.worker.evaluate(async address=>{
+    const tab=(await chrome.tabs.query({})).find(tab=>tab.url===address);
+    const [result]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:()=>accessLensChecks.target(document.querySelector('#case-target'))});
+    return result.result;
+  },page.url());
+}
 const nativeRows=rows.filter(row=>['native','guided'].includes(row.executor));
 for(const row of nativeRows)test(`real extension fixture pair ${row.key}`,async({nativeApp},info)=>{
   test.setTimeout(240000);
-  const record={key:row.key,actual:{},status:'could-not-run',execution:'real-extension',environment:{browserVersion:nativeApp.context.browser().version(),headless:true}};
+  const record={key:row.key,actual:{},status:'could-not-run',execution:'real-extension',environment:{browserVersion:nativeApp.context.browser().version(),headless:true,stateCapture:'existing-debugger-session',captureVisibleTabGrant:false}};
   try{
     for(const side of ['good','bad']){
       if(row.id==='page-set-comparison'){
@@ -99,8 +113,20 @@ for(const row of nativeRows)test(`real extension fixture pair ${row.key}`,async(
           else expect.soft(count,'Bad fixture must produce the named keyboard indicator').toBeGreaterThan(0);
         }
         if(row.id==='state-contrast'){
-          const phases=matching.flatMap(check=>check.stateMeasurements||[]).filter(item=>['hover','focus'].includes(item.measurements.phase));
-          expect.soft(phases.some(item=>item.measurements.textStatus===(side==='good'?'pass':'fail'))).toBe(true);
+          const target=await controlTarget(nativeApp,page);
+          const check=matching.find(check=>JSON.stringify(check.target)===JSON.stringify(target));
+          expect(check,'Intended control must be evaluated').toBeTruthy();
+          expect(check.reviewRequired).toBe(true);expect(check.completeEnumeration).toBe(false);
+          expect(check.stateMeasurements.map(item=>item.measurements.phase)).toEqual(['normal','hover','focus']);
+          expect(check.stateMeasurements.map(item=>item.measurements.textStatus)).toEqual(side==='good'?['pass','pass','pass']:['pass','fail','fail']);
+          for(const item of check.stateMeasurements){
+            expect(item.target).toEqual(target);expect(item.measurements.stateActivated).toBe(true);
+            expect(item.measurements.expectedContrastRatio).toBe(4.5);
+            expect(item.measurements.contrastRatio).toBeCloseTo(side==='bad'&&item.measurements.phase!=='normal'?1.160230471:18.883060965,4);
+          }
+          expect(check.stateMeasurements[2].measurements.indicatorStatus).toBe('meets-threshold');
+          expect(check.stateMeasurements[2].measurements.indicatorRatio).toBeCloseTo(18.883060965,4);
+          expect(report.supplementalChecks.automaticRun.tests.find(test=>test.id==='state-contrast').status).toBe('completed');
         }
         if(row.id==='browser-zoom'){
           const factors=matching.map(check=>check.zoomFactor).sort();expect.soft(factors).toHaveLength(2);expect.soft(factors[0]).toBeCloseTo(2);expect.soft(factors[1]).toBeCloseTo(4);expect.soft(matching.every(check=>check.zoomRestored)).toBe(true);
@@ -122,4 +148,52 @@ for(const row of nativeRows)test(`real extension fixture pair ${row.key}`,async(
     }
   }catch(error){record.gap=error.message.slice(0,2000);throw error;}
   finally{await info.attach('check-lab-result',{contentType:'application/json',body:Buffer.from(JSON.stringify(record))});}
+});
+
+test('real extension debugger setup blocks scanning before rule evaluation',async({nativeApp})=>{
+  const page=await nativeApp.context.newPage();
+  try{
+    await nativeApp.worker.evaluate(()=>{
+      const original=chrome.permissions.contains.bind(chrome.permissions);
+      globalThis.restoreSetupPermission=()=>{chrome.permissions.contains=original;};
+      chrome.permissions.contains=query=>query.permissions?.includes('debugger')?Promise.resolve(false):original(query);
+    });
+    await page.goto('http://127.0.0.1:4178/laboratory/fixtures/checks/state-control-good.html');await page.bringToFront();
+    await nativeApp.worker.evaluate(async()=>{
+      const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+      await chrome.scripting.executeScript({target:{tabId:tab.id},files:['vendor/axe.min.js','inspection.js','checks.js','export.js','workflow.js','features.js','automation.js','contrast.js','state-contrast.js','keyboard.js','dialog.js']});
+      await chrome.scripting.executeScript({target:{tabId:tab.id},func:()=>{
+        globalThis.setupRuleCalls=0;const original=accessLensFeatures.runAxe;
+        accessLensFeatures.runAxe=async function(...args){setupRuleCalls++;return original.apply(this,args);};
+      }});
+      await chrome.scripting.executeScript({target:{tabId:tab.id},files:['content.js']});
+    });
+    const ui=page.locator('#access-lens-extension');await expect(ui.locator('#debuggerSetupDialog')).toBeVisible();
+    await expect(ui.locator('#debuggerSetupDialog')).toContainText('debugger permission is unavailable');
+    const count=await nativeApp.worker.evaluate(async()=>{
+      const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+      return (await chrome.scripting.executeScript({target:{tabId:tab.id},func:()=>setupRuleCalls}))[0].result;
+    });
+    expect(count).toBe(0);await expect(ui.locator('#export')).toBeDisabled();
+  }finally{await nativeApp.worker.evaluate(()=>{restoreSetupPermission();delete globalThis.restoreSetupPermission;});await page.close();}
+});
+
+const unavailableTest=test.extend({stateCaptureUnavailable:true});
+unavailableTest('real extension state-contrast unavailable screenshots retain reviewer evidence',async({nativeApp})=>{
+  test.setTimeout(240000);
+  const row=rows.find(row=>row.id==='state-contrast');
+  const {page,ui}=await launch(nativeApp,row.good);
+  try{
+    const report=await latest(nativeApp,page),target=await controlTarget(nativeApp,page);
+    const check=report.supplementalChecks.checks.find(check=>check.id==='state-contrast'&&JSON.stringify(check.target)===JSON.stringify(target));
+    expect(check.status).toBe('completed-for-scope');expect(check.reviewRequired).toBe(true);
+    expect(check.stateMeasurements.map(item=>item.measurements.textStatus)).toEqual(['unresolved','unresolved','unresolved']);
+    expect(check.stateMeasurements.map(item=>item.measurements.textReason)).toEqual(['capture-unavailable','capture-unavailable','capture-unavailable']);
+    expect(check.stateMeasurements[2].measurements).toMatchObject({indicatorStatus:'unsupported',indicatorReason:'capture-unavailable'});
+    expect(check.observations).toHaveLength(3);
+    expect(report.supplementalChecks.automaticRun.tests.find(test=>test.id==='state-contrast')).toMatchObject({status:'limited',reason:'state-measurements-unavailable'});
+    await ui.locator('#viewSelect').selectOption('Additional checks');
+    await expect(ui.locator('.supplemental[data-check="state-contrast"]')).toContainText('Some contrast measurements are unavailable; manual review required.');
+    expect(report.manualChecks||{}).toEqual({});
+  }finally{await page.close();}
 });

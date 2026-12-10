@@ -58,6 +58,7 @@ test('inspector watches normal user actions, saves feedback evidence and revalid
   await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
   await page.addScriptTag({path:path.resolve('inspection.js')});
   await page.evaluate(()=>{window.saved=[];window.chrome={runtime:{id:'test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
     if(message.type==='access-lens-save'){saved.push(accessLensSettings.normalizeEvidence(message.report));return {skipped:true};}return {};
   }}};});
   await page.addScriptTag({path:path.resolve('content.js')});

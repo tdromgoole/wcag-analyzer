@@ -26,6 +26,33 @@ globalThis.accessLensStateContrastDriver = {
       available:document.visibilityState==='visible' && document.hasFocus(),hit:inside===this.element,
       x,y,parkX:park[0],parkY:park[1],width:innerWidth,height:innerHeight,hovered:this.pointerInside||this.element.matches(':hover'),focused:focused===this.element,focusVisible:this.element.matches(':focus-visible')};
   },
+  async capture(request,sender) {
+    const session=this.session;
+    if(!session||!request||Object.keys(request).some(key=>!['token','phase'].includes(key))||
+        request.token!==session.token||request.phase!==session.phase||!['normal','hover','focus'].includes(request.phase)||
+        sender.tab?.id!==session.tabId||sender.tab?.windowId!==session.windowId||sender.documentId!==session.documentId||sender.frameId!==0||sender.url!==session.url||
+        !session.attached||session.stopping||session.working)throw new Error('State capture session unavailable.');
+    session.working=true;
+    const valid=()=>{if(this.session!==session||session.stopping||!session.attached)throw new Error('State capture interrupted.');};
+    const command=async(method,params)=>{valid();const result=await chrome.debugger.sendCommand({tabId:session.tabId},method,params);valid();return result;};
+    const verify=async()=>{
+      const [active]=await chrome.tabs.query({active:true,windowId:session.windowId});
+      if(active?.id!==session.tabId)throw new Error('State capture lost the active tab.');
+      const tree=await command('Page.getFrameTree');
+      if(tree.frameTree?.frame?.url!==session.url)throw new Error('State capture navigated.');
+      const response=await command('Runtime.callFunctionOn',{objectId:session.objectId,functionDeclaration:'function '+this.state.toString(),returnByValue:true});
+      const state=response.result?.value;
+      if(!state?.valid||!state.available||!(request.phase==='hover'?state.hovered&&!state.focused:request.phase==='focus'?state.focused&&state.focusVisible&&!state.hovered:!state.hovered&&!state.focused))throw new Error('State capture changed.');
+    };
+    const pending=(async()=>{
+      await verify();
+      const image=await command('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false});
+      if(typeof image.data!=='string'||!image.data)throw new Error('State capture unavailable.');
+      await verify();valid();return 'data:image/png;base64,'+image.data;
+    })();
+    session.pending=pending;
+    try{return await pending;}finally{session.working=false;}
+  },
   async end() {
     const session=this.session;if(!session)return;if(session.ending)return session.ending;
     session.stopping=true;
@@ -51,7 +78,7 @@ globalThis.accessLensStateContrastDriver = {
       if(!await chrome.permissions.contains({permissions:['debugger']}))return {error:'Browser debugger access is unavailable.'};
       const [active]=await chrome.tabs.query({active:true,windowId:sender.tab.windowId});if(active?.id!==sender.tab.id)return {error:'Keep this page active during the test.'};
       if(busy())return {error:'Another active test is running.'};
-      const session={tabId:sender.tab.id,documentId:sender.documentId,token:crypto.randomUUID(),group:'access-lens-state-'+crypto.randomUUID(),attached:false};this.session=session;
+      const session={tabId:sender.tab.id,windowId:sender.tab.windowId,url:sender.url,documentId:sender.documentId,token:crypto.randomUUID(),group:'access-lens-state-'+crypto.randomUUID(),attached:false};this.session=session;
       session.timer=setTimeout(()=>{if(this.session===session)this.end().catch(()=>{});},20000);
       session.setup=(async()=>{
         const target={tabId:session.tabId};await chrome.debugger.attach(target,'1.3');session.attached=true;if(session.stopping)throw new Error();
@@ -90,6 +117,7 @@ globalThis.accessLensStateContrastDriver = {
     }
     if(!['state','verify'].includes(message.action)||!['normal','hover','focus'].includes(message.phase)||session.stopping||session.working)return {error:'Unsupported state contrast action.'};
     session.working=true;
+    session.phase=null;
     const target={tabId:session.tabId};
     const command=async(method,params)=>{if(session.stopping)throw new Error();session.pending=chrome.debugger.sendCommand(target,method,params);const result=await session.pending;if(session.stopping)throw new Error();return result;};
     const read=async()=>{const response=await command('Runtime.callFunctionOn',{objectId:session.objectId,functionDeclaration:'function '+this.state.toString(),returnByValue:true});const state=response.result?.value;if(!state?.valid||!state.available)throw new Error();return state;};
@@ -118,6 +146,7 @@ globalThis.accessLensStateContrastDriver = {
       }
       await new Promise(resolve=>setTimeout(resolve,350));const after=await read();
       const activated=message.phase==='hover'?after.hovered&&!after.focused:message.phase==='focus'?after.focused&&after.focusVisible&&!after.hovered:!after.hovered&&!after.focused;
+      session.phase=activated?message.phase:null;
       return {activated,focusVisible:after.focusVisible};
     }catch{await this.end();return {error:'The control changed, became unavailable, or the page lost focus. Rescan and retry.'};}
     finally{session.working=false;}

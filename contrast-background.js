@@ -11,7 +11,11 @@ globalThis.accessLensContrastCapture = async (message, sender) => {
     if (active?.id !== sender.tab.id || tab.url !== sender.url || tab.pendingUrl && tab.pendingUrl !== sender.url) throw new Error('Keep the inspected page active without navigating while sampling.');
   };
   await sameTab();
-  const dataUrl = await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'png' });
+  // State measurements reuse their existing debugger attachment. Never create
+  // an attachment or fall back to a different capture when its token is stale.
+  const dataUrl = message.stateCapture !== undefined
+    ? await accessLensStateContrastDriver.capture(message.stateCapture,sender)
+    : await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'png' });
   await sameTab();
   const bitmap = await createImageBitmap(await (await fetch(dataUrl)).blob());
   try {

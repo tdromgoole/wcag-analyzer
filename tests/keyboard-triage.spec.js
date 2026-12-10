@@ -90,6 +90,7 @@ test('real traversal automatically creates grouped tasks that locate controls an
     return {ok:true};
   });
   await page.evaluate(()=>{window.savedKeyboard=[];window.chrome={runtime:{id:'test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
     if(message.type==='access-lens-keyboard')return triageBridge(message);
     if(message.type==='access-lens-save'){savedKeyboard.push(structuredClone(message.report));return {skipped:true};}
     return {};
@@ -106,6 +107,7 @@ test('real traversal automatically creates grouped tasks that locate controls an
   await expect(ui.locator('.review-card')).toContainText('other valid indicators are not assessed');
   await ui.getByRole('button',{name:'Locate on page',exact:true}).click();
   await expect(ui.locator('#overlay .highlight')).toHaveCount(1);
+  if(await ui.locator('aside').isHidden())await ui.getByRole('button',{name:'Show review panel',exact:true}).click();
   await ui.locator('.review-card details > summary').filter({hasText:'Developer details'}).click();await ui.getByRole('button',{name:'Open full evidence',exact:true}).click();
   await expect(ui.locator('#viewSelect')).toHaveValue('Keyboard test');
   await expect.poll(()=>page.evaluate(()=>savedKeyboard.some(report=>report.keyboardTest?.entries.length>0))).toBe(true);

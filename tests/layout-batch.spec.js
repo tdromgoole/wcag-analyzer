@@ -15,6 +15,7 @@ async function setup(page,initialLimits={}){
     window.layoutSavedLimits=initialLimits;
     window.savedReports=[];
     window.chrome={runtime:{id:'test',sendMessage:async message=>{
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       if(message.type==='access-lens-layout-limits'){if(message.limits)layoutSavedLimits=structuredClone(message.limits);return {limits:layoutSavedLimits};}
       if(message.type==='access-lens-reflow')return layoutBridge(message);
       if(message.type==='access-lens-save'){savedReports.push(accessLensSettings.normalizeEvidence(message.report));return {skipped:true};}

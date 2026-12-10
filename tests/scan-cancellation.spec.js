@@ -7,6 +7,7 @@ async function inspector(page, { blockInitial = false } = {}) {
   await page.evaluate(block => {
     window.messages = []; window.initialWarning = console.warn;
     window.chrome = { runtime: { id: 'synthetic-extension', sendMessage: async message => {
+      if (message.type === 'access-lens-debugger-ready') return {ready:true};
       messages.push(structuredClone(message));
       if (message.type === 'access-lens-sitemap') return accessLensSettings.sitemap(message.site, message.update, message.clear);
       if (message.type === 'access-lens-policy') return accessLensFeatures.policy({}, message.address);

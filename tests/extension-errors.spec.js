@@ -116,7 +116,7 @@ test('an old inspector asks for a page refresh instead of scanning or downloadin
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://127.0.0.1:4178');
   await page.evaluate(() => {
-    window.chrome = { runtime: { id: 'test-extension', sendMessage: async message => message.type === 'access-lens-save' ? { skipped: true } : {} } };
+    window.chrome = { runtime: { id: 'test-extension', sendMessage: async message => message.type === 'access-lens-debugger-ready' ? {ready:true} : message.type === 'access-lens-save' ? { skipped: true } : {} } };
   });
   for (const file of [require.resolve('axe-core/axe.min.js'), ...['inspection.js', 'export.js', 'workflow.js', 'features.js', 'content.js'].map(file => path.resolve(file))]) await page.addScriptTag({ path: file });
   const ui = page.locator('#access-lens-extension');
