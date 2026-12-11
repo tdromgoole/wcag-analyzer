@@ -43,7 +43,7 @@
     const status = await accessLensSettings.read('archive-status');
     $('#evidenceStatus').textContent = `${snapshots.length} snapshot(s) locally staged. ` +
       (status?.ok === false ? 'Automatic archival needs attention. Local evidence was retained. Restore folder access and retry archiving. ' : '') +
-      'With a save folder selected, staging is automatically archived and verified before capacity is reached.';
+      'With a save folder selected, each successful folder save appends a verified line to the page history file, and remaining staging is archived before capacity is reached.';
   })().catch(() => {});
   $('#archiveEvidence').onclick = async () => {
     const button = $('#archiveEvidence'); button.disabled = true;

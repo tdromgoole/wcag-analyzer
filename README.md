@@ -2,7 +2,7 @@
 
 Find website accessibility issues, work through reviews, and keep your results locally. Access Lens runs in Chrome and Microsoft Edge.
 
-**Current version: 2.4.1** · [What's new](CHANGELOG.md)
+**Current version: 2.4.2** · [What's new](CHANGELOG.md)
 
 ## Know what needs attention
 
@@ -18,7 +18,9 @@ Use **Work area** to switch between review, test tools, evidence, and reports. *
 
 ## Keep your work locally
 
-Choose a folder in **Settings** to save reports and review history. Continue unfinished reviews, export results for sharing, and find an automatically maintained guide alongside your saved files.
+Choose a folder in **Settings** to save reports and review history. Each save adds to a single history file for that page, so you can look back at earlier scans and decisions without anything being overwritten. Continue unfinished reviews, export results for sharing, and find an automatically maintained guide alongside your saved files.
+
+Keeping your save folder in a shared repository? Apply the Git merge rules offered in **Settings**, and history files from teammates who saved the same page combine cleanly.
 
 Analysis runs locally, with no built-in scan upload or AI service. Reports omit page text and entered form values, but include page addresses, review decisions, and optional reviewer names.
 

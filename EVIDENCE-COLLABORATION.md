@@ -6,7 +6,7 @@
 ## Existing safeguards
 
 - Every new scan has a UUID. A historical finding confirmation refers to its original scan, rule and structural locator, rather than equating DOM locations across scans.
-- Distinct scan and review submissions are preserved before current reports can be replaced. Immutable snapshot filenames derive from canonical content hashes; retries reuse the same identity.
+- Distinct scan and review submissions are preserved before current reports can be replaced. Each snapshot's ID derives from its canonical content hash; a page's history file gains one line per distinct save, and retries reuse the same identity without adding a line.
 - The save queue serializes writes to each report filename within one extension worker. Re-reading an existing report detects newer scans and merges independently dated criterion, element and finding-verification decisions.
 - New decisions on an older scan remain visibly queued when a newer saved scan prevents replacement. A newer scan is not silently replaced to accommodate an older decision.
 - Explicit archival verifies the written snapshot by reading it back before releasing its redundant local staging copy. Archive conflicts retain local evidence.
@@ -39,7 +39,7 @@ The applicable agency schedule and approved retention policy remain unresolved i
 
 ## Git attributes and resolution procedure
 
-The reviewable [attributes template](templates/evidence.gitattributes) disables text merging for current Access Lens JSON and immutable archive files. Copy its rules into `.gitattributes` in the directory that contains the tracked audit JSON, and commit that configuration before concurrent evidence changes. Settings provides a portable Download Git merge rules link. Each user applies the rules in their chosen evidence directory, preserving existing .gitattributes rules. The extension does not install them or modify repository configuration automatically. This extension repository ignores `scans/`; that ignore policy has not been changed.
+The reviewable [attributes template](templates/evidence.gitattributes) disables text merging for current Access Lens JSON and hash-named archive files, and uses Git's union merge for append-only `access-lens-history/access-lens-*.jsonl` page histories so both branches' new lines are kept. Copy its rules into `.gitattributes` in the directory that contains the tracked audit JSON, and commit that configuration before concurrent evidence changes. Settings provides a portable Download Git merge rules link. Each user applies the rules in their chosen evidence directory, preserving existing .gitattributes rules. The extension does not install them or modify repository configuration automatically. This extension repository ignores `scans/`; that ignore policy has not been changed.
 
 1. Finish scans and pending saves in the current checkout before switching or merging branches.
 2. Use Settings to explicitly archive locally preserved evidence before committing. Browser-local staging is not transferred by Git. Include both current JSON and the verified immutable archive additions in the evidence commit.

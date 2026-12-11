@@ -63,7 +63,7 @@ globalThis.accessLensAutomationStore = {
         else if (message.action === 'advance') { if (!state.replaying) throw new Error(); state.replayIndex++; if (state.replayIndex >= state.steps.length) state.replaying = false; }
         else if (message.action === 'checkpoint') {
           if (!/^access-lens-[a-f0-9]{64}\.json$/.test(message.filename || '') || !state.steps.some(step => step.id === message.stepId) ||
-            !Object.values(await accessLensSettings.retainedSnapshots()).some(entry => entry.filename === message.filename && entry.report.scanId === message.scanId)) throw new Error();
+            !(await accessLensSettings.hasScanEvidence(message.filename, message.scanId))) throw new Error();
           state.replayEvidence ||= []; if (state.replayEvidence.length >= 100) throw new Error();
           state.replayEvidence.push({ stepId: message.stepId, filename: message.filename, scanId: message.scanId, at: new Date().toISOString() });
         }
@@ -73,7 +73,7 @@ globalThis.accessLensAutomationStore = {
           if (['activate','manual-input'].includes(message.kind)) step.target = accessLensElementReviews([{ reviewId: step.id, scanId: state.id, target: message.target, status: 'not-tested', checkedAt: step.at, attribution: null }])[0].target;
           if (message.kind === 'scan') {
             if (!/^[a-f0-9-]{36}$/i.test(message.scanId || '') || !/^access-lens-[a-f0-9]{64}\.json$/.test(message.filename || '')) throw new Error();
-            if (!Object.values(await accessLensSettings.retainedSnapshots()).some(entry => entry.filename === message.filename && entry.report.scanId === message.scanId)) throw new Error();
+            if (!(await accessLensSettings.hasScanEvidence(message.filename, message.scanId))) throw new Error();
             step.scanId = message.scanId; step.filename = message.filename;
           }
           const previous = state.steps.at(-1);

@@ -5,3 +5,7 @@ access-lens-*.json -merge
 # A hash-named archive must never be text-merged into different evidence.
 access-lens-history/snapshot-*.json -merge
 access-lens-history/bundle-*.json -merge
+
+# Page history files only ever gain lines at the end, and every line verifies
+# itself, so keeping both branches' new lines is a safe merge.
+access-lens-history/access-lens-*.jsonl merge=union

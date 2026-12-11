@@ -154,7 +154,7 @@ test('scans with interactive controls preserve keyboard review flags and save to
     let fileText = '';
     const handle = { getFile: async () => new File([fileText], filename),
       createWritable: async () => ({ write: async value => { fileText = value; }, close: async () => {} }) };
-    const settings = { autoSave: true, directory: { queryPermission: async () => 'granted', getFileHandle: async () => handle } };
+    const settings = { autoSave: true, directory: { queryPermission: async () => 'granted', getFileHandle: async name => name === filename ? handle : { getFile: async () => new File([''], name), createWritable: async () => ({ write: async () => {}, close: async () => {} }) } } };
     const read = accessLensSettings.read.bind(accessLensSettings);
     accessLensSettings.read = key => key ? read(key) : Promise.resolve(settings);
     const response = await accessLensSettings.saveRecoverable(exported, true, filename);

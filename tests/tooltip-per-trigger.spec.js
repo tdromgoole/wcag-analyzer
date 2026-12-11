@@ -92,7 +92,7 @@ test('folder saves return the merged trigger set so an open inspector can retain
   const result=await page.evaluate(async()=>{
     const first=run(1),second=run(2);let disk=JSON.stringify(withRuns(second));
     const handle={getFile:async()=>new File([disk],filename),createWritable:async()=>({write:async value=>{disk=value;},close:async()=>{}})};
-    const settings={autoSave:true,directory:{queryPermission:async()=> 'granted',getFileHandle:async()=>handle}};
+    const settings={autoSave:true,directory:{queryPermission:async()=> 'granted',getFileHandle:async name=>name===filename?handle:{getFile:async()=>new File([''],name),createWritable:async()=>({write:async()=>{},close:async()=>{}})}}};
     const read=accessLensSettings.read.bind(accessLensSettings);accessLensSettings.read=key=>key?read(key):Promise.resolve(settings);
     const response=await accessLensSettings.saveRecoverable(withRuns(first),false,filename);
     return {response,saved:JSON.parse(disk)};

@@ -1,6 +1,6 @@
 {
   "name": "wcag-analyzer",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Scan websites for accessibility issues, work through guided reviews, and save reports locally",
   "main": "index.js",
   "scripts": {
@@ -52,7 +52,8 @@
     "reading-order-testing",
     "usability-testing",
     "accessibility-regression-testing",
-    "nvda-testing"
+    "nvda-testing",
+    "accessibility-evidence-history"
   ],
   "author": "",
   "license": "ISC",

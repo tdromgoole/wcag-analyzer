@@ -525,7 +525,8 @@ HASH and ID in the filename patterns below stand for the identifiers in actual f
 | --- | --- |
 | access-lens-HASH.json | Latest saved report for a page/state identity. Later saves can replace this working report after preserving earlier evidence. The hash is an identifier, not an authentication signature. |
 | sitemap.json | Recorded page/state coverage, links and attempt summaries. Includes recorded pages only; it is not proof of a complete crawl. |
-| access-lens-history/snapshot-ID.json | Preserved snapshot wrapper containing a report and event summaries. |
+| access-lens-history/access-lens-ID.jsonl | One page's history: each line is a preserved snapshot wrapper (report and event summaries) from one save. Lines are only appended. |
+| access-lens-history/snapshot-ID.json, scan-ID.json | Older single-snapshot files written by earlier versions. Still read; no longer created. |
 | access-lens-history/bundle-ID.json | Compact preserved evidence: shared technical payloads, review states, snapshots and events. |
 | readme.md | This field guide is replaced whenever its SHA-256 hash differs from the guide bundled with the extension. |
 
@@ -664,7 +665,7 @@ A separately exported site-review report has reportType **site-review**, sitePat
 
 ## Preserved snapshots and compact bundles
 
-A **preserved-snapshot** wrapper contains schemaVersion 1.0, reportType, id, filename, recordedAt, report, events and optional sourceSnapshotIds. **report** is the complete supported scan record described above. **sourceSnapshotIds** links transformed/migrated staging copies to their source identities; original folder files are not silently rewritten.
+Folder history stores these wrappers in one **access-lens-history/access-lens-ID.jsonl** file per page, one wrapper per line, appended on each save. A **preserved-snapshot** wrapper contains schemaVersion 1.0, reportType, id, filename, recordedAt, report, events and optional sourceSnapshotIds. **report** is the complete supported scan record described above. **sourceSnapshotIds** links transformed/migrated staging copies to their source identities; original folder files are not silently rewritten.
 
 A **compact-preserved-evidence** bundle uses schemaVersion 2.0 or 3.0 and contains **bundleId**, **payloads**, **snapshots**, **events**, and (for 3.0) **values**:
 

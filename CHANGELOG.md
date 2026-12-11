@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.4.2 — 2026-12-10
+
+### One history file per page
+
+- Store folder history as one append-only `access-lens-history/access-lens-<hash>.jsonl` file per page, with one verified snapshot per line. Each distinct save adds a line; identical re-saves add nothing, and existing lines are never changed or removed.
+- Archive each successful folder save into its page history immediately after the merged report is written, in addition to explicit and capacity-triggered archival. If archiving fails, the report stays saved, the staged snapshot is kept locally, and Settings and the automatic-save badge report the problem.
+- Keep one latest staged snapshot per scan. Earlier versions of the same scan remain as history lines and event summaries, so repeated review edits no longer fill local staging with near-duplicate copies.
+- Full scans defer tooltip and control-discovery snapshots to the completed scan instead of storing an extra copy for each step. Standalone runs still preserve their source snapshot first.
+- Read older `snapshot-<hash>.json` and `scan-<scanId>.json` archives alongside the new history files. They are not deleted or rewritten, but are no longer created.
+- Recognize scans already moved into the page history when validating process recordings and replay checkpoints.
+
+### Shared evidence folders
+
+- Add a Git `merge=union` rule for page history files to the evidence merge template, so teammates' new lines are both kept. Current reports and hash-named archives still refuse automatic text merges.
+
+### Release information and verification
+
+- Update package, extension, inspector, scan-report and usability-session versions to 2.4.2. Refresh both READMEs, usage instructions, the saved-folder field guide, Settings text and evidence design documents for the new history layout. Add the accessibility-evidence-history keyword; categories are unchanged.
+- Add regressions for per-save history lines, same-scan staging, archive failures after a successful save, and archive reads across new and legacy files. Update existing folder-save mocks for the history file.
+- Reformat several large scripts and tests with Prettier. These formatting changes do not alter behavior.
+
 ## 2.4.1 — 2026-12-09
 
 ### Debugger setup before interactive scans

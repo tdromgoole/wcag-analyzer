@@ -26,7 +26,8 @@ test('current content-free reports omit alternative text through queue and folde
     try { await accessLensSettings.enqueue(report, 'outdated.json'); } catch (error) { filenameError = accessLensSettings.saveError(error).code; }
     return { saved, written, pending: await accessLensSettings.pending(), rejected, filenameError };
   });
-  expect(result.saved).toEqual({ saved: true });
+  // The mock folder has no access-lens-history directory; the report save still succeeds.
+  expect(result.saved).toMatchObject({ saved: true, archive: { ok: false } });
   expect(result.written.privacy.mode).toBe('content-free');
   expect(result.written.schemaVersion).toBe('2.1');
   expect(result.written.privacy.alternativeTextIncluded).toBe(false);
@@ -108,7 +109,7 @@ test('autosave refreshes the sitemap and retries both files when sitemap writing
   });
   expect(result.skipped).toEqual({ skipped: true });
   expect(result.skippedWrites).toBe(0);
-  expect(result.first).toEqual({ saved: true });
+  expect(result.first).toMatchObject({ saved: true });
   expect(result.firstMap.coverage.scanned).toBe(1);
   expect(result.firstMap.nodes[0].path).toBe('/guides/page-name.html');
   expect(Number.isFinite(Date.parse(result.firstMap.nodes[0].dateAdded))).toBe(true);

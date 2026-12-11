@@ -3,21 +3,21 @@
 **Date:** November 19, 2026  
 **Status:** Local snapshot preservation, portable JSON export, and explicit verified folder archival implemented; scan/review evidence-event ledger and download-only preservation implemented; later-phase remediation/re-verification events remain planned.
 
-**Implementation update:** `recovery.js` retains each distinct completed scan/review snapshot in folder and browser-download modes in a separate IndexedDB record set before the current save queue may coalesce it. Canonical content hashes deduplicate retries; a 100-snapshot/20 MiB limit rejects new evidence visibly without eviction. Existing snapshots survive pending-save deletion and reloads. Settings exports a portable JSON bundle without deleting local evidence. Explicit archival writes `access-lens-history/snapshot-<content-hash>.json`, verifies the saved identity/content by reading it back, then releases the redundant staging copy. Identical archived content is reused; conflicting nonempty files are not replaced. Interrupted empty files can be retried. Web Locks serialize archival within the browser's extension origin, not independent developers. Archived evidence is never automatically deleted. Portable bundles and new archives include versioned, stable-ID event summaries for preserved scan, manual-review, and keyboard-review evidence. Scan outcomes and original evaluation timestamps remain available. Event summaries describe evidence observations, not authenticated user actions or confirmed download completion. Future remediation/source-change events and approved retention policy remain separate work. Folder saves preserve the incoming state, validated preexisting disk snapshot, and final merged review result before replacement. Any required preservation failure blocks the replacement.
+**Implementation update:** `recovery.js` retains each distinct completed scan/review snapshot in folder and browser-download modes; canonical content hashes deduplicate retries. Folder history is one append-only JSON Lines file per page, `access-lens-history/access-lens-<hash>.jsonl` (named after the page's current report), with one verified `preserved-snapshot` wrapper per line. Each archived save appends a line; a snapshot whose content-hash ID is already present adds nothing, and existing lines are never changed or removed. Older `snapshot-<content-hash>.json` and `scan-<scanId>.json` files are still read but no longer created, and are not deleted or rewritten. Canonical content hashes still validate report identity; a 100-snapshot/20 MiB limit rejects new evidence visibly without eviction. Existing snapshots survive pending-save deletion and reloads. Settings exports a portable JSON bundle without deleting local evidence. Each successful folder report save immediately archives that report's staged snapshot after the final merged report is written; an archive failure keeps the staging copy, records a failed archive status and does not re-queue the already saved report. Archive writes are read back and verified (earlier file content unchanged, new line present and hash-valid) before the staging copy is released. Conflicting files from another scan are not replaced. Web Locks serialize archival within the browser's extension origin, not independent developers. Portable bundles and archives include stable-ID event summaries for preserved scan, manual-review, and keyboard-review evidence. Event summaries describe recorded evidence, not authenticated user actions or confirmed download completion. Future remediation/source-change events and approved retention policy remain separate work.
 
 ## Measurements
 
 Reproduce the read-only assessment with `node scripts/analyze-evidence.js scans`. The utility reports sizes and counts without printing paths, selectors, element content, or findings. Measurements below cover one existing report, not a representative production distribution.
 
-| Component | UTF-8 bytes |
-|---|---:|
-| Existing formatted report | 4,466,891 |
-| Same report serialized compactly | 2,474,878 |
-| Formatting whitespace | 1,992,013 |
-| Results, compact field value | 1,758,176 |
-| Inventory, compact field value | 630,824 |
-| Keyboard transcript, compact field value | 52,083 |
-| Derived WCAG coverage, compact field value | 28,431 |
+| Component                                  | UTF-8 bytes |
+| ------------------------------------------ | ----------: |
+| Existing formatted report                  |   4,466,891 |
+| Same report serialized compactly           |   2,474,878 |
+| Formatting whitespace                      |   1,992,013 |
+| Results, compact field value               |   1,758,176 |
+| Inventory, compact field value             |     630,824 |
+| Keyboard transcript, compact field value   |      52,083 |
+| Derived WCAG coverage, compact field value |      28,431 |
 
 Result categories contain 1 failing node (2,182 bytes), 18 incomplete nodes (28,878 bytes), 1,111 passing nodes (1,702,734 bytes), and 39 inapplicable rules with no nodes (24,327 bytes). Field-value sizes exclude enclosing property names and punctuation.
 
@@ -25,14 +25,14 @@ Across the entire report, 1,796 target arrays contain 594 distinct serialized ta
 
 ## Evidence responsibilities
 
-| Evidence | Purpose | Preservation requirement |
-|---|---|---|
-| Rule/check IDs, structural targets, relationships and measurements | Locate and investigate technical findings | Preserve sanitized historical observations; DOM paths are snapshots |
-| Passing/incomplete checks and scope limitations | Explain evaluated coverage and uncertainty | Do not discard merely because there are no detected failures |
-| Scan, review and re-verification events | Reconstruct who evaluated what and when | Preserve append-only events and superseded decisions |
-| Current sitemap and coverage summaries | Fast navigation and current status | Treat as projections, not the authoritative historical ledger |
-| Contrast/pixel and keyboard diagnostics | Explain measurement outcomes and interactions | Reference the corresponding immutable technical payload |
-| Guidance/catalog descriptions | Human-readable interpretation | Consider versioned shared references later; do not remove before compatibility review |
+| Evidence                                                           | Purpose                                       | Preservation requirement                                                              |
+| ------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Rule/check IDs, structural targets, relationships and measurements | Locate and investigate technical findings     | Preserve sanitized historical observations; DOM paths are snapshots                   |
+| Passing/incomplete checks and scope limitations                    | Explain evaluated coverage and uncertainty    | Do not discard merely because there are no detected failures                          |
+| Scan, review and re-verification events                            | Reconstruct who evaluated what and when       | Preserve append-only events and superseded decisions                                  |
+| Current sitemap and coverage summaries                             | Fast navigation and current status            | Treat as projections, not the authoritative historical ledger                         |
+| Contrast/pixel and keyboard diagnostics                            | Explain measurement outcomes and interactions | Reference the corresponding immutable technical payload                               |
+| Guidance/catalog descriptions                                      | Human-readable interpretation                 | Consider versioned shared references later; do not remove before compatibility review |
 
 ## Selected direction
 

@@ -47,7 +47,7 @@ async function handleAuto(message, sender) {
     const saved = await accessLensSettings.saveRecoverable(message.report, false, message.filename, metadata, true);
     await accessLensSettings.sitemap(metadata.site, { ...metadata, status: saved.saved ? 'saved' : saved.queued ? 'queued' : 'failed' });
     await accessLensSettings.write({ ok: Boolean(saved.saved), code: saved.code, at: new Date().toISOString() }, 'auto-status');
-    await autoBadge(sender.tab.id, saved.saved ? 'OK' : saved.queued ? 'Q' : '!', saved.saved ? 'Access Lens: content-free JSON saved. Click to inspect findings.' : saved.queued ? 'Access Lens: report queued locally. Restore folder access in Settings; saving will retry.' : `Access Lens: ${saved.error}`, saved.saved ? '#257253' : '#956100');
+    await autoBadge(sender.tab.id, saved.saved ? 'OK' : saved.queued ? 'Q' : '!', saved.saved ? (saved.archive?.ok === false ? `Access Lens: JSON saved, but the history snapshot was kept locally. ${saved.archive.error}` : 'Access Lens: content-free JSON saved. Click to inspect findings.') : saved.queued ? 'Access Lens: report queued locally. Restore folder access in Settings; saving will retry.' : `Access Lens: ${saved.error}`, saved.saved ? '#257253' : '#956100');
     return saved;
   } catch (error) {
     const response = accessLensSettings.saveError(error);

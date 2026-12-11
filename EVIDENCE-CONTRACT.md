@@ -105,28 +105,28 @@ User clarified that remediation “file paths” means page URL paths and struct
 
 New 2.1 scans include an additive `scanId` UUID, generated once for the scan and retained through review updates and retries. Older scans without it use a clearly labeled legacy reference containing the hashed page/state filename and known scan timestamp. No missing original timestamps or attribution are fabricated.
 
-Every installed-extension completed scan and review submission is preserved before disk auto-save may be skipped, a download authorized, or a folder report replaced. The local snapshot store is bounded and fails visibly without evicting older evidence. Review restoration uses the latest dated preserved decisions even in download-only mode with Remember history off; optional comparison baselines remain opt-in.
+Every installed-extension completed scan and review submission is preserved as its own snapshot before disk auto-save may be skipped, a download authorized, or a folder report replaced. Existing archive files and history lines are not deleted or rewritten. The local snapshot store is bounded and fails visibly without evicting unrelated scans. Review restoration uses the latest dated preserved decisions even in download-only mode with Remember history off; optional comparison baselines remain opt-in.
 
-Settings exports `reportType: preserved-evidence`, schema 1.0, containing `snapshots` plus `events`. Snapshot entries include a SHA-256 content ID, hashed report filename, original report, staging byte count and recording time. Events have stable IDs derived from snapshot ID and event kind/check ID; they reference the snapshot and scan, carry original evaluation/review time, recording time, outcomes or review status, and `attribution: null` until attribution is implemented. Repeated exports produce the same IDs for the same evidence.
+Settings exports `reportType: preserved-evidence`, schema 1.0, containing `snapshots` plus `events`. Snapshot entries include a SHA-256 content ID, hashed report filename, latest report for that scan, staging byte count and recording time. Events have stable IDs derived from snapshot/event identity; they reference the scan, carry original evaluation/review time, recording time, outcomes or review status, and `attribution: null` until attribution is implemented. Prior review events remain in the export when a scan snapshot is updated. Repeated exports produce the same IDs for the same evidence.
 
-Event types are `scan-evidence-preserved`, `manual-review-evidence-preserved`, `keyboard-review-evidence-preserved`, `element-review-evidence-preserved`, and `finding-verification-evidence-preserved`. These describe retained observations, including restored or merged historical decisions; they do not falsely claim that each repeat represents a new human action. A snapshot's full original report preserves page/state, criteria and technical findings. No-longer-detected findings are not automatically verified fixes.
+Event types are `scan-evidence-preserved`, `manual-review-evidence-preserved`, `keyboard-review-evidence-preserved`, `element-review-evidence-preserved`, and `finding-verification-evidence-preserved`. These describe retained observations, including restored or merged historical decisions; they do not falsely claim that each repeat represents a new human action. The latest snapshot preserves the current page/state, criteria and technical findings; earlier same-scan report versions are not kept as separate snapshots. No-longer-detected findings are not automatically verified fixes.
 
-Explicit folder archival writes immutable `preserved-snapshot` envelopes, schema 1.0, containing the report and event summaries. Read-back validation precedes release of the staging copy. Legacy archives without summaries remain interpretable from their original snapshots. Neither portable export nor download authorization confirms browser download completion. Neither mode can recover history overwritten before preservation was installed. Clearing extension storage/uninstalling can remove locally staged evidence; archive or export it first.
+Folder archival writes verified `preserved-snapshot` envelopes, schema 1.0, each containing one saved report and its event summaries. Each page has one append-only `access-lens-history/access-lens-<hash>.jsonl` file with one envelope per line; a save appends a line unless an envelope with the same content-hash ID is already present, and existing lines are never rewritten. Legacy `snapshot-<hash>.json` and `scan-<scanId>.json` files remain readable and untouched but are no longer created. Each successful folder report save archives that report's staged snapshot immediately after the merged report is written, in addition to explicit and capacity-triggered archival. Read-back validation precedes release of the staging copy; an archive failure retains the staged snapshot and reports the failure without undoing the report save. Legacy archives without summaries remain interpretable from their original snapshots. Neither portable export nor download authorization confirms browser download completion. Neither mode can recover history overwritten before preservation was installed. Clearing extension storage/uninstalling can remove locally staged evidence; archive or export it first.
 
 ## Future history extensions
 
 The following describes the broader target. Scan IDs, local auditor IDs and immutable snapshot IDs exist as described above; source-scoped finding identities now exist for explicit historical confirmations; broader finding identity mapping, authenticated-user mapping and source-change/remediation actions remain later-phase work.
 
-| Entity | Identifier and relationship |
-|---|---|
-| Page | Existing hashed page identity; separate state key |
-| Scan | Collision-resistant UUID assigned once when a scan completes, retained on retry/export |
-| Auditor | Stable locally generated UUID; self-declared first/last-name attribution snapshot on each event |
-| Finding | UUID within a scan; separate comparison fingerprint using rule plus structural target |
-| Criterion | WCAG numeric identifier plus standard/version context |
-| Review event | Current preservation events use stable snapshot/check-derived IDs; future action events must preserve linkage to page, state, criterion or scope check, and scan |
-| Re-verification event | UUID referencing affected page/state and prior evidence; reason and uncertainty retained |
-| Technical payload | Immutable payload identifier referenced by scan events; deduplicate identical sanitized payloads |
+| Entity                | Identifier and relationship                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page                  | Existing hashed page identity; separate state key                                                                                                                |
+| Scan                  | Collision-resistant UUID assigned once when a scan completes, retained on retry/export                                                                           |
+| Auditor               | Stable locally generated UUID; self-declared first/last-name attribution snapshot on each event                                                                  |
+| Finding               | UUID within a scan; separate comparison fingerprint using rule plus structural target                                                                            |
+| Criterion             | WCAG numeric identifier plus standard/version context                                                                                                            |
+| Review event          | Current preservation events use stable snapshot/check-derived IDs; future action events must preserve linkage to page, state, criterion or scope check, and scan |
+| Re-verification event | UUID referencing affected page/state and prior evidence; reason and uncertainty retained                                                                         |
+| Technical payload     | Immutable payload identifier referenced by scan events; deduplicate identical sanitized payloads                                                                 |
 
 Events carry `contractVersion`, `eventId`, `eventType`, `occurredAt`, `recordedAt`, `pageId`, `stateId`, applicable `scanId`, and attribution where available. Event types include scan completed, manual decision recorded, remediation recorded, review required, and verification recorded. Store constrained structured reasons rather than arbitrary application content or source metadata. Retain unknown legacy attribution as unknown; do not invent names or dates.
 
@@ -162,7 +162,7 @@ The supplemental `keyboard-interaction` check records bounded rendered targets f
 
 ### Optional element review decisions
 
-Approved November 21: individual element decisions are optional; criterion-level approval remains required. Criterion records in `manualChecks` may include `elementReviews`, with at most 1000 current records per criterion and no automatic eviction. Each record has exactly `reviewId` (UUID v4), `scanId` (UUID v4), `target` (bounded structural locator array), `status` (pass/fail/not-tested/not-applicable), `checkedAt` and independently captured `attribution`. No free-text notes or source/page content are accepted. The stable review ID is reused when changing a decision for the same criterion, scan and target. Changes are retained in immutable report snapshots with derived `element-review-evidence-preserved` events.
+Approved November 21: individual element decisions are optional; criterion-level approval remains required. Criterion records in `manualChecks` may include `elementReviews`, with at most 1000 current records per criterion and no automatic eviction. Each record has exactly `reviewId` (UUID v4), `scanId` (UUID v4), `target` (bounded structural locator array), `status` (pass/fail/not-tested/not-applicable), `checkedAt` and independently captured `attribution`. No free-text notes or source/page content are accepted. The stable review ID is reused when changing a decision for the same criterion, scan and target. The latest report snapshot contains current element decisions; distinct prior decisions remain represented by `element-review-evidence-preserved` events.
 
 An element Pass never changes the criterion decision. A current-scan element Fail blocks criterion completion despite a criterion Pass/Not Applicable. Explicitly resetting a recorded element to Not Tested reopens Needs Review. Earlier scan decisions remain historical and cannot identify a newly verified element; criterion freshness and coverage-limit rules still apply. Recording an element decision preserves the criterion timestamp and actor. Merge operations independently select the latest criterion decision and latest element decision per scan/target, so newer element evidence survives unchanged criterion timestamps. Clearing/replacing a criterion decision retains its element records. Capacity failures are explicit and do not evict prior decisions.
 
@@ -176,7 +176,7 @@ Approved November 21: Verified fixed requires an explicit auditor confirmation o
 
 Optional top-level `findingVerifications` contains at most 1000 current records without automatic eviction. Each allowlisted record has verificationId (UUID v4), findingId (SHA-256 of sourceScanId/rule/structural target), sourceScanId, sourceScannedAt, verificationScanId, rule, target, status (verified-fixed/withdrawn), checkedAt and independently captured attribution. No free-text notes, source metadata or page content are accepted. The current and source scan IDs must differ. Source-scoped finding identities deliberately do not automatically equate DOM locations across scans.
 
-Confirmations and withdrawals reuse a verification ID; merge by findingId and latest checkedAt. Immutable snapshots retain prior versions and expose finding-verification-evidence-preserved events. Browser downloads, folder merges, history restoration and saved site reports retain the records. Criterion decisions and coverage are never changed by verification. A later matching violation remains a failure; an earlier confirmation is historical and does not certify later scans. Verification is guarded against scan/session/address changes during attribution lookup. Broader historical matching, complete page/process conformance and authenticated identity remain outside these assertions.
+Confirmations and withdrawals reuse a verification ID; merge by findingId and latest checkedAt. The latest report snapshot contains current verifications; distinct prior verification events remain represented by `finding-verification-evidence-preserved` events. Browser downloads, folder merges, history restoration and saved site reports retain the records. Criterion decisions and coverage are never changed by verification. A later matching violation remains a failure; an earlier confirmation is historical and does not certify later scans. Verification is guarded against scan/session/address changes during attribution lookup. Broader historical matching, complete page/process conformance and authenticated identity remain outside these assertions.
 
 ### Historical finding selection and archive reads
 
@@ -256,13 +256,11 @@ Criterion/element disputes produce a site-report Needs Review outcome unless an 
 
 Conflict disclosure is bounded to 100 subjects, ten distinct decisions per subject, and explicit true totals/truncation markers. Distinct keyboard run IDs at the exact same latest start time are disclosed without picking a transcript. A fresh later run is supported; explicit transcript-selection policy is pending. Source scan metadata added to internal review projections identifies applicable element-review scope and is not a new authenticated identity.
 
-
 ### Fresh keyboard traversal after ambiguous run identity
 
 Different keyboard run IDs with identical latest start timestamps require a fresh traversal: a new run ID, an actual later start, and a completed bounded traversal. Selecting an earlier transcript or recording another assessment cannot resolve the ambiguity. Interrupted replacements remain incomplete. The new run stays Not reviewed until an explicit human assessment; criterion reviews remain separate. Original transcripts are preserved.
 
 Optional `keyboardTest.freshTraversalAfter` records the disputed start timestamp as UTC ISO text. It must precede the new actual `startedAt` and requires a UUID v4 run ID. It survives snapshots, compact bundles and saved-report projections. Readers retain the requirement for interrupted replacements even when earlier payloads are archived. Read responses additionally expose `keyboardRunConflict.requiredAction: "fresh-traversal"` independently of bounded conflict details; this is derived metadata, not a new canonical report root.
-
 
 ### Unsupported nested-field rejection
 
@@ -272,18 +270,15 @@ Validation precedes normalization, coverage recomputation, new snapshots, queue 
 
 The existing documented removal of legacy alternativeText and stripping of URL secrets remains supported. This is a field/container boundary, not authentication of imported prose, proof of review truth, or exhaustive validation of all scalar values. Original disk files and archives are never rewritten by rejection.
 
-
 ### Fragment-navigation manual review candidates
 
 The passive fragment-navigation check maps to 2.4.1 and records only structural target paths plus sameDocumentFragment, fragmentTargetPresent and fragmentDecodingFailed booleans. It samples rendered same-document fragment links and tries literal then percent/UTF-8-decoded document IDs or named anchors. Shadow-only IDs are not native document fragment destinations. Other documents/queries, route-style hashes, empty/top links and text-fragment-only directives are outside this check.
 
 A missing current destination is a manual candidate, not a criterion failure or proof of a broken skip mechanism. Script handlers, dynamic targets, other bypass mechanisms and actual focus movement require review. No links are activated and no href, ID/name, label, source metadata or fragment string is exported. The existing 5,000 sampled-element / 100 observations-per-check limits apply; truncation retains the review obligation. Existing destinations do not imply a pass. Strict field validation, compact evidence and reduced reporting preserve these boolean candidates.
 
-
 ### Separate frame audits
 
 Embedded frames, including same-origin frames, remain outside the parent scan. Parent completeness keeps excludedFrames and its limited status; a separate frame-page audit does not alter that recorded scope or automatically verify embedding interactions. The inspector provides guidance and a focus action for the existing full-page scope control, without reading/exporting frame URLs, collecting child findings, opening frames or recording a decision automatically. Explicit manual scope approval does not remove the original excluded-frame warning. Independently openable documents can be audited separately; srcdoc, inaccessible or unopenable content and parent/frame interactions require explicit manual review and uncertainty. No new report fields or identities are introduced.
-
 
 ### Passive tooltip-content candidates
 
@@ -297,22 +292,19 @@ At most seven ordered endpoint records use phases hover-trigger, hover-popup, ho
 
 Native input is restricted to pointer moves, focus and Escape, bound to the initiating tab/document and explicit per-run token. No clicks, text insertion, arbitrary protocol calls or frame traversal are accepted. Preparation is bounded to 90 seconds; the active run to 20 seconds. Two waits of 3,000 ms are configured, not a continuous visibility monitor. Navigation, lost context, cancellation, target changes and driver failure retain incomplete evidence. Application handlers may run; client focus/scroll restoration does not undo them.
 
-The original report snapshot is preserved before attachment. Compact typed checkpoints reference its stable snapshot ID and do not duplicate its full diagnostics at each endpoint. Final attempts are preserved as report snapshots with a tooltip-interaction-evidence-preserved event. If the worker restarts, a checkpoint is marked interrupted and preserved against its original local or verified archived source before another run can replace it. Missing source/capacity/access blocks replacement and retains the checkpoint. Same-scan merges preserve later active runs independently of human decisions; previous run evidence remains immutable. No cleanup or retention period is introduced.
-
+Standalone tooltip runs preserve their source snapshot before attachment. Full-scan tooltip checks defer durable report storage to the completed scan snapshot. Compact typed checkpoints reference the source snapshot ID when standalone and do not duplicate full diagnostics at each endpoint. Final attempts are represented by the latest report and a `tooltip-interaction-evidence-preserved` event. Same-scan merges preserve distinct run summaries; earlier full report revisions are not retained as separate snapshots. No cleanup or retention period is introduced.
 
 ### Per-trigger active tooltip results
 
 A source scan may contain up to 100 tooltip-interaction checks, distinguished by the pair of scanId and structural trigger target. Each runId is unique within a report; duplicate subjects and reused run IDs are rejected. Passive and other supplemental checks remain separate. Same-scan saves and site reports merge the latest result independently for each trigger, ordered by finishedAt and then recordedAt. Materially different tied results are withheld in read-only reporting and block current-file writes until a fresh later run resolves that trigger. Ambiguity requires review; no automatic criterion approval follows. Different source scans never merge active observations.
 
-Every submitted attempt is preserved as its own immutable snapshot/event, even when it is older than the currently selected result. Retesting changes only that trigger in the current projection. The 100-trigger limit blocks additional active input rather than dropping results. Folder-save responses reconcile the merged trigger set back into an open inspector. Compact bundles retain all original run evidence without rewriting existing archives.
-
+Every submitted attempt contributes an event summary, even when it is older than the currently selected result. The latest report snapshot contains the current per-trigger projection; it does not create another snapshot for the same scan. The 100-trigger limit blocks additional active input rather than dropping results. Folder-save responses reconcile the merged trigger set back into an open inspector. Compact bundles retain the latest report and carried-forward event summaries without rewriting existing hash-named archives.
 
 ### Explicit custom tooltip pairing
 
 New active runs record selectionSource as declared-association or auditor-selected-pair. This optional field stays absent for legacy evidence; no provenance is invented. An explicit pair requires distinct structural trigger and popupTarget paths, including before native preparation, so interrupted attempts retain the original selection. The run actor/time attributes the selection; no authenticated identity or semantic relationship is implied. Selection provenance is retained in snapshots, derived events and compact bundles and displayed in inspector/site HTML reports.
 
 The chooser traverses up to 5,000 document/open-shadow elements, including hidden popup nodes. It displays at most 200 path matches per selector and discloses filtering and traversal limits. It excludes application text/labels, IDs/classes, frame contents, closed roots and application source. Selecting sends no page input and does not approve a criterion. Confirmation, Prepare and Begin are separate steps. Document containers, frame elements and inspector elements are not supported pair endpoints. Draft pairs are scan-local, checked against their connected DOM objects and paths, and cleared on a new scan. The driver binds both objects and stops when either object disconnects or its path changes. Popups absent until later interaction or replaced during testing remain manual gaps.
-
 
 ### Historical custom-pair suggestions
 
@@ -322,11 +314,9 @@ Identical paths deduplicate to a reproducible recent historical example. Differe
 
 The current DOM inventory must still resolve both paths to connected objects and a rendered trigger. Missing/unavailable pairs are disabled; path resolution cannot prove that the content is unchanged. Choosing a suggestion fills the structural selectors only, resets confirmation and requires review of both current elements. Field edits reset confirmation again. Use selected pair, Prepare and Begin remain separate. A subsequent run receives new IDs, current attribution/timestamps and new observations. Prior observations, statuses and approvals stay historical. Closed-dialog or superseded asynchronous results are ignored.
 
-
 ### Offline preflight
 
 The read-only Node command in EVIDENCE-VALIDATION.md reuses these field/typed-record and compact/snapshot identity checks. It validates explicitly supplied files without restoring history or connecting to the work application. Reports needing supported legacy normalization are flagged rather than overwritten. Validation is structure/integrity verification, not authentication of imported claims or database import authorization.
-
 
 ## Wizard and sampling additions — December 2, 2026
 
